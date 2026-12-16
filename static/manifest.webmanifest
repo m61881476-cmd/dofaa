@@ -1,0 +1,20 @@
+{
+	"name": "دُفعة — رفيق المذاكرة",
+	"short_name": "دُفعة",
+	"description": "سَنَد ووَنَس بيذاكروا معاك، وبيكتبوا محاضرتك، وبيمتحنوك. لطلبة تجارة.",
+	"id": "./",
+	"start_url": "./",
+	"scope": "./",
+	"display": "standalone",
+	"orientation": "portrait",
+	"dir": "rtl",
+	"lang": "ar",
+	"theme_color": "#F1E1D3",
+	"background_color": "#F1E1D3",
+	"categories": ["education", "productivity"],
+	"icons": [
+		{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+		{ "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+		{ "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+	]
+}

@@ -1,0 +1,37 @@
+import { describe, it, expect } from 'vitest';
+import { norm, reply, welcome, typingMs } from './chat.ts';
+import { cleanName, firstName } from './store.ts';
+
+describe('chat', () => {
+	it('normalizes Arabic', () => {
+		expect(norm('  إمتحِنّي  ')).toBe('امتحني');
+		expect(norm('المحاضرة')).toBe('المحاضره');
+	});
+	it('answers by topic with a reaction', () => {
+		expect(reply('شكرًا يا سند', 'مريم')).toMatchObject({ who: 'wanas', reaction: { emoji: '🫶' } });
+		expect(reply('أنا تعبانة')).toMatchObject({ who: 'wanas', reaction: { emoji: '🫂' } });
+		expect(reply('امتحنّي محاسبة').reaction?.emoji).toBe('🎯');
+		expect(reply('عايز أسجّل المحاضرة').who).toBe('sanad');
+		expect(reply('السلام عليكم', 'علي').text).toContain('علي');
+	});
+	it('has a fallback without reaction', () => {
+		expect(reply('xyz').reaction).toBeUndefined();
+	});
+	it('welcomes by name from both characters', () => {
+		const w = welcome('يوسف');
+		expect(w.map((x) => x.who)).toEqual(['sanad', 'wanas']);
+		expect(w[0].text).toContain('يوسف');
+	});
+	it('typing time is bounded', () => {
+		expect(typingMs('')).toBe(500);
+		expect(typingMs('x'.repeat(1000))).toBe(2200);
+	});
+});
+
+describe('names', () => {
+	it('strips markup and trims', () => {
+		expect(cleanName('  <b>محمد</b>   علي ')).toBe('bمحمدb علي');
+		expect(cleanName('x'.repeat(50)).length).toBe(30);
+		expect(firstName(' فاطمة الزهراء ')).toBe('فاطمة');
+	});
+});
