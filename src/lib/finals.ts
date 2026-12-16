@@ -1,37 +1,35 @@
-/* المراجعات النهائية: منسوخة زي ما هي من مذاكِر (ملفات PDF وامتحانات وفيديوهات)، من غير أي تحويل.
+/* المراجعات النهائية من مذاكِر: كلام ملفات الـ PDF بيتعرض جوه التطبيق بخط الآيفون (scripts/pdf2text.py)، والامتحانات التفاعلية زي ما هي.
    ومواعيد الامتحانات من جدول الفاينل الرسمي (الفرقة التانية، انتظام وانتساب، من 10 لـ 12 الضهر). */
 
-export type Kind = 'pdf' | 'exam' | 'video';
-export type Item = { id: string; kind: Kind; title: string; note: string; file: string; poster?: string };
+export type Kind = 'read' | 'exam';
+export type Item = { id: string; kind: Kind; title: string; note: string; file: string };
 export type Subject = { id: string; name: string; short: string; emoji: string; color: string; exam: string; items: Item[] };
 
 export const SUBJECTS: Subject[] = [
 	{
 		id: 'acc', name: 'محاسبة شركات الأشخاص', short: 'المحاسبة', emoji: '🧾', color: '#34c759', exam: '2026-12-19T10:00:00+02:00',
 		items: [
-			{ id: 'acc-review', kind: 'video', title: 'سَنَد بيراجعلك المحاسبة', note: 'فيديو مراجعة', file: 'finals/video/acc-review.mp4', poster: 'finals/video/acc-review.jpg' },
-			{ id: 'acc-final', kind: 'video', title: 'رحلة المراجعة النهائية', note: 'فيديو', file: 'finals/video/acc-final.mp4', poster: 'finals/video/acc-final.jpg' },
-			{ id: 'acc-pdf', kind: 'pdf', title: 'المراجعة النهائية (انتظام)', note: 'PDF · 18 صفحة', file: 'finals/files/acc-reg-final.pdf' },
+			{ id: 'acc-pdf', kind: 'read', title: 'المراجعة النهائية (انتظام)', note: 'مراجعة مكتوبة', file: 'finals/text/acc-reg-final.json' },
 			{ id: 'acc-exam', kind: 'exam', title: 'الامتحان المتوقع', note: 'امتحان تفاعلي', file: 'finals/acc-exam.html' }
 		]
 	},
 	{
 		id: 'prod', name: 'إدارة الإنتاج والعمليات', short: 'الإنتاج', emoji: '🏭', color: '#ff9500', exam: '2026-12-22T10:00:00+02:00',
-		items: [{ id: 'prod-pdf', kind: 'pdf', title: 'المراجعة والامتحان المتوقع', note: 'PDF · 12 صفحة', file: 'finals/files/prod-exam.pdf' }]
+		items: [{ id: 'prod-pdf', kind: 'read', title: 'المراجعة والامتحان المتوقع', note: 'مراجعة مكتوبة', file: 'finals/text/prod-exam.json' }]
 	},
 	{
 		id: 'law', name: 'قانون الأعمال (التجاري)', short: 'القانون', emoji: '⚖️', color: '#af52de', exam: '2026-12-26T10:00:00+02:00',
 		items: [
-			{ id: 'law-reg', kind: 'pdf', title: 'ملخص المراجعة (انتظام)', note: 'PDF · 7 صفحات', file: 'finals/files/law-reg-summary.pdf' },
-			{ id: 'law-ext', kind: 'pdf', title: 'ملخص المراجعة (انتساب)', note: 'PDF · 15 صفحة', file: 'finals/files/law-ext-summary.pdf' },
-			{ id: 'law-ext-exam', kind: 'pdf', title: 'الامتحان المتوقع (انتساب)', note: 'PDF · 11 صفحة', file: 'finals/files/law-ext-exam.pdf' },
+			{ id: 'law-reg', kind: 'read', title: 'ملخص المراجعة (انتظام)', note: 'مراجعة مكتوبة', file: 'finals/text/law-reg-summary.json' },
+			{ id: 'law-ext', kind: 'read', title: 'ملخص المراجعة (انتساب)', note: 'مراجعة مكتوبة', file: 'finals/text/law-ext-summary.json' },
+			{ id: 'law-ext-exam', kind: 'read', title: 'الامتحان المتوقع (انتساب)', note: 'مراجعة مكتوبة', file: 'finals/text/law-ext-exam.json' },
 			{ id: 'law-exam', kind: 'exam', title: 'امتحان تجريبي', note: 'امتحان تفاعلي', file: 'finals/law.html' }
 		]
 	},
 	{
 		id: 'mkt', name: 'إدارة التسويق', short: 'التسويق', emoji: '📣', color: '#ff2d55', exam: '2026-12-29T10:00:00+02:00',
 		items: [
-			{ id: 'mkt-pdf', kind: 'pdf', title: 'المراجعة والامتحان المتوقع', note: 'PDF · 12 صفحة', file: 'finals/files/mkt-exam.pdf' },
+			{ id: 'mkt-pdf', kind: 'read', title: 'المراجعة والامتحان المتوقع', note: 'مراجعة مكتوبة', file: 'finals/text/mkt-exam.json' },
 			{ id: 'mkt-exam', kind: 'exam', title: 'الامتحان النهائي التجريبي', note: 'امتحان تفاعلي بشكل الامتحان', file: 'finals/mkt-exam.html' },
 			{ id: 'mkt-try', kind: 'exam', title: 'امتحان تسويق سريع', note: 'امتحان تفاعلي', file: 'finals/mkt.html' }
 		]
@@ -39,7 +37,7 @@ export const SUBJECTS: Subject[] = [
 	{ id: 'stat', name: 'مبادئ الإحصاء', short: 'الإحصاء', emoji: '📊', color: '#5ac8fa', exam: '2027-01-02T10:00:00+02:00', items: [] },
 	{
 		id: 'eco', name: 'التحليل الاقتصادي الكلي', short: 'الاقتصاد', emoji: '📈', color: '#007aff', exam: '2027-01-05T10:00:00+02:00',
-		items: [{ id: 'eco-pdf', kind: 'pdf', title: 'المراجعة والامتحان المتوقع', note: 'PDF · 11 صفحة', file: 'finals/files/eco-exam.pdf' }]
+		items: [{ id: 'eco-pdf', kind: 'read', title: 'المراجعة والامتحان المتوقع', note: 'مراجعة مكتوبة', file: 'finals/text/eco-exam.json' }]
 	}
 ];
 

@@ -8,7 +8,6 @@ describe('finals', () => {
 	it('every review file exists in static/', () => {
 		for (const s of SUBJECTS) for (const i of s.items) {
 			expect(existsSync('static/' + i.file), i.file).toBe(true);
-			if (i.poster) expect(existsSync('static/' + i.poster)).toBe(true);
 		}
 	});
 	it('ids are unique', () => {

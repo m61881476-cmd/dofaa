@@ -1,4 +1,4 @@
-<!-- عارض ملء الشاشة للامتحانات التفاعلية والفيديوهات (زي ما هي من مذاكِر) -->
+<!-- عارض ملء الشاشة للامتحانات التفاعلية (زي ما هي من مذاكِر) -->
 <script lang="ts">
 	import type { Item, Subject } from '#lib/finals.ts';
 	import { fileUrl as asset } from '#lib/url.ts';
@@ -22,13 +22,8 @@
 		</a>
 	</header>
 	<div class="body">
-		{#if !loaded && item.kind === 'exam'}<div class="load"><i></i>بيفتح…</div>{/if}
-		{#if item.kind === 'video'}
-			<!-- svelte-ignore a11y_media_has_caption -->
-			<video src={asset(item.file)} poster={item.poster ? asset(item.poster) : undefined} controls playsinline autoplay preload="metadata"></video>
-		{:else}
-			<iframe src={asset(item.file)} title={item.title} onload={() => (loaded = true)}></iframe>
-		{/if}
+		{#if !loaded}<div class="load"><i></i>بيفتح…</div>{/if}
+		<iframe src={asset(item.file)} title={item.title} onload={() => (loaded = true)}></iframe>
 	</div>
 </div>
 
@@ -41,7 +36,6 @@
 	.t small { color: var(--fg2); font-size: 12px; }
 	.body { position: relative; flex: 1; min-height: 0; background: #000; }
 	iframe { width: 100%; height: 100%; border: 0; background: #fff; display: block; }
-	video { width: 100%; height: 100%; object-fit: contain; display: block; }
 	.load { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; color: var(--fg2); background: var(--bg); }
 	.load i { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--fill); border-top-color: var(--accent); animation: sp 800ms linear infinite; }
 	@keyframes sp { to { transform: rotate(360deg); } }

@@ -2,10 +2,10 @@
 <script lang="ts">
 	import Character from './Character.svelte';
 	import Viewer from './Viewer.svelte';
+	import Reader from './Reader.svelte';
 	import News from './News.svelte';
 	import { SUBJECTS, nextExam, daysLeft, whenText, dateText, type Item, type Subject } from '#lib/finals.ts';
 	import { xp } from '#lib/xp.svelte.ts';
-	import { fileUrl as asset } from '#lib/url.ts';
 
 	const next = nextExam();
 	const left = next ? daysLeft(next.exam) : 0;
@@ -28,10 +28,9 @@
 
 	function go(s: Subject, i: Item) {
 		xp.open(i.id, i.kind);
-		if (i.kind === 'pdf') { window.open(asset(i.file), '_blank', 'noopener'); return; }
 		view = { s, i };
 	}
-	const ICON: Record<Item['kind'], string> = { pdf: '📄', exam: '🎯', video: '🎬' };
+	const ICON: Record<Item['kind'], string> = { read: '📖', exam: '🎯' };
 </script>
 
 <div class="page">
@@ -93,7 +92,8 @@
 	<p class="foot">علّم ✓ على أي حاجة خلصتها عشان تاخد XP وتقفل المادة 🏅</p>
 </div>
 
-{#if view}<Viewer item={view.i} subject={view.s} onclose={() => (view = null)} />{/if}
+{#if view?.i.kind === 'read'}<Reader item={view.i} subject={view.s} onclose={() => (view = null)} />
+{:else if view}<Viewer item={view.i} subject={view.s} onclose={() => (view = null)} />{/if}
 
 <style>
 	.page { height: 100%; overflow-y: auto; padding: 4px 16px 24px; -webkit-overflow-scrolling: touch; }
