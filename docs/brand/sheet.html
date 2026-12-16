@@ -1,0 +1,76 @@
+<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><style>
+@font-face{font-family:K;src:url(reem-kufi-arabic-700-normal.woff2)}
+@font-face{font-family:K;src:url(reem-kufi-latin-700-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:C;src:url(cairo-arabic-400-normal.woff2)}
+@font-face{font-family:C;font-weight:700;src:url(cairo-arabic-700-normal.woff2)}
+:root{--olive:#3F4A30;--leaf:#8DAA4A;--cream:#F1E1D3;--peach:#F2B694;--ink:#151410;--ink2:#22211b}
+*{box-sizing:border-box;margin:0}
+body{width:1200px;background:var(--ink);color:var(--cream);font-family:C,sans-serif;padding:48px}
+h1{font-family:K;font-size:44px}h1 small{font-family:C;font-weight:400;font-size:18px;color:#b9ad9f;display:block;margin-top:6px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:30px}
+.card{background:var(--ink2);border-radius:28px;padding:26px;display:flex;flex-direction:column;align-items:center;gap:18px;border:1px solid #2e2c25}
+.card.rec{outline:3px solid var(--leaf)}
+.tag{align-self:flex-start;font-size:14px;font-weight:700;padding:4px 12px;border-radius:99px;background:#2e2c25;color:#cfc3b5}
+.rec .tag{background:var(--leaf);color:var(--ink)}
+.icon{width:150px;height:150px;border-radius:34px;display:grid;place-items:center;box-shadow:0 18px 40px -16px #000}
+.wm{font-family:K;font-size:54px;line-height:1;display:flex;align-items:center;gap:14px}
+.wm span{font-size:20px;color:#b9ad9f;letter-spacing:2px}
+.card p{font-size:15px;color:#cfc3b5;text-align:center;line-height:1.7}
+.card b{color:var(--cream)}
+.pal{display:flex;gap:14px;margin-top:30px}
+.sw{flex:1;border-radius:20px;padding:16px;height:110px;display:flex;flex-direction:column;justify-content:flex-end;font-size:14px;font-weight:700}
+.sw small{font-weight:400;opacity:.8}
+.chars{display:flex;gap:22px;margin-top:30px}
+.ch{flex:1;background:var(--ink2);border-radius:28px;padding:22px;display:flex;gap:20px;align-items:center;border:1px solid #2e2c25}
+.ch img{height:150px;image-rendering:pixelated}
+.ch h3{font-family:K;font-size:30px}.ch p{font-size:15px;color:#cfc3b5;line-height:1.7}
+.mock{display:flex;gap:22px;margin-top:30px;align-items:flex-end}
+.home{display:flex;gap:26px;background:linear-gradient(160deg,#5b6b46,#2b3322);border-radius:28px;padding:30px 36px;flex:1}
+.app{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;color:#fff}
+.app i{width:72px;height:72px;border-radius:17px;display:block;background:#ffffff22}
+.splash{width:220px;height:300px;border-radius:30px;background:var(--olive);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.splash .wm{font-size:40px;color:var(--cream)}
+</style><body>
+<h1>دُفعة · اتجاهات اللوجو<small>مسودة للاختيار. كلها pixel art عشان تبقى من نفس عيلة سَنَد ووَنَس.</small></h1>
+<div class="row">
+ <div class="card rec"><div class="tag">⭐ المستحسن · أ) «د» بتتدفع</div>
+  <div class="icon" style="background:var(--olive)" id="A"></div>
+  <div class="wm" style="color:var(--cream)">دُفعة<span>DOFAA</span></div>
+  <p>حرف <b>د</b> مرسوم مربعات، و<b>الضمة مربع خوخي طالع لفوق</b> كأنه اتدفع.<br>الاسم ليه معنيين: <b>دفعتك</b> (صحابك) و<b>دفعة لقدّام</b>.<br>في فتحة التطبيق المربع بينط لفوق بحركة spring.</p></div>
+ <div class="card"><div class="tag">ب) سهم الدفعة</div>
+  <div class="icon" style="background:var(--cream)" id="B"></div>
+  <div class="wm" style="color:var(--cream)">دُفعة<span>DOFAA</span></div>
+  <p>سهم لفوق متكوّن من <b>مربعات كل واحد طالب</b>، والمربع الخوخي اللي فوق هو إنت.<br>بيقول: الدفعة كلها بتطلع مع بعض.</p></div>
+ <div class="card"><div class="tag">ج) رفيق المحادثة</div>
+  <div class="icon" style="background:var(--leaf)" id="Cc"></div>
+  <div class="wm" style="color:var(--cream)">دُفعة<span>DOFAA</span></div>
+  <p><b>فقاعة كلام</b> pixel فيها عينين: سَنَد ووَنَس بيكلموك.<br>بتركز على إن دُفعة رفيق، مش كتاب.</p></div>
+</div>
+<div class="pal">
+ <div class="sw" style="background:var(--olive)">زيتوني سَنَد<small>#3F4A30 · الأساسي</small></div>
+ <div class="sw" style="background:var(--leaf);color:var(--ink)">أخضر منوّر<small>#8DAA4A · الزراير والنجاح</small></div>
+ <div class="sw" style="background:var(--cream);color:var(--ink)">كريمي وَنَس<small>#F1E1D3 · الكلام والخلفية الفاتحة</small></div>
+ <div class="sw" style="background:var(--peach);color:var(--ink)">خوخي<small>#F2B694 · اللمسة المميزة</small></div>
+ <div class="sw" style="background:#0d0c09;border:1px solid #333">حبر<small>#151410 · الوضع الغامق</small></div>
+</div>
+<div class="chars">
+ <div class="ch"><img src="sanad.png"><div><h3>سَنَد</h3><p>الشرح والبورد والمحاضرات.<br>هادي ومنظّم. ألوانه هي <b>الزيتوني</b>.</p></div></div>
+ <div class="ch"><img src="wanas.png"><div><h3>وَنَس</h3><p>الامتحانات والتشجيع والسلسلة.<br>دافية وبتفرح بيك. ألوانها هي <b>الكريمي والخوخي</b>.</p></div></div>
+</div>
+<div class="mock">
+ <div class="home"><div class="app"><i id="hA" style="background:var(--olive)"></i>دُفعة</div><div class="app"><i></i>واتساب</div><div class="app"><i></i>الكاميرا</div><div class="app"><i></i>الساعة</div><div class="app"><i></i>الصور</div></div>
+ <div class="splash"><div id="sA" style="width:96px;height:96px"></div><div class="wm">دُفعة</div></div>
+</div>
+<script>
+const px=(rows,cols,map,s)=>{let o='';rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(map[c])o+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${map[c]}"/>`}));return `<svg viewBox="0 0 ${cols} ${rows.length}" width="${s}" height="${s}" shape-rendering="crispEdges">${o}</svg>`};
+const D=['...p...','.......','.......','..cc...','...cc..','....cc.','.....c.','.....c.','cccccc.'];
+const pad=r=>r.map(x=>'.'+x+'.');const DA=['.........',...pad(D),'.........'];
+const mA={c:'#F1E1D3',p:'#F2B694'};
+document.getElementById('A').innerHTML=px(DA,9,mA,104);
+document.getElementById('hA').innerHTML=px(DA,9,mA,72);
+document.getElementById('sA').innerHTML=px(DA,9,mA,96);
+const B=['....p....','...ccc...','..cc.cc..','.cc...cc.','cc.....cc','.........','...c.c...','...c.c...'];
+document.getElementById('B').innerHTML=px(B,9,{c:'#3F4A30',p:'#F2B694'},100);
+const C=['.ccccccc.','ccccccccc','cc.cc.ccc','cc.cc.ccc','ccccccccc','ccccccccc','.ccccccc.','..cc.....','.c.......'];
+document.getElementById('Cc').innerHTML=px(C,9,{c:'#151410'},96);
+</script></body></html>
