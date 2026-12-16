@@ -1,51 +1,76 @@
-<!-- المحادثة: رسالتك، ورياكشن من سَنَد أو وَنَس عليها، و«بيكتب…»، والرد بيظهر كلمة كلمة -->
+<!-- المحادثة: رسالتك ورياكشن عليها، وسَنَد أو وَنَس «بيفكر» بخطوات زي Claude، والرد بيظهر كلمة كلمة،
+     وتحته زراير وأسئلة مرتبطة. وكل شخصية ليها لونها وأسلوبها. -->
 <script lang="ts">
 	import Character from './Character.svelte';
-	import { reply, welcome, typingMs, SUGGEST, type Who, type Reply, type Action } from '#lib/chat.ts';
+	import Think from './Think.svelte';
+	import { reply, welcome, typingMs, START, parts, plain, type Who, type Reply, type Action, type Step } from '#lib/chat.ts';
 	import { xp, levelOf } from '#lib/xp.svelte.ts';
 	import { app } from '#lib/app.svelte.ts';
+	import { lectures } from '#lib/lectures.svelte.ts';
 	import { firstName, load, save } from '#lib/store.ts';
 
-	type Msg = { id: number; who: 'me' | Who; text: string; words?: number; reaction?: { who: Who; emoji: string }; action?: Reply['action'] };
+	type Msg = {
+		id: number; who: 'me' | Who; text: string; words?: number;
+		reaction?: { who: Who; emoji: string };
+		actions?: Reply['actions']; follow?: string[];
+		think?: Step[]; thinkSecs?: number; thinking?: boolean;
+		action?: { to: Action; label: string }; /* من نسخة قديمة */
+	};
 	const NAMES: Record<Who, string> = { sanad: 'سَنَد', wanas: 'وَنَس' };
-	let msgs = $state<Msg[]>(load<Msg[]>('chat', []));
+	let msgs = $state<Msg[]>(load<Msg[]>('chat', []).map((m) => ({ ...m, actions: m.actions ?? (m.action ? [m.action] : undefined), thinking: false })));
 	let typing = $state<Who | null>(null);
 	let list: HTMLDivElement;
 	let id = msgs.reduce((m, x) => Math.max(m, x.id), 0);
 	const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 	const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-	const persist = () => save('chat', msgs.slice(-80).map((m) => ({ ...m, words: undefined })));
+	const persist = () => save('chat', msgs.slice(-80).map((m) => ({ ...m, words: undefined, thinking: undefined })));
 
 	function bottom(smooth = true) {
 		requestAnimationFrame(() => list?.scrollTo({ top: list.scrollHeight, behavior: smooth && !reduce() ? 'smooth' : 'auto' }));
 	}
 
-	async function say(r: Reply) {
-		typing = r.who;
-		app.speaker = r.who;
-		app.status = `${NAMES[r.who]} بيكتب…`;
-		bottom();
-		await sleep(typingMs(r.text));
-		typing = null;
-		const m: Msg = { id: ++id, who: r.who, text: r.text, words: 0, action: r.action };
-		msgs.push(m);
-		const n = r.text.split(' ').length;
-		const msg = msgs[msgs.length - 1];
-		/* الرد بيظهر كلمة كلمة */
-		for (let i = 1; i <= n; i++) { msg.words = i; if (i % 3 === 0) bottom(false); await sleep(reduce() ? 0 : 28); }
+	async function stream(msg: Msg) {
+		const n = plain(msg.text).split(/\s+/).length;
+		for (let i = 1; i <= n; i++) { msg.words = i; if (i % 4 === 0) bottom(false); await sleep(reduce() ? 0 : msg.who === 'wanas' ? 22 : 30); }
 		msg.words = undefined;
+	}
+
+	async function say(r: Reply) {
+		app.speaker = r.who;
+		if (r.think?.length) {
+			/* بيفكر الأول (الخطوات بتبان)، وبعدين الرد بيتكتب تحتها */
+			app.status = `${NAMES[r.who]} ${r.who === 'wanas' ? 'بتفكر' : 'بيفكر'}…`;
+			app.mood = 'think';
+			msgs.push({ id: ++id, who: r.who, text: r.text, words: 0, think: r.think, thinking: true, actions: r.actions, follow: r.follow });
+			const msg = msgs[msgs.length - 1];
+			bottom();
+			await new Promise<void>((res) => { thinkDone.set(msg.id, (s) => { msg.thinkSecs = s; msg.thinking = false; res(); }); });
+			app.mood = 'idle';
+			app.status = `${NAMES[r.who]} ${r.who === 'wanas' ? 'بتكتب' : 'بيكتب'}…`;
+			await stream(msg);
+		} else {
+			typing = r.who;
+			app.status = `${NAMES[r.who]} ${r.who === 'wanas' ? 'بتكتب' : 'بيكتب'}…`;
+			bottom();
+			await sleep(typingMs(plain(r.text)));
+			typing = null;
+			msgs.push({ id: ++id, who: r.who, text: r.text, words: 0, actions: r.actions, follow: r.follow });
+			await stream(msgs[msgs.length - 1]);
+		}
 		app.status = '';
 		bottom();
 		persist();
 	}
+	const thinkDone = new Map<number, (s: number) => void>();
 
-	let busy = false;
+	let busy = $state(false);
 	export async function send(text: string) {
+		if (busy) return;
 		busy = true;
 		const me: Msg = { id: ++id, who: 'me', text };
 		msgs.push(me);
 		bottom();
-		const r = reply(text, { name: firstName(app.name), xp: xp.xp, level: levelOf(xp.xp).cur.name, streak: xp.liveStreak });
+		const r = reply(text, { name: firstName(app.name), xp: xp.xp, level: levelOf(xp.xp).cur.name, streak: xp.liveStreak, track: app.track, lectures: lectures.list.length });
 		if (r.reaction) {
 			await sleep(450);
 			const m = msgs.find((x) => x.id === me.id);
@@ -54,7 +79,7 @@
 			app.mood = 'happy';
 			setTimeout(() => (app.mood = 'idle'), 1800);
 		}
-		await sleep(250);
+		await sleep(300);
 		await say(r);
 		busy = false;
 	}
@@ -62,72 +87,121 @@
 	function act(to: Action) {
 		if (to === 'record') app.recorder = true;
 		else if (to === 'profile') app.profile = true;
-		else app.tab = to;
+		else if (to === 'menu') app.menu = true;
+		else if (to === 'track:reg' || to === 'track:ext') {
+			app.setTrack(to === 'track:reg' ? 'reg' : 'ext');
+			app.queue.push({ who: 'sanad', text: `تمام ✓ سجلتك <b>${to === 'track:reg' ? 'انتظام' : 'انتساب'}</b>، وكل إجاباتي هتبقى على مسارك. اسألني تاني 👇`, follow: START.slice(1, 4) });
+		} else app.tab = to;
 	}
 
-	/* رسايل جاية من برا الشات (بعد التسجيل، أو محاضرة جهزت) */
+	/* رسايل جاية من برا الشات (بعد التسجيل، أو محاضرة جهزت، أو تغيير المسار) */
 	$effect(() => {
-		if (!app.queue.length || typing) return;
+		if (!app.queue.length || typing || busy) return;
 		const r = app.queue.shift()!;
-		say(r);
+		busy = true;
+		say(r).then(() => (busy = false));
+	});
+	/* أسئلة من القايمة */
+	$effect(() => {
+		const q = app.ask;
+		if (!q || busy) return;
+		app.ask = '';
+		send(q);
 	});
 
 	$effect(() => {
 		bottom(false);
 		if (msgs.length) return;
-		(async () => { await sleep(500); for (const w of welcome(firstName(app.name))) await say(w); })();
+		busy = true;
+		(async () => { await sleep(400); for (const w of welcome(firstName(app.name))) await say(w); busy = false; })();
 	});
-	const shown = (m: Msg) => (m.words == null ? m.text : m.text.split(' ').slice(0, m.words).join(' '));
+
+	/** الكلام لحد الكلمة اللي وصلها، بقطعه العريضة */
+	function shown(m: Msg) {
+		const ps = parts(m.text);
+		if (m.words == null) return ps;
+		let left = m.words;
+		const out: { t: string; b: boolean }[] = [];
+		for (const p of ps) {
+			if (left <= 0) break;
+			const ws = p.t.split(/(\s+)/);
+			let take = '';
+			for (const w of ws) { if (left <= 0) break; take += w; if (w.trim()) left--; }
+			out.push({ t: take, b: p.b });
+		}
+		return out;
+	}
+	const last = $derived(msgs[msgs.length - 1]);
+	const chips = $derived(!last ? START : last.who === 'me' ? [] : last.follow?.length ? last.follow : START);
+	/* أول رسالة في كل مجموعة بتاخد اسم الشخصية فوقها */
+	const firstOf = (i: number) => i === 0 || msgs[i - 1].who !== msgs[i].who;
 </script>
 
 <div class="list" bind:this={list} aria-live="polite">
-	{#each msgs as m (m.id)}
-		<div class="row {m.who === 'me' ? 'me' : 'bot'}">
+	{#each msgs as m, i (m.id)}
+		<div class="row {m.who === 'me' ? 'me' : 'bot ' + m.who}">
 			{#if m.who !== 'me'}<span class="av"><Character who={m.who} size={26} still /></span>{/if}
-			<div class="bubble">
-				{shown(m)}
-				{#if m.action && m.words == null}
-					<button class="act pop" onclick={() => act(m.action!.to)}>{m.action.label}</button>
+			<div class="col">
+				{#if m.who !== 'me' && firstOf(i)}<span class="name">{NAMES[m.who]}</span>{/if}
+				{#if m.think && m.who !== 'me'}
+					<Think who={m.who} steps={m.think} live={m.thinking} secs={m.thinkSecs ?? 2} ondone={(s) => thinkDone.get(m.id)?.(s)} ontick={() => bottom()} />
 				{/if}
-				{#if m.reaction}
-					<span class="react" title="{NAMES[m.reaction.who]}">{m.reaction.emoji}</span>
+				{#if !m.thinking}
+					<div class="bubble">
+						{#each shown(m) as p}{#if p.b}<b>{p.t}</b>{:else}{p.t}{/if}{/each}
+						{#if m.reaction}<span class="react" title={NAMES[m.reaction.who]}>{m.reaction.emoji}</span>{/if}
+					</div>
+					{#if m.actions?.length && m.words == null}
+						<div class="acts">{#each m.actions as a, k}<button class="act pop" style="--i:{k}" onclick={() => act(a.to)}>{a.label}</button>{/each}</div>
+					{/if}
 				{/if}
 			</div>
 		</div>
 	{/each}
 	{#if typing}
-		<div class="row bot">
+		<div class="row bot {typing}">
 			<span class="av"><Character who={typing} size={26} still /></span>
 			<div class="bubble dots" aria-label="{NAMES[typing]} بيكتب"><i></i><i></i><i></i></div>
 		</div>
 	{/if}
-	{#if !typing && msgs.length && msgs[msgs.length - 1].who !== 'me'}
+	{#if !typing && !busy && chips.length}
 		<div class="sugg">
-			{#each SUGGEST as q, k}<button class="pop" style="--i:{k}" onclick={() => !busy && send(q.replace(/^\S+\s/, ''))}>{q}</button>{/each}
+			{#each chips as q, k (q)}<button class="pop" style="--i:{k}" onclick={() => send(q)}>{q}</button>{/each}
+			<button class="pop more" style="--i:{chips.length}" onclick={() => (app.menu = true)}>☰ كل الأسئلة</button>
 		</div>
 	{/if}
 </div>
 
 <style>
-	.list { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
+	.list { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 12px; -webkit-overflow-scrolling: touch; }
 	.list > :first-child { margin-top: auto; }
 	.row { display: flex; gap: 8px; align-items: flex-end; animation: msg 520ms var(--spring) both; }
 	@keyframes msg { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
 	/* في العربي: رسايل الطالب شمال، وسَنَد ووَنَس يمين */
 	.row.me { align-self: flex-end; max-width: 82%; }
-	.row.bot { align-self: flex-start; max-width: 88%; }
+	.row.bot { align-self: flex-start; max-width: 90%; }
+	.col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+	.name { font-size: 12px; font-weight: 600; margin: 0 6px 3px; color: var(--accent); }
+	.wanas .name { color: #e8946c; }
 	.av { width: 30px; height: 30px; border-radius: 50%; background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep); display: grid; place-items: center; overflow: hidden; flex: none; padding-top: 6px; }
-	.bubble { position: relative; padding: 10px 14px; border-radius: 20px; font-size: 16px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+	.wanas .av { background: color-mix(in srgb, #F2B694 30%, var(--bg2)); }
+	.bubble { position: relative; padding: 10px 14px; border-radius: 20px; font-size: 16px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+	.bubble b { font-weight: 700; }
 	.bot .bubble { background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep); border-end-start-radius: 6px; }
+	/* وَنَس: فقاعة دافية شوية، عشان تحس إن دي هي */
+	.wanas .bubble { background: color-mix(in srgb, #F2B694 13%, var(--bg2)); box-shadow: 0 0 0 0.5px color-mix(in srgb, #e8946c 35%, var(--sep)); }
 	.me .bubble { background: var(--fill); border-end-end-radius: 6px; }
 	.react { position: absolute; bottom: -12px; inset-inline-start: -8px; min-width: 28px; height: 26px; padding: 0 5px; border-radius: 99px; display: grid; place-items: center; font-size: 15px; background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep), 0 4px 10px -4px rgba(0, 0, 0, 0.3); animation: rx 700ms var(--bounce) both; }
 	@keyframes rx { from { transform: scale(0) rotate(-25deg); opacity: 0; } }
 	.me:has(.react) { margin-bottom: 10px; }
-	.act { display: block; margin-top: 10px; padding: 8px 14px; border-radius: 99px; background: var(--btn); color: var(--btn-ink); font-size: 14.5px; font-weight: 600; transition: transform 300ms var(--snap); }
+	.acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+	.act { padding: 8px 14px; border-radius: 99px; background: var(--btn); color: var(--btn-ink); font-size: 14.5px; font-weight: 600; transition: transform 300ms var(--snap); }
 	.act:active { transform: scale(0.95); }
-	.sugg { display: flex; gap: 8px; overflow-x: auto; margin: 4px -14px 0; padding: 4px 14px; scrollbar-width: none; flex: none; }
+	.sugg { display: flex; gap: 8px; overflow-x: auto; margin: 0 -14px; padding: 4px 14px; scrollbar-width: none; flex: none; }
 	.sugg::-webkit-scrollbar { display: none; }
-	.sugg button { flex: none; padding: 8px 13px; border-radius: 99px; background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep); font-size: 14px; white-space: nowrap; }
+	.sugg button { flex: none; padding: 8px 13px; border-radius: 99px; background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep); font-size: 14px; white-space: nowrap; transition: transform 300ms var(--snap); }
+	.sugg button:active { transform: scale(0.94); }
+	.sugg .more { background: var(--fill); box-shadow: none; }
 	.dots { display: flex; gap: 4px; padding: 14px 16px; }
 	.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--fg3); animation: dt 1.1s ease-in-out infinite; }
 	.dots i:nth-child(2) { animation-delay: 0.15s; } .dots i:nth-child(3) { animation-delay: 0.3s; }

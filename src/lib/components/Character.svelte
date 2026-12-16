@@ -12,11 +12,13 @@
 	const c = $derived(C[who]);
 	/* كل شخصية بترمش في وقت مختلف عشان ميبقوش زي بعض */
 	const delay = $derived(who === 'sanad' ? '0.4s' : '2.1s');
+	/* وَنَس دايمًا أقصر من سَنَد شوية (هو الأطول) */
+	const w = $derived(who === 'wanas' ? Math.round(size * 0.9) : size);
 </script>
 
-<div class="ch {mood}" class:still style="width:{size}px;height:{size * c.ratio}px;--blink-delay:{delay}" role="img" aria-label={c.name}>
+<div class="ch {mood}" class:still style="width:{w}px;height:{w * c.ratio}px;--blink-delay:{delay}" role="img" aria-label={c.name}>
 	<div class="body">
-		<img src={asset(c.src)} alt="" width={size} height={size * c.ratio} draggable="false" />
+		<img src={asset(c.src)} alt="" width={w} height={Math.round(w * c.ratio)} draggable="false" />
 		{#each c.eyes as [l, t]}
 			<i class="lid" style="left:{l}%;top:{t}%;width:{c.ew}%;height:{c.eh}%;background:{c.skin}"></i>
 		{/each}

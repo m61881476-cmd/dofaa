@@ -28,14 +28,39 @@ describe('finals', () => {
 		const now = new Date('2026-12-16T12:00:00+02:00');
 		const r = reply('امتحان القانون امتى؟', { now });
 		expect(r.text).toContain('القانون');
-		expect(r.action?.to).toBe('study');
-		expect(reply('عايز أراجع تسويق').action?.to).toBe('study');
-		expect(reply('سجل المحاضرة').action?.to).toBe('record');
+		expect(r.actions?.[0].to).toBe('study');
+		expect(reply('عايز أراجع تسويق').actions?.[0].to).toBe('study');
+		expect(reply('سجل المحاضرة').actions?.[0].to).toBe('record');
 		expect(reply('أنا عامل إيه؟', { xp: 120, level: 'طالب' }).text).toContain('120');
 	});
 	it('levels go up with xp', () => {
 		expect(levelOf(0).cur.name).toBe('مستجد');
 		expect(levelOf(120).cur.name).toBe('طالب');
 		expect(levelOf(5000).next).toBeUndefined();
+	});
+});
+
+import { menu, START, parts } from './chat.ts';
+describe('brain', () => {
+	const fallback = reply('xyz').text;
+	it('answers every question in the menu and the start chips', () => {
+		const qs = [...menu().flatMap((g) => g.q), ...START];
+		for (const q of qs) expect(reply(q, { track: 'reg' }).text, q).not.toBe(fallback);
+	});
+	it('menu questions go to the right character', () => {
+		for (const g of menu()) for (const q of g.q) if (g.who === 'wanas') expect(reply(q).who, q).toBe('wanas');
+	});
+	it('uses the track and asks for it when missing', () => {
+		const r = reply('شكل امتحان القانون إيه؟');
+		expect(r.text).toContain('انتظام');
+		expect(r.text).toContain('انتساب');
+		expect(r.actions?.map((a) => a.to)).toEqual(['track:reg', 'track:ext']);
+		const e = reply('شكل امتحان القانون إيه؟', { track: 'ext' });
+		expect(e.text).not.toContain('<b>انتظام:</b>');
+		expect(e.think?.length).toBeGreaterThan(1);
+		expect(e.follow?.length).toBeGreaterThan(0);
+	});
+	it('renders only <b> as bold, no other markup', () => {
+		expect(parts('a <b>b</b> <i>c</i><script>x</script>')).toEqual([{ t: 'a ', b: false }, { t: 'b', b: true }, { t: ' cx', b: false }]);
 	});
 });

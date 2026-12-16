@@ -1,5 +1,5 @@
 import { load, save } from './store.ts';
-import type { Reply } from './chat.ts';
+import type { Reply, Track } from './chat.ts';
 
 export type Stage = 'splash' | 'onboarding' | 'gate' | 'main';
 export type Tab = 'chat' | 'study' | 'lectures' | 'rank';
@@ -19,6 +19,12 @@ class AppState {
 	/** شاشة التسجيل والبروفايل */
 	recorder = $state(false);
 	profile = $state(false);
+	/** قايمة الأسئلة، والسؤال اللي اتداس عليه منها */
+	menu = $state(false);
+	ask = $state('');
+	/** انتظام ولا انتساب */
+	track = $state<Track>(load('track', ''));
+	setTrack(t: Track) { this.track = t; save('track', t); }
 
 	afterSplash() {
 		this.stage = !this.onboarded ? 'onboarding' : !this.name ? 'gate' : 'main';

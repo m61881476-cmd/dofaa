@@ -17,11 +17,13 @@
 	import Sheet from './Sheet.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { firstName } from '#lib/store.ts';
+	import { menu } from '#lib/chat.ts';
 	import { trackViewport } from '#lib/viewport.ts';
 	import { clearBadgeOnReturn } from '#lib/notify.ts';
 
 	let chat: Chat | undefined = $state();
-	let menu = $state(false);
+	const menuGroups = menu();
+	let openG = $state(0);
 	let toast = $state('');
 	let theme = $state(typeof localStorage !== 'undefined' ? localStorage.getItem('dofaa:theme') ?? '' : '');
 	const say = (t: string) => { toast = t; setTimeout(() => (toast = ''), 2600); };
@@ -38,7 +40,7 @@
 		const check = async () => {
 			const ready = await lectures.check(asset('data/lectures.json'));
 			for (const l of ready) {
-				app.queue.push({ who: 'sanad', text: `محاضرتك جاهزة 🎉 ملخص محاضرة ${l.subject} وامتحانها نزلوا. وَنَس مستنياك تمتحنك 🎯`, action: { to: 'lectures', label: '✨ افتح المحاضرة' }, reaction: undefined });
+				app.queue.push({ who: 'sanad', text: `محاضرتك جاهزة 🎉 ملخص محاضرة ${l.subject} وامتحانها نزلوا. وَنَس مستنياك تمتحنك 🎯`, actions: [{ to: 'lectures', label: '✨ افتح المحاضرة' }], reaction: undefined });
 				if (document.hidden) notify.show('محاضرتك جاهزة ✨', `ملخص محاضرة ${l.subject} وامتحانها نزلوا`).catch(() => {});
 			}
 		};
@@ -64,7 +66,7 @@
 			</div>
 			{#key app.status}{#if app.status}<span class="status pop">{app.status}</span>{/if}{/key}
 		</div>
-		<button class="hb" onclick={() => (menu = true)} aria-label="القايمة">
+		<button class="hb" onclick={() => (app.menu = true)} aria-label="القايمة">
 			<svg width="20" height="20" viewBox="0 0 20 20"><path d="M3.5 6h13M3.5 10h13M3.5 14h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
 		</button>
 	</header>
@@ -78,7 +80,7 @@
 
 	<footer>
 		{#if app.tab === 'chat'}
-			<Composer onsend={(t) => chat?.send(t)} onrecord={() => (app.recorder = true)} onplus={() => say('إضافة صور وملفات قريبًا 📎')} />
+			<Composer onsend={(t) => chat?.send(t)} onrecord={() => (app.recorder = true)} onplus={() => (app.menu = true)} />
 		{/if}
 		<div class="tabwrap"><TabBar /></div>
 	</footer>
@@ -90,8 +92,25 @@
 {#if app.recorder}<Recorder onclose={() => (app.recorder = false)} />{/if}
 <Profile bind:open={app.profile} />
 
-<Sheet bind:open={menu} title="الإعدادات">
+<Sheet bind:open={app.menu} title="القايمة">
+	<p class="hint">اسأل سَنَد أو وَنَس 👇 دوس على أي سؤال</p>
+	{#each menuGroups as g, k (g.t)}
+		<div class="qg">
+			<button class="qh" onclick={() => (openG = openG === k ? -1 : k)} aria-expanded={openG === k}>
+				<span class="qe">{g.e}</span><b>{g.t}</b><small>{g.who === 'wanas' ? 'وَنَس' : 'سَنَد'}</small><i class:up={openG === k}>‹</i>
+			</button>
+			<div class="qb" class:open={openG === k}><div>
+				{#each g.q as q}<button class="qq" onclick={() => { app.menu = false; app.tab = 'chat'; app.ask = q; }}>{q}</button>{/each}
+			</div></div>
+		</div>
+	{/each}
+	<h4>الإعدادات</h4>
 	<div class="group">
+		<div class="item"><span>المسار</span>
+			<div class="seg">
+				{#each [['reg', 'انتظام'], ['ext', 'انتساب']] as [v, l]}<button class:on={app.track === v} onclick={() => app.setTrack(v as 'reg' | 'ext')}>{l}</button>{/each}
+			</div>
+		</div>
 		<div class="item"><span>الاسم</span><b>{app.name}</b></div>
 		<div class="item"><span>الشكل</span>
 			<div class="seg">
@@ -100,8 +119,8 @@
 		</div>
 	</div>
 	<div class="group">
-		<button class="item" onclick={() => { menu = false; app.replayOnboarding(); }}><span>شوف أول فتحة تاني</span><i>‹</i></button>
-		<button class="item" onclick={() => { menu = false; app.stage = 'gate'; }}><span>غيّر اسمك</span><i>‹</i></button>
+		<button class="item" onclick={() => { app.menu = false; app.replayOnboarding(); }}><span>شوف أول فتحة تاني</span><i>‹</i></button>
+		<button class="item" onclick={() => { app.menu = false; app.stage = 'gate'; }}><span>غيّر اسمك</span><i>‹</i></button>
 	</div>
 	<p class="ver">دُفعة · نسخة 0.2</p>
 </Sheet>
@@ -134,5 +153,20 @@
 	.seg { display: flex; padding: 2px; border-radius: 9px; background: var(--fill); }
 	.seg button { padding: 5px 12px; border-radius: 7px; font-size: 14px; transition: background 300ms; }
 	.seg button.on { background: var(--bg2); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15); font-weight: 600; }
+	.hint { margin: 0 2px 10px; color: var(--fg2); font-size: 14px; }
+	.qg { border-radius: 14px; background: var(--bg2); margin-bottom: 8px; overflow: hidden; }
+	.qh { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; text-align: start; }
+	.qe { width: 32px; height: 32px; border-radius: 9px; background: var(--fill2); display: grid; place-items: center; }
+	.qh b { flex: 1; font-weight: 600; }
+	.qh small { color: var(--fg3); font-size: 12px; }
+	.qh i { font-style: normal; color: var(--fg3); font-size: 20px; transition: transform 400ms var(--spring); }
+	.qh i.up { transform: rotate(-90deg); }
+	.qb { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 480ms var(--spring); }
+	.qb.open { grid-template-rows: 1fr; }
+	.qb > div { overflow: hidden; display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px; }
+	.qb.open > div { padding-bottom: 12px; }
+	.qq { padding: 7px 12px; border-radius: 99px; background: var(--fill2); font-size: 14px; transition: transform 300ms var(--snap); }
+	.qq:active { transform: scale(0.94); }
+	h4 { margin: 18px 4px 8px; font-size: 15px; color: var(--fg2); }
 	.ver { text-align: center; color: var(--fg3); font-size: 12px; }
 </style>

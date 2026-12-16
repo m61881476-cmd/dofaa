@@ -22,7 +22,7 @@
 
 <div class="composer">
 	<div class="pill">
-		<button class="ic plus" onclick={onplus} aria-label="إضافة">
+		<button class="ic plus" onclick={onplus} aria-label="الأسئلة">
 			<svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" /></svg>
 		</button>
 		<textarea bind:this={ta} bind:value={v} oninput={grow} onkeydown={key} rows="1" placeholder="اكتب لسَنَد…" aria-label="رسالة"
