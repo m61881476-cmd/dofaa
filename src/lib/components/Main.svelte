@@ -5,7 +5,15 @@
 	import Composer from './Composer.svelte';
 	import TabBar from './TabBar.svelte';
 	import Rank from './Rank.svelte';
-	import Soon from './Soon.svelte';
+	import Study from './Study.svelte';
+	import Lectures from './Lectures.svelte';
+	import Recorder from './Recorder.svelte';
+	import Gain from './Gain.svelte';
+	import Profile from './Profile.svelte';
+	import { lectures } from '#lib/lectures.svelte.ts';
+	import { xp } from '#lib/xp.svelte.ts';
+	import { asset } from '$app/paths';
+	import * as notify from '#lib/notify.ts';
 	import Sheet from './Sheet.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { firstName } from '#lib/store.ts';
@@ -23,6 +31,22 @@
 		const b = clearBadgeOnReturn();
 		return () => { a(); b(); };
 	});
+	/* أول مرة: بادج «أول خطوة» */
+	$effect(() => { if (!xp.badges.includes('hello')) setTimeout(() => xp.add(10, 'أهلًا بيك في دُفعة', 'hello'), 2500); });
+	/* محاضرة جهزت؟ بنشوف لما التطبيق يفتح، وكل ما يرجع قدامك */
+	$effect(() => {
+		const check = async () => {
+			const ready = await lectures.check(asset('data/lectures.json'));
+			for (const l of ready) {
+				app.queue.push({ who: 'sanad', text: `محاضرتك جاهزة 🎉 ملخص محاضرة ${l.subject} وامتحانها نزلوا. وَنَس مستنياك تمتحنك 🎯`, action: { to: 'lectures', label: '✨ افتح المحاضرة' }, reaction: undefined });
+				if (document.hidden) notify.show('محاضرتك جاهزة ✨', `ملخص محاضرة ${l.subject} وامتحانها نزلوا`).catch(() => {});
+			}
+		};
+		check();
+		const v = () => { if (!document.hidden) check(); };
+		document.addEventListener('visibilitychange', v);
+		return () => document.removeEventListener('visibilitychange', v);
+	});
 	$effect(() => {
 		const r = document.documentElement;
 		if (theme) r.dataset.theme = theme; else delete r.dataset.theme;
@@ -32,7 +56,7 @@
 
 <div class="main" data-tab={app.tab}>
 	<header>
-		<button class="hb me" onclick={() => (menu = true)} aria-label="بروفايلك">{firstName(app.name)[0] ?? '؟'}</button>
+		<button class="hb me" onclick={() => (app.profile = true)} aria-label="بروفايلك">{firstName(app.name)[0] ?? '؟'}</button>
 		<div class="duo">
 			<div class="faces">
 				<span class="face" class:front={app.speaker === 'sanad'}><Character who="sanad" size={36} mood={app.speaker === 'sanad' ? app.mood : 'idle'} /></span>
@@ -47,20 +71,24 @@
 
 	<section class="content">
 		{#if app.tab === 'chat'}<Chat bind:this={chat} />
-		{:else if app.tab === 'study'}<Soon who="sanad" title="المذاكرة" text="المراجعات النهائية لكل مادة، والأسئلة والامتحانات والبطاقات. هنذاكرها مع بعض حتة حتة 📚" />
-		{:else if app.tab === 'lectures'}<Soon who="sanad" title="محاضراتي" text="هتدوس على المايك في المحاضرة، وأنا أكتب اللي الدكتور بيقوله. وكل محاضرة هيبقى ليها ملخص وامتحان 🎙️" />
+		{:else if app.tab === 'study'}<Study />
+		{:else if app.tab === 'lectures'}<Lectures onrecord={() => (app.recorder = true)} />
 		{:else}<Rank />{/if}
 	</section>
 
 	<footer>
 		{#if app.tab === 'chat'}
-			<Composer onsend={(t) => chat?.send(t)} onrecord={() => say('تسجيل المحاضرة نازل في التحديث الجاي 🎙️')} onplus={() => say('إضافة صور وملفات قريبًا 📎')} />
+			<Composer onsend={(t) => chat?.send(t)} onrecord={() => (app.recorder = true)} onplus={() => say('إضافة صور وملفات قريبًا 📎')} />
 		{/if}
 		<div class="tabwrap"><TabBar /></div>
 	</footer>
 
 	{#if toast}<div class="toast pop" role="status">{toast}</div>{/if}
+	<Gain />
 </div>
+
+{#if app.recorder}<Recorder onclose={() => (app.recorder = false)} />{/if}
+<Profile bind:open={app.profile} />
 
 <Sheet bind:open={menu} title="الإعدادات">
 	<div class="group">
@@ -75,7 +103,7 @@
 		<button class="item" onclick={() => { menu = false; app.replayOnboarding(); }}><span>شوف أول فتحة تاني</span><i>‹</i></button>
 		<button class="item" onclick={() => { menu = false; app.stage = 'gate'; }}><span>غيّر اسمك</span><i>‹</i></button>
 	</div>
-	<p class="ver">دُفعة · نسخة 0.1</p>
+	<p class="ver">دُفعة · نسخة 0.2</p>
 </Sheet>
 
 <style>

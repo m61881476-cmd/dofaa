@@ -9,7 +9,9 @@ import { version } from '$app/env';
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 const CACHE = `dofaa-${version}`;
-const ASSETS = [...immutable, ...assets].map((x) => x.path).filter((f) => !f.endsWith('.DS_Store'));
+/* الفيديوهات والـ PDF والامتحانات الكبيرة مش بتتنزل مع أول فتحة؛ بتتحفظ أول ما تفتحها بس */
+const BIG = /\.(mp4|pdf|jpg)$|^finals\/|^data\//;
+const ASSETS = [...immutable, ...assets].map((x) => x.path).filter((f) => !f.endsWith('.DS_Store') && !BIG.test(f.replace(/^\.?\//, '')));
 
 sw.addEventListener('install', (e) => {
 	e.waitUntil(caches.open(CACHE).then((c) => c.addAll([...ASSETS, './'])).then(() => sw.skipWaiting()));
@@ -31,7 +33,18 @@ sw.addEventListener('fetch', (e) => {
 		e.respondWith(fetch(req).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put('./', c)); return r; }).catch(async () => (await caches.match('./')) ?? Response.error()));
 		return;
 	}
-	e.respondWith(caches.match(req).then((hit) => hit ?? fetch(req)));
+	/* الأخبار والمحاضرات الجاهزة: من النت دايمًا، ولو مفيش نت آخر نسخة */
+	if (url.pathname.includes('/data/')) {
+		e.respondWith(fetch(req).then((r) => { const c = r.clone(); if (r.ok) caches.open(CACHE).then((x) => x.put(req, c)); return r; }).catch(async () => (await caches.match(req)) ?? Response.error()));
+		return;
+	}
+	/* الفيديو بيطلب حتت (Range): سيبه للنت على طول */
+	if (req.headers.has('range')) return;
+	e.respondWith(caches.match(req).then((hit) => hit ?? fetch(req).then((r) => {
+		/* المراجعات (PDF وامتحانات): أول ما تفتحها تتحفظ وتشتغل من غير نت بعد كده */
+		if (r.ok && url.pathname.includes('/finals/') && !url.pathname.endsWith('.mp4')) { const c = r.clone(); caches.open(CACHE).then((x) => x.put(req, c)); }
+		return r;
+	})));
 });
 
 sw.addEventListener('push', (e) => {

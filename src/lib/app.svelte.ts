@@ -1,4 +1,5 @@
 import { load, save } from './store.ts';
+import type { Reply } from './chat.ts';
 
 export type Stage = 'splash' | 'onboarding' | 'gate' | 'main';
 export type Tab = 'chat' | 'study' | 'lectures' | 'rank';
@@ -13,6 +14,11 @@ class AppState {
 	speaker = $state<'sanad' | 'wanas'>('sanad');
 	status = $state<string>('');
 	mood = $state<'idle' | 'happy' | 'think'>('idle');
+	/** رسايل مستنية سَنَد أو وَنَس يقولوها في الشات (من التسجيل أو المحاضرات الجاهزة) */
+	queue = $state<Reply[]>([]);
+	/** شاشة التسجيل والبروفايل */
+	recorder = $state(false);
+	profile = $state(false);
 
 	afterSplash() {
 		this.stage = !this.onboarded ? 'onboarding' : !this.name ? 'gate' : 'main';

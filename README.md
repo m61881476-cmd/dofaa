@@ -23,3 +23,19 @@ BASE_PATH=/dofaa npm run build   # نفس بناء GitHub Pages
 - الـ Service Worker في `src/service-worker.ts` (أوفلاين + إشعارات + علامة على أيقونة التطبيق).
 - النشر تلقائي على GitHub Pages مع كل push على `main` (`.github/workflows/deploy.yml`).
 - الأيقونات بتتولد بـ `scripts/icons.cjs` (Playwright).
+- المراجعات النهائية في `static/finals/` (منسوخة زي ما هي من مذاكِر)، وقايمتها ومواعيد الامتحانات في `src/lib/finals.ts`.
+
+## نشر ملخص محاضرة (لمحمد)
+
+الطالب بيبعت المحاضرة على واتساب ومعاها كود زي `L-ABCD`. اعمل ملف JSON فيه الملخص والأسئلة:
+
+```json
+{ "subject": "المحاسبة", "summary": "الملخص…", "quiz": [{ "q": "السؤال", "o": ["أ", "ب", "ج"], "a": 1 }] }
+```
+
+```bash
+node tools/lecture.cjs add L-ABCD ملخص.json
+git add static/data/lectures.json && git commit -m "ملخص محاضرة" && git push
+```
+
+أول ما الطالب يفتح دُفعة هيجيله «محاضرتك جاهزة» وامتحان وَنَس عليها.

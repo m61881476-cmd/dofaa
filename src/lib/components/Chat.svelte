@@ -1,11 +1,12 @@
 <!-- المحادثة: رسالتك، ورياكشن من سَنَد أو وَنَس عليها، و«بيكتب…»، والرد بيظهر كلمة كلمة -->
 <script lang="ts">
 	import Character from './Character.svelte';
-	import { reply, welcome, typingMs, type Who, type Reply } from '#lib/chat.ts';
+	import { reply, welcome, typingMs, SUGGEST, type Who, type Reply, type Action } from '#lib/chat.ts';
+	import { xp, levelOf } from '#lib/xp.svelte.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { firstName, load, save } from '#lib/store.ts';
 
-	type Msg = { id: number; who: 'me' | Who; text: string; words?: number; reaction?: { who: Who; emoji: string } };
+	type Msg = { id: number; who: 'me' | Who; text: string; words?: number; reaction?: { who: Who; emoji: string }; action?: Reply['action'] };
 	const NAMES: Record<Who, string> = { sanad: 'سَنَد', wanas: 'وَنَس' };
 	let msgs = $state<Msg[]>(load<Msg[]>('chat', []));
 	let typing = $state<Who | null>(null);
@@ -26,7 +27,7 @@
 		bottom();
 		await sleep(typingMs(r.text));
 		typing = null;
-		const m: Msg = { id: ++id, who: r.who, text: r.text, words: 0 };
+		const m: Msg = { id: ++id, who: r.who, text: r.text, words: 0, action: r.action };
 		msgs.push(m);
 		const n = r.text.split(' ').length;
 		const msg = msgs[msgs.length - 1];
@@ -38,11 +39,13 @@
 		persist();
 	}
 
+	let busy = false;
 	export async function send(text: string) {
+		busy = true;
 		const me: Msg = { id: ++id, who: 'me', text };
 		msgs.push(me);
 		bottom();
-		const r = reply(text, firstName(app.name));
+		const r = reply(text, { name: firstName(app.name), xp: xp.xp, level: levelOf(xp.xp).cur.name, streak: xp.liveStreak });
 		if (r.reaction) {
 			await sleep(450);
 			const m = msgs.find((x) => x.id === me.id);
@@ -53,7 +56,21 @@
 		}
 		await sleep(250);
 		await say(r);
+		busy = false;
 	}
+
+	function act(to: Action) {
+		if (to === 'record') app.recorder = true;
+		else if (to === 'profile') app.profile = true;
+		else app.tab = to;
+	}
+
+	/* رسايل جاية من برا الشات (بعد التسجيل، أو محاضرة جهزت) */
+	$effect(() => {
+		if (!app.queue.length || typing) return;
+		const r = app.queue.shift()!;
+		say(r);
+	});
 
 	$effect(() => {
 		bottom(false);
@@ -69,6 +86,9 @@
 			{#if m.who !== 'me'}<span class="av"><Character who={m.who} size={26} still /></span>{/if}
 			<div class="bubble">
 				{shown(m)}
+				{#if m.action && m.words == null}
+					<button class="act pop" onclick={() => act(m.action!.to)}>{m.action.label}</button>
+				{/if}
 				{#if m.reaction}
 					<span class="react" title="{NAMES[m.reaction.who]}">{m.reaction.emoji}</span>
 				{/if}
@@ -79,6 +99,11 @@
 		<div class="row bot">
 			<span class="av"><Character who={typing} size={26} still /></span>
 			<div class="bubble dots" aria-label="{NAMES[typing]} بيكتب"><i></i><i></i><i></i></div>
+		</div>
+	{/if}
+	{#if !typing && msgs.length && msgs[msgs.length - 1].who !== 'me'}
+		<div class="sugg">
+			{#each SUGGEST as q, k}<button class="pop" style="--i:{k}" onclick={() => !busy && send(q.replace(/^\S+\s/, ''))}>{q}</button>{/each}
 		</div>
 	{/if}
 </div>
@@ -98,6 +123,11 @@
 	.react { position: absolute; bottom: -12px; inset-inline-start: -8px; min-width: 28px; height: 26px; padding: 0 5px; border-radius: 99px; display: grid; place-items: center; font-size: 15px; background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep), 0 4px 10px -4px rgba(0, 0, 0, 0.3); animation: rx 700ms var(--bounce) both; }
 	@keyframes rx { from { transform: scale(0) rotate(-25deg); opacity: 0; } }
 	.me:has(.react) { margin-bottom: 10px; }
+	.act { display: block; margin-top: 10px; padding: 8px 14px; border-radius: 99px; background: var(--btn); color: var(--btn-ink); font-size: 14.5px; font-weight: 600; transition: transform 300ms var(--snap); }
+	.act:active { transform: scale(0.95); }
+	.sugg { display: flex; gap: 8px; overflow-x: auto; margin: 4px -14px 0; padding: 4px 14px; scrollbar-width: none; flex: none; }
+	.sugg::-webkit-scrollbar { display: none; }
+	.sugg button { flex: none; padding: 8px 13px; border-radius: 99px; background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep); font-size: 14px; white-space: nowrap; }
 	.dots { display: flex; gap: 4px; padding: 14px 16px; }
 	.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--fg3); animation: dt 1.1s ease-in-out infinite; }
 	.dots i:nth-child(2) { animation-delay: 0.15s; } .dots i:nth-child(3) { animation-delay: 0.3s; }

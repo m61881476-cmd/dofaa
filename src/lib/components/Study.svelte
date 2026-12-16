@@ -1,0 +1,143 @@
+<!-- المذاكرة: العد التنازلي لأقرب امتحان، والمراجعات النهائية لكل مادة (منسوخة من مذاكِر زي ما هي)، وآخر الأخبار -->
+<script lang="ts">
+	import Character from './Character.svelte';
+	import Viewer from './Viewer.svelte';
+	import News from './News.svelte';
+	import { SUBJECTS, nextExam, daysLeft, whenText, dateText, type Item, type Subject } from '#lib/finals.ts';
+	import { xp } from '#lib/xp.svelte.ts';
+	import { fileUrl as asset } from '#lib/url.ts';
+
+	const next = nextExam();
+	const left = next ? daysLeft(next.exam) : 0;
+	let openId = $state<string | null>(next?.id ?? null);
+	let view = $state<{ s: Subject; i: Item } | null>(null);
+	let now = $state(Date.now());
+	$effect(() => { const t = setInterval(() => (now = Date.now()), 1000); return () => clearInterval(t); });
+
+	const ms = $derived(next ? Math.max(0, new Date(next.exam).getTime() - now) : 0);
+	const hh = $derived(Math.floor(ms / 3600_000) % 24), mm = $derived(Math.floor(ms / 60_000) % 60), ss = $derived(Math.floor(ms / 1000) % 60);
+	const dd = $derived(Math.floor(ms / 86_400_000));
+	const pad = (n: number) => String(n).padStart(2, '0');
+	const cheer = $derived(
+		left <= 0 ? 'النهارده الامتحان! بص بصة خفيفة وادخل وإنت واثق 💪'
+			: left === 1 ? 'بكرة الامتحان! راجع المراجعة النهائية ونام بدري 🤍'
+			: left <= 3 ? 'قربنا خالص 🔥 ركّز على المراجعة النهائية والامتحان المتوقع.'
+			: 'لسه في وقت، بس نبدأ من دلوقتي 📚 حتة كل يوم.'
+	);
+	const progress = (s: Subject) => (s.items.length ? s.items.filter((i) => xp.done.includes(i.id)).length / s.items.length : 0);
+
+	function go(s: Subject, i: Item) {
+		xp.open(i.id, i.kind);
+		if (i.kind === 'pdf') { window.open(asset(i.file), '_blank', 'noopener'); return; }
+		view = { s, i };
+	}
+	const ICON: Record<Item['kind'], string> = { pdf: '📄', exam: '🎯', video: '🎬' };
+</script>
+
+<div class="page">
+	<h1 class="rise">المذاكرة</h1>
+
+	{#if next}
+		<div class="hero rise" style="--i:1;--c:{next.color}">
+			<div class="h-top">
+				<span class="who"><Character who="wanas" size={54} mood="happy" /></span>
+				<div>
+					<small>أقرب امتحان · {dateText(next.exam)}</small>
+					<b>{next.emoji} {next.name}</b>
+					<span class="when">{whenText(left)}</span>
+				</div>
+			</div>
+			<div class="clock" dir="ltr" aria-label="الوقت الفاضل">
+				<span><b>{dd}</b><i>يوم</i></span><em>:</em>
+				<span><b>{pad(hh)}</b><i>ساعة</i></span><em>:</em>
+				<span><b>{pad(mm)}</b><i>دقيقة</i></span><em>:</em>
+				<span><b class="tick">{pad(ss)}</b><i>ثانية</i></span>
+			</div>
+			<p class="cheer">{cheer}</p>
+		</div>
+	{/if}
+
+	<h2 class="rise" style="--i:2">المراجعات النهائية <span class="src">من مذاكِر</span></h2>
+	<div class="subjects">
+		{#each SUBJECTS as s, k (s.id)}
+			{@const p = progress(s)}
+			{@const d = daysLeft(s.exam)}
+			<div class="subj rise" class:open={openId === s.id} style="--i:{k + 3};--c:{s.color}">
+				<button class="s-head" onclick={() => (openId = openId === s.id ? null : s.id)} aria-expanded={openId === s.id}>
+					<span class="ring" style="--p:{p}"><span>{s.emoji}</span></span>
+					<span class="s-tx"><b>{s.name}</b><small>{dateText(s.exam)} · {d < 0 ? 'خلص ✓' : whenText(d)}{s.items.length ? ` · ${s.items.length} ${s.items.length > 2 ? 'حاجات' : 'حاجة'}` : ''}</small></span>
+					<i class="chev">‹</i>
+				</button>
+				<div class="s-body"><div>
+					{#if s.items.length}
+						{#each s.items as it (it.id)}
+							<div class="item" class:done={xp.done.includes(it.id)}>
+								<button class="go" onclick={() => go(s, it)}>
+									<span class="k">{ICON[it.kind]}</span>
+									<span class="tx"><b>{it.title}</b><small>{it.note}{xp.seen.includes(it.id) ? '' : ' · +' + (it.kind === 'exam' ? 15 : 10) + ' XP'}</small></span>
+								</button>
+								<button class="chk" onclick={() => xp.toggleDone(it.id, s.items.map((x) => x.id))} aria-label="خلصتها" aria-pressed={xp.done.includes(it.id)}>
+									<svg viewBox="0 0 20 20" width="16" height="16"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+								</button>
+							</div>
+						{/each}
+					{:else}
+						<p class="soon">مراجعة {s.short} لسه بتتجهز، وأول ما تنزل هنا هقولك 🤍</p>
+					{/if}
+				</div></div>
+			</div>
+		{/each}
+	</div>
+
+	<News />
+	<p class="foot">علّم ✓ على أي حاجة خلصتها عشان تاخد XP وتقفل المادة 🏅</p>
+</div>
+
+{#if view}<Viewer item={view.i} subject={view.s} onclose={() => (view = null)} />{/if}
+
+<style>
+	.page { height: 100%; overflow-y: auto; padding: 4px 16px 24px; -webkit-overflow-scrolling: touch; }
+	h1 { font-size: 30px; margin: 6px 4px 14px; }
+	h2 { font-size: 20px; margin: 22px 4px 10px; display: flex; align-items: center; gap: 8px; }
+	.src { font-size: 12px; font-weight: 500; color: var(--fg2); padding: 2px 8px; border-radius: 99px; background: var(--fill); }
+	.hero { position: relative; padding: 16px; border-radius: var(--r-lg); background: linear-gradient(150deg, color-mix(in srgb, var(--c) 22%, var(--bg2)), var(--bg2) 70%); box-shadow: 0 0 0 0.5px var(--sep), var(--shadow); overflow: hidden; }
+	.h-top { display: flex; gap: 12px; align-items: center; }
+	.who { width: 64px; height: 64px; border-radius: 18px; background: var(--bg); display: grid; place-items: end center; overflow: hidden; flex: none; box-shadow: 0 0 0 0.5px var(--sep); }
+	.h-top small { display: block; color: var(--fg2); font-size: 13px; }
+	.h-top b { display: block; font-size: 19px; }
+	.when { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 99px; background: var(--c); color: #fff; font-size: 13px; font-weight: 600; }
+	.clock { display: flex; justify-content: center; align-items: flex-start; gap: 6px; margin: 16px 0 8px; }
+	.clock span { display: grid; justify-items: center; min-width: 58px; padding: 8px 4px; border-radius: 14px; background: var(--bg); box-shadow: 0 0 0 0.5px var(--sep); }
+	.clock b { font-size: 26px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+	.clock .tick { animation: tk 1s var(--bounce) infinite; }
+	@keyframes tk { 0% { transform: scale(1.12); } 30%, 100% { transform: scale(1); } }
+	.clock i { font-style: normal; font-size: 11px; color: var(--fg2); }
+	.clock em { font-style: normal; font-size: 22px; color: var(--fg3); padding-top: 12px; }
+	.cheer { margin: 8px 2px 0; font-size: 14.5px; color: var(--fg2); text-align: center; }
+	.subjects { display: grid; gap: 10px; }
+	.subj { border-radius: var(--r-lg); background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep); overflow: hidden; }
+	.s-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: start; }
+	.ring { --p: 0; width: 46px; height: 46px; border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(var(--c) calc(var(--p) * 360deg), var(--fill) 0); transition: background 600ms; }
+	.ring span { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--bg2); font-size: 19px; }
+	.s-tx { flex: 1; display: grid; }
+	.s-tx b { font-size: 16.5px; }
+	.s-tx small { color: var(--fg2); font-size: 13px; }
+	.chev { font-style: normal; font-size: 22px; color: var(--fg3); transition: transform 500ms var(--spring); }
+	.open .chev { transform: rotate(-90deg); }
+	.s-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 520ms var(--spring); }
+	.open .s-body { grid-template-rows: 1fr; }
+	.s-body > div { overflow: hidden; }
+	.item { display: flex; align-items: center; gap: 6px; margin: 0 10px; border-top: 0.5px solid var(--sep); }
+	.item:last-child { margin-bottom: 6px; }
+	.go { flex: 1; display: flex; align-items: center; gap: 10px; padding: 11px 4px; text-align: start; transition: transform 300ms var(--snap); }
+	.go:active { transform: scale(0.98); }
+	.k { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 16%, transparent); font-size: 17px; flex: none; }
+	.tx { display: grid; }
+	.tx b { font-weight: 600; font-size: 15px; }
+	.tx small { color: var(--fg2); font-size: 12.5px; }
+	.chk { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: transparent; box-shadow: inset 0 0 0 1.6px var(--fg3); transition: background 300ms, color 300ms, transform 500ms var(--bounce), box-shadow 300ms; flex: none; }
+	.done .chk { background: var(--green); color: #fff; box-shadow: none; transform: scale(1.08); }
+	.done .tx b { color: var(--fg2); }
+	.soon { margin: 0 14px 14px; color: var(--fg2); font-size: 14px; }
+	.foot { text-align: center; color: var(--fg3); font-size: 12.5px; margin-top: 18px; }
+</style>
