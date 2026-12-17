@@ -20,6 +20,7 @@
 	import { menu } from '#lib/chat.ts';
 	import { trackViewport } from '#lib/viewport.ts';
 	import { clearBadgeOnReturn } from '#lib/notify.ts';
+	import { fresh, headline } from '#lib/updates.ts';
 
 	let chat: Chat | undefined = $state();
 	const menuGroups = menu();
@@ -44,8 +45,18 @@
 				if (document.hidden) notify.show('محاضرتك جاهزة ✨', `ملخص محاضرة ${l.subject} وامتحانها نزلوا`).catch(() => {});
 			}
 		};
-		check();
-		const v = () => { if (!document.hidden) check(); };
+		/* الجديد في الامتحانات: وَنَس بتقولك في الشات، ولو التطبيق في الخلفية يجيلك إشعار */
+		const news = async () => {
+			const u = await fresh(new URL(asset('data/updates.json'), location.href).href).catch(() => []);
+			if (!u.length) return;
+			app.queue.push({ who: 'wanas', text: `جديد في دُفعة ✨\n${u.map((x) => `• <b>${x.title}</b>\n${x.body}`).join('\n')}`, actions: [{ to: 'study', label: '🎯 افتحه' }], follow: ['امتحنّي', 'اشرحلي سؤال 15'] });
+			if (document.hidden) { const h = headline(u); notify.show(h.title, h.body, u.length).catch(() => {}); }
+		};
+		/* أندرويد: نسجّل الشيك في الخلفية (كل ~12 ساعة) لو الإشعارات مسموحة */
+		if (notify.state() === 'granted') navigator.serviceWorker?.ready.then((r) => (r as ServiceWorkerRegistration & { periodicSync?: { register: (t: string, o: { minInterval: number }) => Promise<void> } }).periodicSync?.register('dofaa-updates', { minInterval: 12 * 3600_000 })).catch(() => {});
+		if (new URLSearchParams(location.search).get('tab') === 'study') app.tab = 'study';
+		check(); news();
+		const v = () => { if (!document.hidden) { check(); news(); } };
 		document.addEventListener('visibilitychange', v);
 		return () => document.removeEventListener('visibilitychange', v);
 	});

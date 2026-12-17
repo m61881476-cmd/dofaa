@@ -6,6 +6,7 @@
    وكمان بيستقبل الإشعارات (push) ويحط الرقم الأحمر على الأيقونة. */
 import { immutable, assets } from '$app/manifest';
 import { version } from '$app/env';
+import { fresh, headline } from '#lib/updates.ts';
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 const CACHE = `dofaa-${version}`;
@@ -56,7 +57,21 @@ sw.addEventListener('push', (e) => {
 	]));
 });
 
+/* أندرويد (التطبيق متثبّت): بيشيك على الجديد كل كام ساعة حتى لو التطبيق مقفول */
+sw.addEventListener('periodicsync', (e) => {
+	const ev = e as ExtendableEvent & { tag?: string };
+	if (ev.tag !== 'dofaa-updates') return;
+	ev.waitUntil(fresh(new URL('data/updates.json', sw.registration.scope).href).then((u) => {
+		if (!u.length || Notification.permission !== 'granted') return;
+		const h = headline(u);
+		return Promise.all([
+			sw.registration.showNotification(h.title, { body: h.body, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', lang: 'ar', dir: 'rtl', tag: 'dofaa-updates', data: { tab: 'study' } }),
+			(navigator as unknown as { setAppBadge?: (n?: number) => Promise<void> }).setAppBadge?.(u.length)
+		]);
+	}));
+});
+
 sw.addEventListener('notificationclick', (e) => {
 	e.notification.close();
-	e.waitUntil(sw.clients.matchAll({ type: 'window' }).then((list) => (list[0] ? list[0].focus() : sw.clients.openWindow('./'))));
+	e.waitUntil(sw.clients.matchAll({ type: 'window' }).then((list) => (list[0] ? list[0].focus() : sw.clients.openWindow(e.notification.data?.tab ? './?tab=' + e.notification.data.tab : './'))));
 });
