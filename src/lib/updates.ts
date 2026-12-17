@@ -6,11 +6,18 @@ export type Update = { id: string; date: string; title: string; body: string; it
 const META = 'dofaa-meta', SEEN = 'seen-updates';
 const seenUrl = () => new URL(SEEN, (self as unknown as { registration?: { scope: string } }).registration?.scope ?? location.href).href;
 
+/* بنحفظها في مكانين: الكاش (يشوفه الـ service worker) والتخزين المحلي (مابيتمسحش مع التحديثات) */
+const LS = 'dofaa:seenUpdates';
+const ls = () => (typeof localStorage === 'undefined' ? null : localStorage);
 async function getSeen(): Promise<string[] | null> {
+	const a = ls()?.getItem(LS);
 	const r = await (await caches.open(META)).match(seenUrl());
-	return r ? r.json() : null;
+	const b: string[] | null = r ? await r.json() : null;
+	if (a == null && b == null) return null;
+	return [...(a ? (JSON.parse(a) as string[]) : []), ...(b ?? [])];
 }
 async function setSeen(ids: string[]) {
+	try { ls()?.setItem(LS, JSON.stringify(ids.slice(-200))); } catch { /* */ }
 	await (await caches.open(META)).put(seenUrl(), new Response(JSON.stringify(ids.slice(-200)), { headers: { 'content-type': 'application/json' } }));
 }
 

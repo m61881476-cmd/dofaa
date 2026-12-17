@@ -21,11 +21,13 @@
 	import { trackViewport } from '#lib/viewport.ts';
 	import { clearBadgeOnReturn } from '#lib/notify.ts';
 	import { fresh, headline } from '#lib/updates.ts';
+	import Settings from './Settings.svelte';
 
 	let chat: Chat | undefined = $state();
 	const menuGroups = menu();
 	let openG = $state(0);
 	let toast = $state('');
+	let settings = $state(false);
 	let theme = $state(typeof localStorage !== 'undefined' ? localStorage.getItem('dofaa:theme') ?? '' : '');
 	const say = (t: string) => { toast = t; setTimeout(() => (toast = ''), 2600); };
 
@@ -33,6 +35,21 @@
 		const a = trackViewport();
 		const b = clearBadgeOnReturn();
 		return () => { a(); b(); };
+	});
+	/* تحديث لوحده: أول ما نسخة جديدة تنزل، التطبيق بيقلب عليها ويقولك */
+	$effect(() => {
+		if (!('serviceWorker' in navigator)) return;
+		const sw = navigator.serviceWorker;
+		const had = !!sw.controller;
+		let done = false;
+		const swap = () => { if (had && !done) { done = true; try { sessionStorage.setItem('dofaa:updated', '1'); } catch {} location.reload(); } };
+		const up = () => sw.getRegistration().then((r) => r?.update()).catch(() => {});
+		const vis = () => { if (!document.hidden) up(); };
+		sw.addEventListener('controllerchange', swap);
+		document.addEventListener('visibilitychange', vis);
+		up();
+		try { if (sessionStorage.getItem('dofaa:updated')) { sessionStorage.removeItem('dofaa:updated'); setTimeout(() => say('دُفعة اتحدّثت ✨ فيه حاجات جديدة'), 900); } } catch {}
+		return () => { sw.removeEventListener('controllerchange', swap); document.removeEventListener('visibilitychange', vis); };
 	});
 	/* أول مرة: بادج «أول خطوة» */
 	$effect(() => { if (!xp.badges.includes('hello')) setTimeout(() => xp.add(10, 'أهلًا بيك في دُفعة', 'hello'), 2500); });
@@ -102,6 +119,7 @@
 
 {#if app.recorder}<Recorder onclose={() => (app.recorder = false)} />{/if}
 <Profile bind:open={app.profile} />
+<Settings bind:open={settings} bind:theme />
 
 <Sheet bind:open={app.menu} title="القايمة">
 	<p class="hint">اسأل سَنَد أو وَنَس 👇 دوس على أي سؤال</p>
@@ -115,25 +133,10 @@
 			</div></div>
 		</div>
 	{/each}
-	<h4>الإعدادات</h4>
 	<div class="group">
-		<div class="item"><span>المسار</span>
-			<div class="seg">
-				{#each [['reg', 'انتظام'], ['ext', 'انتساب']] as [v, l]}<button class:on={app.track === v} onclick={() => app.setTrack(v as 'reg' | 'ext')}>{l}</button>{/each}
-			</div>
-		</div>
-		<div class="item"><span>الاسم</span><b>{app.name}</b></div>
-		<div class="item"><span>الشكل</span>
-			<div class="seg">
-				{#each [['', 'تلقائي'], ['light', 'فاتح'], ['dark', 'غامق']] as [v, l]}<button class:on={theme === v} onclick={() => (theme = v)}>{l}</button>{/each}
-			</div>
-		</div>
+		<button class="item" onclick={() => { app.menu = false; settings = true; }}><span>⚙️ الإعدادات</span><i>‹</i></button>
 	</div>
-	<div class="group">
-		<button class="item" onclick={() => { app.menu = false; app.replayOnboarding(); }}><span>شوف أول فتحة تاني</span><i>‹</i></button>
-		<button class="item" onclick={() => { app.menu = false; app.stage = 'gate'; }}><span>غيّر اسمك</span><i>‹</i></button>
-	</div>
-	<p class="ver">دُفعة · نسخة 0.2</p>
+	<p class="ver">دُفعة · نسخة 0.3</p>
 </Sheet>
 
 <style>
@@ -172,12 +175,7 @@
 	.toast { position: fixed; left: 50%; top: calc(var(--safe-t) + 70px); translate: -50% 0; z-index: 30; padding: 10px 16px; border-radius: 99px; background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: var(--shadow), 0 0 0 0.5px var(--sep); font-size: 14px; white-space: nowrap; }
 	.group { border-radius: 14px; background: var(--bg2); overflow: hidden; margin-bottom: 14px; }
 	.item { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 13px 16px; min-height: 50px; text-align: start; }
-	.item + .item { border-top: 0.5px solid var(--sep); }
-	.item b { font-weight: 500; color: var(--fg2); }
 	.item i { font-style: normal; color: var(--fg3); font-size: 20px; }
-	.seg { display: flex; padding: 2px; border-radius: 9px; background: var(--fill); }
-	.seg button { padding: 5px 12px; border-radius: 7px; font-size: 14px; transition: background 300ms; }
-	.seg button.on { background: var(--bg2); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15); font-weight: 600; }
 	.hint { margin: 0 2px 10px; color: var(--fg2); font-size: 14px; }
 	.qg { border-radius: 14px; background: var(--bg2); margin-bottom: 8px; overflow: hidden; }
 	.qh { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; text-align: start; }
@@ -192,6 +190,5 @@
 	.qb.open > div { padding-bottom: 12px; }
 	.qq { padding: 7px 12px; border-radius: 99px; background: var(--fill2); font-size: 14px; transition: transform 300ms var(--snap); }
 	.qq:active { transform: scale(0.94); }
-	h4 { margin: 18px 4px 8px; font-size: 15px; color: var(--fg2); }
 	.ver { text-align: center; color: var(--fg3); font-size: 12px; }
 </style>

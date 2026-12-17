@@ -4,12 +4,15 @@ import type { Reply, Track } from './chat.ts';
 export type Stage = 'splash' | 'onboarding' | 'gate' | 'main';
 export type Tab = 'chat' | 'study' | 'lectures' | 'rank';
 
+const ONBOARD_V = 2;
+
 /* حالة التطبيق كلها في مكان واحد */
 class AppState {
 	stage = $state<Stage>('splash');
 	tab = $state<Tab>('chat');
 	name = $state<string>(load('name', ''));
-	onboarded = $state<boolean>(load('onboarded', false));
+	/** نسخة شاشات البداية: لما تتغير، حتى اللي مسجّل قبل كده بيشوفها مرة */
+	onboarded = $state<boolean>(load<number>('onboardV', 0) >= ONBOARD_V);
 	/** الشخصيات فوق: سَنَد بيتكلم أو وَنَس */
 	speaker = $state<'sanad' | 'wanas'>('sanad');
 	status = $state<string>('');
@@ -31,7 +34,7 @@ class AppState {
 	}
 	finishOnboarding() {
 		this.onboarded = true;
-		save('onboarded', true);
+		save('onboardV', ONBOARD_V);
 		this.stage = this.name ? 'main' : 'gate';
 	}
 	setName(n: string) {

@@ -20,7 +20,7 @@ sw.addEventListener('install', (e) => {
 
 sw.addEventListener('activate', (e) => {
 	e.waitUntil(
-		caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => sw.clients.claim())
+		caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== 'dofaa-meta').map((k) => caches.delete(k)))).then(() => sw.clients.claim())
 	);
 });
 
