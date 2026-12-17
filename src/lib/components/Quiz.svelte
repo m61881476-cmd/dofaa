@@ -9,11 +9,12 @@
 	import { untrack } from 'svelte';
 	let { item, subject, onclose }: { item: Item; subject: Subject; onclose: () => void } = $props();
 
-	const { ex, live } = untrack(() => ({ ex: EXAMS[item.file], live: item.kind === 'quiz' }));
+	const ex = untrack(() => EXAMS[item.file]);
+	let live = $state(untrack(() => item.kind === 'quiz'));
 	const KEY = 'quiz:' + ex.id;
 	const TF = ['صح (أ)', 'خطأ (هـ)'], AB = ['أ', 'ب', 'ج', 'د'];
 	const all = ex.parts.flatMap((p) => p.qs);
-	let st = $state<{ p: Record<number, number>; paid?: boolean }>(live ? load(KEY, { p: {} }) : { p: {} });
+	let st = $state<{ p: Record<number, number>; paid?: boolean }>(load(KEY, { p: {} }));
 	let essay = $state(false);
 	const answered = $derived(Object.keys(st.p).length);
 	const right = $derived(all.filter((q) => st.p[q.n] === q.a).length);
@@ -43,6 +44,7 @@
 		</button>
 		<div class="t"><b>{item.title}</b><small>{subject.emoji} {subject.short}{live ? ` · ${answered}/40 · صح ${right}` : ' · ورقة الامتحان'}</small></div>
 		<span class="x ghost"></span>
+		<div class="mode">{#each [[true, '✅ تفاعلي'], [false, '📝 الورقة']] as [v, l] (l)}<button class:on={live === v} onclick={() => (live = v as boolean)}>{l}</button>{/each}</div>
 		{#if live}<i class="bar" style="--p:{answered / all.length}"></i>{/if}
 	</header>
 	<article>
@@ -56,7 +58,7 @@
 			<h3>{p.title}</h3>
 			<div class="stem">{#each p.stem as l, i (i)}<p>{l}</p>{/each}</div>
 			{#each p.qs as q (q.n)}
-				{@const mine = st.p[q.n]}
+				{@const mine = live ? st.p[q.n] : undefined}
 				{@const has = mine !== undefined}
 				<div class="q" class:ok={has && mine === q.a} class:bad={has && mine !== q.a}>
 					<p class="qt"><span class="n">{q.n}</span>{q.q}</p>
@@ -95,7 +97,10 @@
 <style>
 	.quiz { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--bg); animation: vin var(--spring-d) var(--spring) both; }
 	@keyframes vin { from { transform: translateY(100%); } }
-	header { position: relative; display: flex; align-items: center; gap: 10px; padding: calc(var(--safe-t) + 8px) 12px 8px; border-bottom: 0.5px solid var(--sep); background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+	header { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: calc(var(--safe-t) + 8px) 12px 8px; border-bottom: 0.5px solid var(--sep); background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+	.mode { flex-basis: 100%; display: flex; justify-content: center; gap: 2px; padding: 2px; margin: 2px auto 0; max-width: 260px; border-radius: 10px; background: var(--fill); }
+	.mode button { flex: 1; padding: 6px 10px; border-radius: 8px; font: inherit; font-size: 13.5px; color: var(--fg); }
+	.mode .on { background: var(--bg2); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); font-weight: 700; }
 	.bar { position: absolute; inset-inline: 0; bottom: -1px; height: 3px; background: var(--accent); transform-origin: right; transform: scaleX(var(--p)); transition: transform 500ms var(--spring); }
 	.x { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); color: var(--fg); flex: none; }
 	.ghost { visibility: hidden; }

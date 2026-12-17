@@ -36,6 +36,7 @@
 	}
 
 	async function say(r: Reply) {
+		if (!app.thinkOn && r.think) r = { ...r, think: undefined };
 		app.speaker = r.who;
 		if (r.think?.length) {
 			/* بيفكر الأول (الخطوات بتبان)، وبعدين الرد بيتكتب تحتها */

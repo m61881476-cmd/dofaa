@@ -28,6 +28,11 @@ class AppState {
 	/** انتظام ولا انتساب */
 	track = $state<Track>(load('track', ''));
 	setTrack(t: Track) { this.track = t; save('track', t); }
+	/** تفضيلات: إظهار خطوات التفكير، وحركة أقل */
+	thinkOn = $state<boolean>(load('thinkOn', true));
+	calm = $state<boolean>(load('calm', false));
+	setPref(k: 'thinkOn' | 'calm', v: boolean) { this[k] = v; save(k, v); }
+	signOut() { this.name = ''; save('name', ''); this.stage = 'gate'; }
 
 	afterSplash() {
 		this.stage = !this.onboarded ? 'onboarding' : !this.name ? 'gate' : 'main';

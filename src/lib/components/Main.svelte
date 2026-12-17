@@ -80,6 +80,7 @@
 	$effect(() => {
 		const r = document.documentElement;
 		if (theme) r.dataset.theme = theme; else delete r.dataset.theme;
+		if (app.calm) r.dataset.calm = ''; else delete r.dataset.calm;
 		try { localStorage.setItem('dofaa:theme', theme); } catch {}
 	});
 </script>

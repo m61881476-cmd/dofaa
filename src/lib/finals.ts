@@ -9,10 +9,8 @@ export const SUBJECTS: Subject[] = [
 	{
 		id: 'acc', name: 'محاسبة شركات الأشخاص', short: 'المحاسبة', emoji: '🧾', color: '#34c759', exam: '2026-12-19T10:00:00+02:00',
 		items: [
-			{ id: 'acc-pdf', kind: 'read', title: 'المراجعة النهائية (انتظام)', note: 'مراجعة مكتوبة', file: 'finals/text/acc-reg-final.json' },
-			{ id: 'acc-a-paper', kind: 'paper', title: 'نموذج امتحان (أ) · ورقة الامتحان', note: '40 اختيار + مقالي بالإجابة', file: 'acc-a' },
-			{ id: 'acc-a-quiz', kind: 'quiz', title: 'نموذج (أ) · امتحان تفاعلي', note: 'تصحيح فوري وشرح لكل سؤال', file: 'acc-a' },
-			{ id: 'acc-exam', kind: 'exam', title: 'الامتحان المتوقع', note: 'امتحان تفاعلي', file: 'finals/acc-exam.html' }
+			{ id: 'acc-2027', kind: 'quiz', title: 'محاكاة امتحان 2027', note: 'تفاعلي بتصحيح فوري · وبشكل الورقة كمان', file: 'acc-a' },
+			{ id: 'acc-pdf', kind: 'read', title: 'المراجعة النهائية (انتظام)', note: 'مراجعة مكتوبة', file: 'finals/text/acc-reg-final.json' }
 		]
 	},
 	{
