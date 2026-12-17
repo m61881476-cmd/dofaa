@@ -9,7 +9,7 @@ export const SUBJECTS: Subject[] = [
 	{
 		id: 'acc', name: 'محاسبة شركات الأشخاص', short: 'المحاسبة', emoji: '🧾', color: '#34c759', exam: '2026-12-19T10:00:00+02:00',
 		items: [
-			{ id: 'acc-2027', kind: 'quiz', title: 'محاكاة امتحان 2027', note: 'تفاعلي بتصحيح فوري · وبشكل الورقة كمان', file: 'acc-a' },
+			{ id: 'acc-2027', kind: 'quiz', title: 'محاكاة امتحان 2027', note: 'جاوب، ولو غلطت هيقولك غلط ليه ويشرحلك', file: 'acc-a' },
 			{ id: 'acc-pdf', kind: 'read', title: 'المراجعة النهائية (انتظام)', note: 'مراجعة مكتوبة', file: 'finals/text/acc-reg-final.json' }
 		]
 	},

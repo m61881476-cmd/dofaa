@@ -7,10 +7,11 @@
 	import { xp } from '#lib/xp.svelte.ts';
 	import Character from './Character.svelte';
 	import { untrack } from 'svelte';
+	import { app } from '#lib/app.svelte.ts';
 	let { item, subject, onclose }: { item: Item; subject: Subject; onclose: () => void } = $props();
 
 	const ex = untrack(() => EXAMS[item.file]);
-	let live = $state(untrack(() => item.kind === 'quiz'));
+	const live = untrack(() => item.kind === 'quiz');
 	const KEY = 'quiz:' + ex.id;
 	const TF = ['صح (أ)', 'خطأ (هـ)'], AB = ['أ', 'ب', 'ج', 'د'];
 	const all = ex.parts.flatMap((p) => p.qs);
@@ -20,6 +21,7 @@
 	const right = $derived(all.filter((q) => st.p[q.n] === q.a).length);
 	const done = $derived(live && answered === all.length);
 
+	const lab = (q: (typeof all)[number], i: number) => (q.o ? `(${AB[i]}) ${q.o[i]}` : TF[i]);
 	function pick(n: number, i: number) {
 		if (!live || n in st.p) return;
 		st.p[n] = i;
@@ -44,7 +46,6 @@
 		</button>
 		<div class="t"><b>{item.title}</b><small>{subject.emoji} {subject.short}{live ? ` · ${answered}/40 · صح ${right}` : ' · ورقة الامتحان'}</small></div>
 		<span class="x ghost"></span>
-		<div class="mode">{#each [[true, '✅ تفاعلي'], [false, '📝 الورقة']] as [v, l] (l)}<button class:on={live === v} onclick={() => (live = v as boolean)}>{l}</button>{/each}</div>
 		{#if live}<i class="bar" style="--p:{answered / all.length}"></i>{/if}
 	</header>
 	<article>
@@ -69,7 +70,18 @@
 							</button>
 						{/each}
 					</div>
-					{#if has}<p class="why">{mine === q.a ? '✓ ' : '✗ '}{@render rich(q.why)}</p>{/if}
+					{#if has}
+						{#if mine === q.a}
+							<p class="why good">✓ صح! {@render rich(q.why)}</p>
+						{:else}
+							<div class="fix">
+								<p><b>✗ إجابتك:</b> {lab(q, mine)}</p>
+								<p><b>✓ الصح:</b> {lab(q, q.a)}</p>
+								<p class="how"><b>ليه؟</b> {@render rich(q.why)}</p>
+								<button class="ask" onclick={() => { app.tab = 'chat'; app.ask = `اشرحلي سؤال ${q.n}`; onclose(); }}>🧑‍🏫 سَنَد يشرحهولي خطوة خطوة</button>
+							</div>
+						{/if}
+					{/if}
 				</div>
 			{/each}
 		{/each}
@@ -98,9 +110,6 @@
 	.quiz { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--bg); animation: vin var(--spring-d) var(--spring) both; }
 	@keyframes vin { from { transform: translateY(100%); } }
 	header { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: calc(var(--safe-t) + 8px) 12px 8px; border-bottom: 0.5px solid var(--sep); background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
-	.mode { flex-basis: 100%; display: flex; justify-content: center; gap: 2px; padding: 2px; margin: 2px auto 0; max-width: 260px; border-radius: 10px; background: var(--fill); }
-	.mode button { flex: 1; padding: 6px 10px; border-radius: 8px; font: inherit; font-size: 13.5px; color: var(--fg); }
-	.mode .on { background: var(--bg2); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); font-weight: 700; }
 	.bar { position: absolute; inset-inline: 0; bottom: -1px; height: 3px; background: var(--accent); transform-origin: right; transform: scaleX(var(--p)); transition: transform 500ms var(--spring); }
 	.x { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); color: var(--fg); flex: none; }
 	.ghost { visibility: hidden; }
@@ -131,6 +140,11 @@
 	.l { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--bg2); font-weight: 700; font-size: 13px; flex: none; }
 	.right { background: rgba(52, 199, 89, 0.18) !important; animation: pop 400ms var(--bounce); }
 	.wrong { background: rgba(255, 59, 48, 0.16) !important; }
+	.fix { display: grid; gap: 4px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 59, 48, 0.08); font-size: 14.5px; animation: fade 300ms both; }
+	.fix p { margin: 0; unicode-bidi: plaintext; text-align: start; }
+	.fix .how { margin-top: 4px; color: var(--fg2); }
+	.ask { justify-self: start; margin-top: 6px; padding: 8px 14px; border-radius: 99px; background: var(--accent); color: #fff; font: inherit; font-size: 13.5px; font-weight: 700; }
+	.why.good { color: #34c759; }
 	.why { unicode-bidi: plaintext; text-align: start; margin-top: 8px; font-size: 14px; color: var(--fg2); animation: fade 300ms both; }
 	@keyframes fade { from { opacity: 0; translate: 0 -4px; } }
 	.ans { display: grid; gap: 8px; padding: 14px; border-radius: 16px; background: var(--bg2); box-shadow: 0 0 0 1.5px var(--accent); font-size: 15px; margin-bottom: 10px; }
