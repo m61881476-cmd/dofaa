@@ -3,6 +3,7 @@
 	import Character from './Character.svelte';
 	import Viewer from './Viewer.svelte';
 	import Reader from './Reader.svelte';
+	import Quiz from './Quiz.svelte';
 	import News from './News.svelte';
 	import { SUBJECTS, nextExam, daysLeft, whenText, dateText, type Item, type Subject } from '#lib/finals.ts';
 	import { xp } from '#lib/xp.svelte.ts';
@@ -30,7 +31,7 @@
 		xp.open(i.id, i.kind);
 		view = { s, i };
 	}
-	const ICON: Record<Item['kind'], string> = { read: '📖', exam: '🎯' };
+	const ICON: Record<Item['kind'], string> = { read: '📖', exam: '🎯', paper: '📝', quiz: '✅' };
 </script>
 
 <div class="page">
@@ -73,7 +74,7 @@
 							<div class="item" class:done={xp.done.includes(it.id)}>
 								<button class="go" onclick={() => go(s, it)}>
 									<span class="k">{ICON[it.kind]}</span>
-									<span class="tx"><b>{it.title}</b><small>{it.note}{xp.seen.includes(it.id) ? '' : ' · +' + (it.kind === 'exam' ? 15 : 10) + ' XP'}</small></span>
+									<span class="tx"><b>{it.title}</b><small>{it.note}{xp.seen.includes(it.id) ? '' : ' · +' + (it.kind === 'exam' || it.kind === 'quiz' ? 15 : 10) + ' XP'}</small></span>
 								</button>
 								<button class="chk" onclick={() => xp.toggleDone(it.id, s.items.map((x) => x.id))} aria-label="خلصتها" aria-pressed={xp.done.includes(it.id)}>
 									<svg viewBox="0 0 20 20" width="16" height="16"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
@@ -92,7 +93,8 @@
 	<p class="foot">علّم ✓ على أي حاجة خلصتها عشان تاخد XP وتقفل المادة 🏅</p>
 </div>
 
-{#if view?.i.kind === 'read'}<Reader item={view.i} subject={view.s} onclose={() => (view = null)} />
+{#if view && (view.i.kind === 'paper' || view.i.kind === 'quiz')}<Quiz item={view.i} subject={view.s} onclose={() => (view = null)} />
+{:else if view?.i.kind === 'read'}<Reader item={view.i} subject={view.s} onclose={() => (view = null)} />
 {:else if view}<Viewer item={view.i} subject={view.s} onclose={() => (view = null)} />{/if}
 
 <style>

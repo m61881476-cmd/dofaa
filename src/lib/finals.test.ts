@@ -3,11 +3,21 @@ import { SUBJECTS, daysLeft, nextExam, whenText, findItem } from './finals.ts';
 import { reply } from './chat.ts';
 import { levelOf } from './xp.svelte.ts';
 import { existsSync } from 'node:fs';
+import { EXAMS } from './exams/acc-a.ts';
+
+describe('exam acc-a', () => {
+	it('has 40 numbered questions with valid answers', () => {
+		const qs = EXAMS['acc-a'].parts.flatMap((p) => p.qs);
+		expect(qs.map((q) => q.n)).toEqual(Array.from({ length: 40 }, (_, i) => i + 1));
+		for (const q of qs) expect(q.a).toBeLessThan(q.o ? q.o.length : 2);
+	});
+});
 
 describe('finals', () => {
 	it('every review file exists in static/', () => {
 		for (const s of SUBJECTS) for (const i of s.items) {
-			expect(existsSync('static/' + i.file), i.file).toBe(true);
+			if (i.kind === 'paper' || i.kind === 'quiz') expect(EXAMS[i.file], i.file).toBeTruthy();
+			else expect(existsSync('static/' + i.file), i.file).toBe(true);
 		}
 	});
 	it('ids are unique', () => {
@@ -61,5 +71,19 @@ describe('brain', () => {
 	});
 	it('renders only <b> as bold, no other markup', () => {
 		expect(parts('a <b>b</b> <i>c</i><script>x</script>')).toEqual([{ t: 'a ', b: false }, { t: 'b', b: true }, { t: ' cx', b: false }]);
+	});
+});
+
+describe('duet', () => {
+	it('explains an exam question and hands off to wanas', () => {
+		const r = reply('اشرحلي سؤال ١٥');
+		expect(r.who).toBe('sanad');
+		expect(r.text).toContain('22,720');
+		expect(r.then?.who).toBe('wanas');
+	});
+	it('quiz request opens the interactive model and sanad follows', () => {
+		const r = reply('امتحنّي محاسبة');
+		expect(r.who).toBe('wanas');
+		expect(r.then?.who).toBe('sanad');
 	});
 });

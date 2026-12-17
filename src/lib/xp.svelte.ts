@@ -84,7 +84,8 @@ class XP {
 	open(id: string, kind: string) {
 		if (this.seen.includes(id)) return;
 		this.seen.push(id);
-		this.add(kind === 'exam' ? 15 : 10, kind === 'exam' ? 'دخلت امتحان' : 'فتحت مراجعة', kind === 'exam' ? 'exam' : 'first');
+		const ex = kind === 'exam' || kind === 'quiz';
+		this.add(ex ? 15 : 10, ex ? 'دخلت امتحان' : 'فتحت مراجعة', ex ? 'exam' : 'first');
 	}
 	toggleDone(id: string, subjectItems: string[]) {
 		if (this.done.includes(id)) { this.done = this.done.filter((x) => x !== id); this.#persist(); return; }

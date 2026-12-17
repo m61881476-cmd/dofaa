@@ -41,10 +41,12 @@
 			/* بيفكر الأول (الخطوات بتبان)، وبعدين الرد بيتكتب تحتها */
 			app.status = `${NAMES[r.who]} ${r.who === 'wanas' ? 'بتفكر' : 'بيفكر'}…`;
 			app.mood = 'think';
+			const look = setTimeout(() => { if (app.mood === 'think') app.status = `${NAMES[r.who]} ${r.who === 'wanas' ? 'بتدوّر في المراجعات' : 'بيدوّر في المراجعات'}…`; }, 1400);
 			msgs.push({ id: ++id, who: r.who, text: r.text, words: 0, think: r.think, thinking: true, actions: r.actions, follow: r.follow });
 			const msg = msgs[msgs.length - 1];
 			bottom();
 			await new Promise<void>((res) => { thinkDone.set(msg.id, (s) => { msg.thinkSecs = s; msg.thinking = false; res(); }); });
+			clearTimeout(look);
 			app.mood = 'idle';
 			app.status = `${NAMES[r.who]} ${r.who === 'wanas' ? 'بتكتب' : 'بيكتب'}…`;
 			await stream(msg);
@@ -60,6 +62,14 @@
 		app.status = '';
 		bottom();
 		persist();
+		if (r.then) {
+			/* تسليم: الشخصية التانية بتاخد الكلام */
+			await sleep(450);
+			app.speaker = r.then.who;
+			app.status = `${NAMES[r.then.who]} ${r.then.who === 'wanas' ? 'بتكمّل' : 'بيكمّل'}…`;
+			await sleep(500);
+			await say(r.then);
+		}
 	}
 	const thinkDone = new Map<number, (s: number) => void>();
 
@@ -132,6 +142,7 @@
 		return out;
 	}
 	const last = $derived(msgs[msgs.length - 1]);
+	const lastMe = $derived(msgs.findLast((x) => x.who === 'me')?.id);
 	const chips = $derived(!last ? START : last.who === 'me' ? [] : last.follow?.length ? last.follow : START);
 	/* أول رسالة في كل مجموعة بتاخد اسم الشخصية فوقها */
 	const firstOf = (i: number) => i === 0 || msgs[i - 1].who !== msgs[i].who;
@@ -151,6 +162,7 @@
 						{#each shown(m) as p}{#if p.b}<b>{p.t}</b>{:else}{p.t}{/if}{/each}
 						{#if m.reaction}<span class="react" title={NAMES[m.reaction.who]}>{m.reaction.emoji}</span>{/if}
 					</div>
+					{#if m.who === 'me' && m.id === lastMe && msgs[msgs.length - 1] !== m}<span class="seen">اتشافت ✓</span>{/if}
 					{#if m.actions?.length && m.words == null}
 						<div class="acts">{#each m.actions as a, k}<button class="act pop" style="--i:{k}" onclick={() => act(a.to)}>{a.label}</button>{/each}</div>
 					{/if}
@@ -206,4 +218,6 @@
 	.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--fg3); animation: dt 1.1s ease-in-out infinite; }
 	.dots i:nth-child(2) { animation-delay: 0.15s; } .dots i:nth-child(3) { animation-delay: 0.3s; }
 	@keyframes dt { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-5px); opacity: 1; } }
+	.seen { align-self: flex-end; font-size: 11px; color: var(--fg2); margin-top: 2px; animation: fade 300ms both; }
+	@keyframes fade { from { opacity: 0; } }
 </style>

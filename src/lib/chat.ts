@@ -3,6 +3,7 @@
    وَنَس: المشجعة والممتحِنة. خفيفة وكلامها قصير وبحماس، ومعاها الامتحانات التجريبية والنقط والستريك والفضفضة. */
 import { SUBJECTS, nextExam, daysLeft, whenText, dateText, type Subject } from './finals.ts';
 import { KNOW } from './know.ts';
+import { ACC_A } from './exams/acc-a.ts';
 
 export type Who = 'sanad' | 'wanas';
 export type Track = 'reg' | 'ext' | '';
@@ -18,6 +19,8 @@ export type Reply = {
 	actions?: { to: Action; label: string }[];
 	/** أسئلة مرتبطة بتظهر تحت الرد */
 	follow?: string[];
+	/** الشخصية التانية بتكمّل بعدها (تسليم بين سند ووَنَس) */
+	then?: Reply;
 };
 export type Ctx = { name?: string; xp?: number; level?: string; streak?: number; track?: Track; now?: Date; lectures?: number };
 
@@ -25,6 +28,7 @@ export type Ctx = { name?: string; xp?: number; level?: string; streak?: number;
 export function norm(s: string): string {
 	return String(s ?? '')
 		.toLowerCase()
+		.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
 		.replace(/[ً-ٰٟـ]/g, '')
 		.replace(/[أإآٱ]/g, 'ا')
 		.replace(/ى/g, 'ي')
@@ -103,6 +107,16 @@ const pick = <T>(a: T[], seed: number) => a[Math.abs(seed) % a.length];
 /* ---------- القواعد: من الأدق للأعم ---------- */
 type Rule = { re: RegExp; r: (c: Ctx, t: string) => Reply };
 const RULES: Rule[] = [
+	{ re: /(اشرح|شرح|سؤال|رقم)\s*(لي\s*)?(سؤال\s*)?(رقم\s*)?\d{1,2}\b/, r: (c, t) => {
+		const n = Number(t.match(/\d{1,2}/)?.[0]);
+		const q = ACC_A.parts.flatMap((p) => p.qs).find((x) => x.n === n);
+		if (!q) return { who: 'sanad', text: 'نموذج (أ) فيه 40 سؤال بس 😅 قولّي رقم من 1 لـ 40.', follow: ['اشرحلي سؤال 15', 'اشرحلي سؤال 35'] };
+		const part = ACC_A.parts.find((p) => p.qs.includes(q))!;
+		const ans = q.o ? `(${'أبجد'[q.a]}) ${q.o[q.a]}` : q.a === 0 ? '(أ) صح' : '(هـ) خطأ';
+		return { who: 'sanad', text: `<b>سؤال ${n}</b> من ${part.title.split(' (')[0]}:\n${q.q}\n\nالإجابة: <b>${ans}</b>\nليه؟ ${q.why}`,
+			think: [{ t: 'بفتح نموذج (أ)', logs: [`سؤال ${n}`] }, { t: 'بحل خطوة خطوة', logs: [] }],
+			then: { who: 'wanas', text: pick(['فهمتها؟ 😌 يلا كمّل الامتحان التفاعلي وأنا بعدّلك ✅', 'برافو إنك بتسأل في غلطك 🤍 ده اللي بيفرق!'], n), actions: [{ to: 'study', label: '✅ كمّل الامتحان' }], follow: [`اشرحلي سؤال ${n < 40 ? n + 1 : 1}`, 'حمّسيني'] } };
+	} },
 	/* --- مين إحنا --- */
 	{ re: /(مين سند|مين ونس|مين انتم|انتو مين|انتم مين|عرفني بيكم|دور سند|دور ونس)/, r: (c) => ({
 		who: 'sanad', text: `إحنا اتنين${nm(c)} 👇\n\n🧑‍🏫 <b>سَنَد (أنا):</b> الشارح والمنظّم. بقولك شكل الامتحان والمقرر والملغي، وبرتبلك خطة، وبكتبلك المحاضرة وهي بتتقال، وبجيبلك الأخبار.\n\n🧕 <b>وَنَس:</b> المشجعة والممتحِنة. بتمتحنك، وبتعدّ نقطك وستريكك، وبتطبطب عليك لما تتعب.\n\nاسألني أنا في المذاكرة، واسألها هي لو عايز تتمتحن أو تتحمس 🤍`,
@@ -200,10 +214,12 @@ const RULES: Rule[] = [
 		reaction: { who: 'wanas', emoji: '⭐' }, actions: [{ to: 'profile', label: '🏅 بادجاتي' }] }) },
 	{ re: /(امتحني|اختبرني|اسئله|سؤال|امتحان تجريبي|امتحان متوقع|نموذج)/, r: (c, t) => {
 		const s = subjectIn(t) ?? nextExam(c.now);
+		const quiz = s && s.items.find((i) => i.kind === 'quiz');
 		const has = s && s.items.some((i) => i.kind === 'exam');
-		return { who: 'wanas', text: s ? (has ? `يلا بينا 🎯 فيه <b>امتحان ${s.short}</b> تفاعلي بشكل الامتحان بالظبط. حلّه وتعالى قولّي جبت كام!` : `${s.short} عليها مراجعة فيها الامتحان المتوقع 🎯 حلّه في ورقة وصحّح نفسك.`) : 'افتح المراجعات واختار أي امتحان 🎯',
+		return { who: 'wanas', text: quiz ? `يلا بينا 🎯 فيه <b>${quiz.title}</b>: 40 سؤال بتصحيح فوري، والمقالي إجابته بتظهر لما تدوس. حلّه وتعالى قولّي جبت كام!` : s ? (has ? `يلا بينا 🎯 فيه <b>امتحان ${s.short}</b> تفاعلي بشكل الامتحان بالظبط. حلّه وتعالى قولّي جبت كام!` : `${s.short} عليها مراجعة فيها الامتحان المتوقع 🎯 حلّه في ورقة وصحّح نفسك.`) : 'افتح المراجعات واختار أي امتحان 🎯',
 			think: [{ t: 'بدوّر على امتحان حلو', logs: s ? [s.short] : [] }, { t: 'بجهّزلك', logs: [] }],
-			reaction: { who: 'wanas', emoji: '🎯' }, actions: [{ to: 'study', label: '🎯 افتح الامتحان' }] };
+			reaction: { who: 'wanas', emoji: '🎯' }, actions: [{ to: 'study', label: '🎯 افتح الامتحان' }],
+			then: quiz ? { who: 'sanad', text: 'ولو غلطت في أي سؤال، قولّي رقمه وأنا أشرحهولك خطوة خطوة 🧑‍🏫', follow: ['اشرحلي سؤال 15', 'اشرحلي سؤال 24', 'اشرحلي سؤال 35'] } : undefined };
 	} },
 
 	/* --- مراجعة مادة --- */
@@ -226,8 +242,25 @@ function RULES_FIRST(c: Ctx): Reply {
 export function reply(text: string, ctx: Ctx | string = {}): Reply {
 	const c: Ctx = typeof ctx === 'string' ? { name: ctx } : ctx;
 	const t = norm(text);
-	for (const rule of RULES) if (rule.re.test(t)) return rule.r(c, t);
+	for (const rule of RULES) if (rule.re.test(t)) return duet(rule.r(c, t), t, c);
 	return { who: 'sanad', text: 'مش متأكد فهمتك 😅 بس جرّب واحد من دول، أو افتح <b>القايمة</b> فيها كل الأسئلة اللي أعرفها 👇', follow: START.slice(0, 4), actions: [{ to: 'menu', label: '☰ القايمة' }] };
+}
+
+/* ---------- سند ووَنَس بيكمّلوا لبعض ---------- */
+const WANAS_TAIL = [
+	'وأنا هامتحنك فيها أول ما تخلص 🎯 قولّي «امتحنّي».',
+	'شاطر إنك بتسأل 🤍 خلّص الحتة دي وتعالى خد XP ⭐',
+	'سند قال اللي عنده 😌 وأنا عليّا الحماس… يلا 25 دقيقة وأنا معاك 🔥',
+	'حلو كده! علّم ✓ على اللي تخلصه وأنا أعدّلك النقط 🌟'
+];
+const WORRY = /(تعبان|زهقت|زهقان|مش قادر|خايف|قلقان|مضغوط|متوتر|مخنوق|فاضل|مذاكرتش)/;
+function duet(r: Reply, t: string, c: Ctx): Reply {
+	if (r.then) return r;
+	if (r.who === 'sanad' && r.think?.length)
+		return { ...r, then: { who: 'wanas', text: pick(WANAS_TAIL, t.length + (c.xp ?? 0)), follow: [...(r.follow ?? []).slice(0, 2), 'امتحنّي'] } };
+	if (r.who === 'wanas' && WORRY.test(t))
+		return { ...r, then: { who: 'sanad', text: 'وأنا هسهّلها عليك 🧑‍🏫 قولّي المادة اللي قلقان منها، وأطلعلك <b>أهم حاجة فيها</b> بس.', follow: SUBJECTS.slice(0, 3).map((s) => `إيه أهم حاجة في ${s.short}؟`) } };
+	return r;
 }
 
 /** مدة «بيكتب…» على قد طول الرد */

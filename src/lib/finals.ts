@@ -1,7 +1,7 @@
 /* المراجعات النهائية من مذاكِر: كلام ملفات الـ PDF بيتعرض جوه التطبيق بخط الآيفون (scripts/pdf2text.py)، والامتحانات التفاعلية زي ما هي.
    ومواعيد الامتحانات من جدول الفاينل الرسمي (الفرقة التانية، انتظام وانتساب، من 10 لـ 12 الضهر). */
 
-export type Kind = 'read' | 'exam';
+export type Kind = 'read' | 'exam' | 'paper' | 'quiz';
 export type Item = { id: string; kind: Kind; title: string; note: string; file: string };
 export type Subject = { id: string; name: string; short: string; emoji: string; color: string; exam: string; items: Item[] };
 
@@ -10,6 +10,8 @@ export const SUBJECTS: Subject[] = [
 		id: 'acc', name: 'محاسبة شركات الأشخاص', short: 'المحاسبة', emoji: '🧾', color: '#34c759', exam: '2026-12-19T10:00:00+02:00',
 		items: [
 			{ id: 'acc-pdf', kind: 'read', title: 'المراجعة النهائية (انتظام)', note: 'مراجعة مكتوبة', file: 'finals/text/acc-reg-final.json' },
+			{ id: 'acc-a-paper', kind: 'paper', title: 'نموذج امتحان (أ) · ورقة الامتحان', note: '40 اختيار + مقالي بالإجابة', file: 'acc-a' },
+			{ id: 'acc-a-quiz', kind: 'quiz', title: 'نموذج (أ) · امتحان تفاعلي', note: 'تصحيح فوري وشرح لكل سؤال', file: 'acc-a' },
 			{ id: 'acc-exam', kind: 'exam', title: 'الامتحان المتوقع', note: 'امتحان تفاعلي', file: 'finals/acc-exam.html' }
 		]
 	},

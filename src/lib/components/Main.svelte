@@ -60,11 +60,11 @@
 	<header>
 		<button class="hb me" onclick={() => (app.profile = true)} aria-label="بروفايلك">{firstName(app.name)[0] ?? '؟'}</button>
 		<div class="duo">
-			<div class="faces">
+			<div class="faces" class:live={!!app.status} class:w={app.speaker === 'wanas'}>
 				<span class="face" class:front={app.speaker === 'sanad'}><Character who="sanad" size={36} mood={app.speaker === 'sanad' ? app.mood : 'idle'} /></span>
 				<span class="face" class:front={app.speaker === 'wanas'}><Character who="wanas" size={32} mood={app.speaker === 'wanas' ? app.mood : 'idle'} /></span>
 			</div>
-			{#key app.status}{#if app.status}<span class="status pop">{app.status}</span>{/if}{/key}
+			{#key app.status}{#if app.status}<span class="status pop" class:w={app.speaker === 'wanas'}><i></i><em>{app.status}</em></span>{/if}{/key}
 		</div>
 		<button class="hb" onclick={() => (app.menu = true)} aria-label="القايمة">
 			<svg width="20" height="20" viewBox="0 0 20 20"><path d="M3.5 6h13M3.5 10h13M3.5 14h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
@@ -136,7 +136,21 @@
 	.face { display: block; transition: transform 500ms var(--bounce), opacity 400ms; opacity: 0.75; transform: scale(0.9); transform-origin: bottom; }
 	.face.front { opacity: 1; transform: scale(1.05); }
 	.face + .face { margin-inline-start: -4px; }
-	.status { font-size: 12px; padding: 3px 10px; border-radius: 99px; background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep); color: var(--fg2); }
+	/* حالة حيّة زي Claude: حلقة نور بتلف حوالين الكورة، ونقطة بتنبض، والكلام بيلمع */
+	.faces { position: relative; isolation: isolate; --c: #d97757; }
+	.faces.w { --c: #ff9f7a; }
+	.faces::before { content: ''; position: absolute; inset: -40%; z-index: -1; background: conic-gradient(from var(--a, 0deg), transparent 0 60%, var(--c) 80%, transparent 100%); opacity: 0; transition: opacity 400ms; }
+	.faces::after { content: ''; position: absolute; inset: 2px; z-index: -1; border-radius: inherit; background: var(--bg2); }
+	.faces.live::before { opacity: 1; animation: ring 1.6s linear infinite; }
+	@property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+	@keyframes ring { to { --a: 360deg; } }
+	.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 10px; border-radius: 99px; background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep); color: var(--fg2); --c: #d97757; }
+	.status.w { --c: #ff9f7a; }
+	.status i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); animation: beat 1s ease-in-out infinite; }
+	@keyframes beat { 50% { transform: scale(1.6); opacity: 0.5; } }
+	.status em { font-style: normal; background: linear-gradient(90deg, var(--fg2) 40%, var(--fg) 50%, var(--fg2) 60%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shim 1.8s linear infinite; }
+	@keyframes shim { from { background-position: 100% 0; } to { background-position: 0 0; } }
+	@media (prefers-reduced-motion: reduce) { .faces.live::before, .status i, .status em { animation: none; } }
 	.content { flex: 1; min-height: 0; }
 	footer { display: grid; gap: 10px; padding-bottom: calc(var(--safe-b) + 6px); }
 	.tabwrap { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 400ms var(--spring), opacity 300ms; }
