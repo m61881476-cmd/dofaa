@@ -78,7 +78,7 @@ describe('duet', () => {
 	it('explains an exam question and hands off to wanas', () => {
 		const r = reply('اشرحلي سؤال ١٥');
 		expect(r.who).toBe('sanad');
-		expect(r.text).toContain('22,720');
+		expect(r.text).toContain('(ب) 12,720');
 		expect(r.then?.who).toBe('wanas');
 	});
 	it('quiz request opens the interactive model and sanad follows', () => {
