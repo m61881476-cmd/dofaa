@@ -19,7 +19,7 @@
 	$effect(() => { if (open) { page = 'main'; q = ''; sure = ''; links.sync(); } });
 	const go = (p: Page) => { back = p === 'main'; page = p; };
 	const show = (...l: string[]) => !q.trim() || l.some((x) => norm(x).includes(norm(q)));
-	const VERSION = '0.4 (2026.12.17)';
+	const VERSION = '0.5 (2026.12.18)';
 	const WA = 'https://wa.me/201206580045?text=' + encodeURIComponent('رأيي في دُفعة: ');
 	const lvl = $derived(levelOf(xp.xp).cur.name);
 	const NOTIF = $derived(links.st.notif === 'ok' ? 'شغّالة' : 'مقفولة');
@@ -89,6 +89,22 @@
 									<span class="ic">🐢</span>
 									<span class="tx">حركة أقل<small>بيهدّي الأنيميشن والحركة في التطبيق كله.</small></span>
 									{@render sw(app.calm, (v) => app.setPref('calm', v), 'حركة أقل')}
+								</div>
+							</div>
+						{/if}
+
+						{#if show('الصوت', 'مكالمه', 'مكالمة', 'مايك', 'سرعه', 'سرعة')}
+							<h5>الصوت</h5>
+							<div class="card">
+								<div class="row tall">
+									<span class="ic">🔊</span>
+									<span class="tx">سَنَد ووَنَس يردّوا بصوت<small>في المكالمة (زرار المايك في خانة الكتابة). لو قفلتها، الرد بيتكتب بس.</small></span>
+									{@render sw(app.speakOn, (v) => app.setPref('speakOn', v), 'الرد بصوت')}
+								</div>
+								<div class="row tall">
+									<span class="ic">⚡</span>
+									<span class="tx">صوت أسرع<small>لو حاسس إنهم بيتكلموا ببطء.</small></span>
+									{@render sw(app.fastVoice, (v) => app.setPref('fastVoice', v), 'صوت أسرع')}
 								</div>
 							</div>
 						{/if}

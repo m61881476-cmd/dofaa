@@ -4,6 +4,7 @@
 import type { Who } from './chat.ts';
 import { load, save } from './store.ts';
 import { tutorWaiting } from './tutor.ts';
+import { app } from './app.svelte.ts';
 
 type Phase = 'off' | 'listen' | 'think' | 'speak' | 'paused';
 type SR = { lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number; start(): void; stop(): void; abort(): void;
@@ -137,7 +138,7 @@ class Voice {
 
 	/** يقرا الرد بصوت الشخصية، جملة جملة (عشان الموبايل مايقطعش الجمل الطويلة) */
 	async speak(text: string, who: Who) {
-		if (this.phase === 'off' || !this.canSpeak) return;
+		if (this.phase === 'off' || !this.canSpeak || !app.speakOn) return;
 		const s = spoken(text);
 		if (!s) return;
 		const vs = this.voices();
@@ -152,7 +153,7 @@ class Voice {
 				const u = new SpeechSynthesisUtterance(line);
 				u.lang = v?.lang ?? 'ar-EG';
 				if (v) u.voice = v;
-				u.rate = who === 'wanas' ? 1.05 : 0.98;
+				u.rate = (who === 'wanas' ? 1.05 : 0.98) * (app.fastVoice ? 1.25 : 1);
 				u.pitch = who === 'wanas' ? 1.3 : 0.9;
 				u.onboundary = () => (this.level = 0.55 + Math.random() * 0.45);
 				u.onend = u.onerror = () => done();

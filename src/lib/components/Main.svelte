@@ -142,7 +142,7 @@
 	<div class="group">
 		<button class="item" onclick={() => { app.menu = false; settings = true; }}><span>⚙️ الإعدادات</span><i>‹</i></button>
 	</div>
-	<p class="ver">دُفعة · نسخة 0.3</p>
+	<p class="ver">دُفعة · نسخة 0.5</p>
 </Sheet>
 
 <style>

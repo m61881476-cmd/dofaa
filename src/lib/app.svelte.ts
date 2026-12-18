@@ -31,7 +31,10 @@ class AppState {
 	/** تفضيلات: إظهار خطوات التفكير، وحركة أقل */
 	thinkOn = $state<boolean>(load('thinkOn', true));
 	calm = $state<boolean>(load('calm', false));
-	setPref(k: 'thinkOn' | 'calm', v: boolean) { this[k] = v; save(k, v); }
+	/** المكالمة الصوتية: يقرا الردود بصوت، وسرعة الصوت */
+	speakOn = $state<boolean>(load('speakOn', true));
+	fastVoice = $state<boolean>(load('fastVoice', false));
+	setPref(k: 'thinkOn' | 'calm' | 'speakOn' | 'fastVoice', v: boolean) { this[k] = v; save(k, v); }
 	signOut() { this.name = ''; save('name', ''); this.stage = 'gate'; }
 
 	afterSplash() {
