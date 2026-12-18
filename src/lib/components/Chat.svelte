@@ -3,7 +3,7 @@
 <script lang="ts">
 	import Character from './Character.svelte';
 	import Think from './Think.svelte';
-	import { reply, welcome, typingMs, START, parts, plain, type Who, type Reply, type Action, type Step } from '#lib/chat.ts';
+	import { reply, welcome, typingMs, START, parts, plain, THINK_LINES, type Who, type Reply, type Action, type Step } from '#lib/chat.ts';
 	import { xp, levelOf } from '#lib/xp.svelte.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { lectures } from '#lib/lectures.svelte.ts';
@@ -16,6 +16,7 @@
 		actions?: Reply['actions']; follow?: string[];
 		think?: Step[]; thinkSecs?: number; thinking?: boolean;
 		action?: { to: Action; label: string }; /* من نسخة قديمة */
+		st?: 'sending' | 'seen';
 	};
 	const NAMES: Record<Who, string> = { sanad: 'سَنَد', wanas: 'وَنَس' };
 	let msgs = $state<Msg[]>(load<Msg[]>('chat', []).map((m) => ({ ...m, actions: m.actions ?? (m.action ? [m.action] : undefined), thinking: false })));
@@ -36,28 +37,42 @@
 		msg.words = undefined;
 	}
 
+	/** سطر الحالة فوق بيتغير وهو بيفكر: «بيفكر…» ← «Looking something up…» ← … */
+	function cycle(who: Who) {
+		let k = 0;
+		const put = () => (app.status = `${NAMES[who]} · ${THINK_LINES[who][k++ % THINK_LINES[who].length]}`);
+		put();
+		const t = setInterval(put, 1300);
+		return () => clearInterval(t);
+	}
+
 	async function say(r: Reply) {
 		const talk = voiceTurn && voice.phase !== 'off';
 		if ((talk || !app.thinkOn) && r.think) r = { ...r, think: undefined };
 		app.speaker = r.who;
 		if (r.think?.length) {
-			/* بيفكر الأول (الخطوات بتبان)، وبعدين الرد بيتكتب تحتها */
-			app.status = `${NAMES[r.who]} ${r.who === 'wanas' ? 'بتفكر' : 'بيفكر'}…`;
+			/* 3 نقط الأول، وبعدين بيفكر (الخطوات بتبان)، وبعدين الرد بيتكتب تحتها */
+			typing = r.who;
+			bottom();
+			await sleep(reduce() ? 0 : 520);
+			typing = null;
+			const stopCycle = cycle(r.who);
 			app.mood = 'think';
-			const look = setTimeout(() => { if (app.mood === 'think') app.status = `${NAMES[r.who]} ${r.who === 'wanas' ? 'بتدوّر في المراجعات' : 'بيدوّر في المراجعات'}…`; }, 1400);
 			msgs.push({ id: ++id, who: r.who, text: r.text, words: 0, think: r.think, thinking: true, actions: r.actions, follow: r.follow });
 			const msg = msgs[msgs.length - 1];
 			bottom();
 			await new Promise<void>((res) => { thinkDone.set(msg.id, (s) => { msg.thinkSecs = s; msg.thinking = false; res(); }); });
-			clearTimeout(look);
+			stopCycle();
 			app.mood = 'idle';
 			app.status = `${NAMES[r.who]} ${r.who === 'wanas' ? 'بتكتب' : 'بيكتب'}…`;
 			await stream(msg);
 		} else {
 			typing = r.who;
-			app.status = `${NAMES[r.who]} ${r.who === 'wanas' ? 'بتكتب' : 'بيكتب'}…`;
+			const stopCycle = cycle(r.who);
 			bottom();
-			await sleep(talk ? 350 : typingMs(plain(r.text)));
+			await sleep(talk ? 900 : Math.max(700, typingMs(plain(r.text))));
+			stopCycle();
+			app.status = `${NAMES[r.who]} ${r.who === 'wanas' ? 'بتكتب' : 'بيكتب'}…`;
 			typing = null;
 			msgs.push({ id: ++id, who: r.who, text: r.text, words: 0, actions: r.actions, follow: r.follow });
 			/* في المكالمة: الرد بيتكتب وبيتقري بصوت في نفس الوقت */
@@ -83,13 +98,15 @@
 	/* الرد على كلام اتقال بالصوت بيتقري بصوت. رسايل تانية (ترحيب، جديد) بتتكتب بس */
 	let voiceTurn = false;
 	export async function send(text: string) {
-		if (busy && voice.phase === 'off') return;
 		while (busy) await sleep(120);
 		busy = true;
 		voiceTurn = voice.phase !== 'off';
-		const me: Msg = { id: ++id, who: 'me', text };
+		const me: Msg = { id: ++id, who: 'me', text, st: 'sending' };
 		msgs.push(me);
 		bottom();
+		await sleep(reduce() ? 0 : 650);
+		const mine = msgs.find((x) => x.id === me.id);
+		if (mine) mine.st = 'seen';
 		const r = reply(text, { name: firstName(app.name), xp: xp.xp, level: levelOf(xp.xp).cur.name, streak: xp.liveStreak, track: app.track, lectures: lectures.list.length });
 		if (r.reaction) {
 			await sleep(450);
@@ -173,7 +190,7 @@
 						{#each shown(m) as p}{#if p.b}<b>{p.t}</b>{:else}{p.t}{/if}{/each}
 						{#if m.reaction}<span class="react" title={NAMES[m.reaction.who]}>{m.reaction.emoji}</span>{/if}
 					</div>
-					{#if m.who === 'me' && m.id === lastMe && msgs[msgs.length - 1] !== m}<span class="seen">اتشافت ✓</span>{/if}
+					{#if m.who === 'me' && m.id === lastMe}{#key m.st}<span class="seen" class:on={m.st !== 'sending'}><i></i>{m.st === 'sending' ? 'Sending…' : 'Seen'}</span>{/key}{/if}
 					{#if m.actions?.length && m.words == null}
 						<div class="acts">{#each m.actions as a, k}<button class="act pop" style="--i:{k}" onclick={() => act(a.to)}>{a.label}</button>{/each}</div>
 					{/if}
@@ -200,9 +217,11 @@
 	.list > :first-child { margin-top: auto; }
 	.row { display: flex; gap: 8px; align-items: flex-end; animation: msg 520ms var(--spring) both; }
 	@keyframes msg { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
-	/* في العربي: رسايل الطالب شمال، وسَنَد ووَنَس يمين */
-	.row.me { align-self: flex-end; max-width: 82%; }
-	.row.bot { align-self: flex-start; max-width: 90%; }
+	/* رسالتك على اليمين وبتطلع من خانة الكتابة كأنها اتبعتت، وسَنَد ووَنَس على الشمال */
+	.row.me { align-self: flex-start; max-width: 82%; transform-origin: 100% 100%; animation: sent 560ms var(--spring) both; }
+	@keyframes sent { 0% { opacity: 0; transform: translate(-8px, 46px) scale(0.55); } 60% { opacity: 1; } }
+	.row.bot { align-self: flex-end; max-width: 90%; flex-direction: row-reverse; }
+	.bot .col { align-items: flex-end; }
 	.col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 	.name { font-size: 12px; font-weight: 600; margin: 0 6px 3px; color: var(--accent); }
 	.wanas .name { color: #e8946c; }
@@ -210,10 +229,10 @@
 	.wanas .av { background: color-mix(in srgb, #F2B694 30%, var(--bg2)); }
 	.bubble { position: relative; padding: 10px 14px; border-radius: 20px; font-size: 16px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
 	.bubble b { font-weight: 700; }
-	.bot .bubble { background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep); border-end-start-radius: 6px; }
+	.bot .bubble { background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep); border-end-end-radius: 6px; }
 	/* وَنَس: فقاعة دافية شوية، عشان تحس إن دي هي */
 	.wanas .bubble { background: color-mix(in srgb, #F2B694 13%, var(--bg2)); box-shadow: 0 0 0 0.5px color-mix(in srgb, #e8946c 35%, var(--sep)); }
-	.me .bubble { background: var(--fill); border-end-end-radius: 6px; }
+	.me .bubble { background: var(--fill); border-end-start-radius: 6px; }
 	.react { position: absolute; bottom: -12px; inset-inline-start: -8px; min-width: 28px; height: 26px; padding: 0 5px; border-radius: 99px; display: grid; place-items: center; font-size: 15px; background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep), 0 4px 10px -4px rgba(0, 0, 0, 0.3); animation: rx 700ms var(--bounce) both; }
 	@keyframes rx { from { transform: scale(0) rotate(-25deg); opacity: 0; } }
 	.me:has(.react) { margin-bottom: 10px; }
@@ -229,6 +248,8 @@
 	.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--fg3); animation: dt 1.1s ease-in-out infinite; }
 	.dots i:nth-child(2) { animation-delay: 0.15s; } .dots i:nth-child(3) { animation-delay: 0.3s; }
 	@keyframes dt { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-5px); opacity: 1; } }
-	.seen { align-self: flex-end; font-size: 11px; color: var(--fg2); margin-top: 2px; animation: fade 300ms both; }
+	.seen { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--fg2); margin: 3px 6px 0; animation: fade 300ms both; direction: ltr; }
+	.seen i { width: 6px; height: 6px; border-radius: 50%; background: var(--fg3); }
+	.seen.on i { background: #f08a4b; box-shadow: 0 0 0 3px color-mix(in srgb, #f08a4b 22%, transparent); animation: rx 500ms var(--bounce) both; }
 	@keyframes fade { from { opacity: 0; } }
 </style>

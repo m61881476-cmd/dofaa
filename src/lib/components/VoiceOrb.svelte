@@ -2,6 +2,7 @@
      ساكتة = نقطة. بتسمعك = الموجة بتتحرك مع صوتك. سَنَد/وَنَس بيتكلم = الموجة بتتحرك مع الكلام. -->
 <script lang="ts">
 	import { voice } from '#lib/voice.svelte.ts';
+	import { app } from '#lib/app.svelte.ts';
 	import { onMount } from 'svelte';
 
 	let { onend }: { onend: () => void } = $props();
@@ -30,7 +31,7 @@
 	const label = $derived(
 		voice.phase === 'listen' ? (voice.heard || 'بسمعك… اتكلم 🎙️')
 		: voice.phase === 'speak' ? `${NAMES[voice.who]} ${voice.who === 'wanas' ? 'بتتكلم' : 'بيتكلم'}… (دوس عشان تقاطع)`
-		: voice.phase === 'think' ? 'بيفكر…'
+		: voice.phase === 'think' ? (app.status || 'بيفكر…')
 		: voice.note || 'دوس على الدايرة وكلّمني 👆'
 	);
 </script>

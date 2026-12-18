@@ -3,6 +3,7 @@
    ودُفعة نفسها مش بتسجّل ولا بتبعت صوتك لأي حتة. */
 import type { Who } from './chat.ts';
 import { load, save } from './store.ts';
+import { tutorWaiting } from './tutor.ts';
 
 type Phase = 'off' | 'listen' | 'think' | 'speak' | 'paused';
 type SR = { lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number; start(): void; stop(): void; abort(): void;
@@ -91,7 +92,8 @@ class Voice {
 			if (this.now() === 'off') return;
 			if (this.now() === 'paused') return;
 			if (!t) {
-				if (++this.misses >= 2) { this.phase = 'paused'; this.note = 'دوس على الدايرة وكلّمني 👆'; return; }
+				/* لو سَنَد مستني إجابة، يستنى أطول عشان تلحق تحسب */
+				if (++this.misses >= (tutorWaiting() ? 8 : 2)) { this.phase = 'paused'; this.note = tutorWaiting() ? 'خد وقتك واحسبها 🧮 ولما تخلص دوس وقولّي الإجابة' : 'دوس على الدايرة وكلّمني 👆'; return; }
 				continue;
 			}
 			this.misses = 0;

@@ -1,7 +1,7 @@
 <!-- «بيفكر» زي Claude: كلمة بتلمع وبتتغير، وخطوات بتظهر واحدة واحدة على خط، وبعدها بيتقفل لسطر «فكّر 3 ثواني» تقدر تفتحه -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { THINK_WORDS, type Step, type Who } from '#lib/chat.ts';
+	import { THINK_LINES, type Step, type Who } from '#lib/chat.ts';
 	let { who, steps, live = false, secs = 0, ondone, ontick }: { who: Who; steps: Step[]; live?: boolean; secs?: number; ondone?: (secs: number) => void; ontick?: () => void } = $props();
 	const NAME = { sanad: 'سَنَد', wanas: 'وَنَس' } as const;
 	/* بتتاخد مرة واحدة أول ما الرسالة تظهر: لو قديمة بتبان مقفولة على طول */
@@ -18,7 +18,7 @@
 		if (!init.live) return;
 		let stop = false;
 		const t0 = performance.now();
-		const rot = setInterval(() => (word = (word + 1) % THINK_WORDS[who].length), 1100);
+		const rot = setInterval(() => (word = (word + 1) % THINK_LINES[who].length), 1300);
 		(async () => {
 			await sleep(450);
 			for (let i = 0; i < steps.length && !stop; i++) {
@@ -45,7 +45,7 @@
 	<button class="head" onclick={() => !running && (open = !open)} aria-expanded={open} disabled={running}>
 		{#if running}
 			<span class="orb" aria-hidden="true"><i></i><i></i><i></i></span>
-			{#key word}<span class="shimmer w">{NAME[who]} {THINK_WORDS[who][word]}…</span>{/key}
+			{#key word}<span class="shimmer w">{THINK_LINES[who][word]}</span>{/key}
 		{:else}
 			<span class="done">فكّر {took} {took === 1 ? 'ثانية' : took <= 10 ? 'ثواني' : 'ثانية'}</span>
 			<i class="chev" class:up={open}>‹</i>
