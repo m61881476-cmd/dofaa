@@ -78,7 +78,7 @@
 								<p><b>✗ إجابتك:</b> {lab(q, mine)}</p>
 								<p><b>✓ الصح:</b> {lab(q, q.a)}</p>
 								<p class="how"><b>ليه؟</b> {@render rich(q.why)}</p>
-								<button class="ask" onclick={() => { app.tab = 'chat'; app.ask = `اشرحلي سؤال ${q.n}`; onclose(); }}>🧑‍🏫 سَنَد يشرحهولي خطوة خطوة</button>
+								<button class="ask" onclick={() => { app.tab = 'chat'; app.ask = `اشرحلي حل سؤال ${q.n}`; onclose(); }}>🧑‍🏫 سَنَد يشرحهولي خطوة خطوة</button>
 							</div>
 						{/if}
 					{/if}

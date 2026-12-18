@@ -1,7 +1,7 @@
 <!-- خانة الكتابة (زي Claude): كبسولة ناعمة فيها ➕ ومايك، وزرار الإرسال بيظهر دايرة لما تكتب.
      بتكبر لحد 5 سطور. متعرّفة إنها رسالة، فمفيش شريط باسوردات فوق الكيبورد. -->
 <script lang="ts">
-	let { onsend, onrecord, onplus }: { onsend: (t: string) => void; onrecord: () => void; onplus: () => void } = $props();
+	let { onsend, onrecord, onplus, onvoice }: { onsend: (t: string) => void; onrecord: () => void; onplus: () => void; onvoice: () => void } = $props();
 	let v = $state('');
 	let ta: HTMLTextAreaElement;
 	const has = $derived(v.trim().length > 0);
@@ -33,7 +33,7 @@
 				<svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 14.5V4M4.5 8.5L9 4l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" /></svg>
 			</button>
 		{:else}
-			<button class="ic mic" onclick={onrecord} aria-label="سجّل المحاضرة">
+			<button class="ic mic" onclick={onvoice} aria-label="كلّم سَنَد بالصوت">
 				<svg width="20" height="20" viewBox="0 0 20 20"><rect x="7" y="2.5" width="6" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.7" /><path d="M4.5 9.5a5.5 5.5 0 0011 0M10 15v2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
 			</button>
 		{/if}
@@ -45,8 +45,8 @@
 
 <style>
 	.composer { display: flex; align-items: flex-end; gap: 8px; padding: 0 12px; }
-	.pill { flex: 1; display: flex; align-items: flex-end; gap: 2px; min-height: 48px; padding: 5px; border-radius: 26px; background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep), 0 6px 22px -10px rgba(0, 0, 0, 0.25); }
-	textarea { flex: 1; resize: none; border: 0; outline: none; background: none; padding: 9px 6px; font-size: 16.5px; line-height: 22px; max-height: 126px; min-height: 38px; }
+	.pill { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: 2px; min-height: 48px; padding: 5px; border-radius: 26px; background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep), 0 6px 22px -10px rgba(0, 0, 0, 0.25); }
+	textarea { flex: 1; min-width: 0; width: 0; resize: none; border: 0; outline: none; background: none; padding: 9px 6px; font-size: 16.5px; line-height: 22px; max-height: 126px; min-height: 38px; }
 	textarea::placeholder { color: var(--fg3); }
 	.ic { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--fg2); flex: none; transition: transform 300ms var(--snap); }
 	.ic:active { transform: scale(0.88); }

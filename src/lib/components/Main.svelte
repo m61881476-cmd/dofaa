@@ -22,12 +22,16 @@
 	import { clearBadgeOnReturn } from '#lib/notify.ts';
 	import { fresh, headline } from '#lib/updates.ts';
 	import Settings from './Settings.svelte';
+	import VoiceOrb from './VoiceOrb.svelte';
+	import { voice } from '#lib/voice.svelte.ts';
 
 	let chat: Chat | undefined = $state();
 	const menuGroups = menu();
 	let openG = $state(0);
 	let toast = $state('');
 	let settings = $state(false);
+	/* الصوت بيقفل لو سبت الشات */
+	$effect(() => { if (app.tab !== 'chat' && voice.phase !== 'off') voice.stop(); });
 	let theme = $state(typeof localStorage !== 'undefined' ? localStorage.getItem('dofaa:theme') ?? '' : '');
 	const say = (t: string) => { toast = t; setTimeout(() => (toast = ''), 2600); };
 
@@ -109,7 +113,8 @@
 
 	<footer>
 		{#if app.tab === 'chat'}
-			<Composer onsend={(t) => chat?.send(t)} onrecord={() => (app.recorder = true)} onplus={() => (app.menu = true)} />
+			{#if voice.phase !== 'off'}<VoiceOrb onend={() => voice.stop()} />{/if}
+			<Composer onsend={(t) => chat?.send(t)} onrecord={() => (app.recorder = true)} onplus={() => (app.menu = true)} onvoice={() => voice.start(async (t) => { await chat?.send(t); })} />
 		{/if}
 		<div class="tabwrap"><TabBar /></div>
 	</footer>
@@ -167,7 +172,7 @@
 	@keyframes shim { from { background-position: 100% 0; } to { background-position: 0 0; } }
 	@media (prefers-reduced-motion: reduce) { .faces.live::before, .status i, .status em { animation: none; } }
 	.content { flex: 1; min-height: 0; }
-	footer { display: grid; gap: 10px; padding-bottom: calc(var(--safe-b) + 6px); }
+	footer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-bottom: calc(var(--safe-b) + 6px); }
 	.tabwrap { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 400ms var(--spring), opacity 300ms; }
 	.tabwrap > :global(*) { overflow: hidden; }
 	/* وإنت بتكتب: التابات بتختفي والخانة تقعد على الكيبورد على طول */

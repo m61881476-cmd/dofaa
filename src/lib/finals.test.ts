@@ -76,14 +76,43 @@ describe('brain', () => {
 
 describe('duet', () => {
 	it('explains an exam question and hands off to wanas', () => {
-		const r = reply('اشرحلي سؤال ١٥');
+		const r = reply('اشرحلي حل سؤال ١٥');
 		expect(r.who).toBe('sanad');
 		expect(r.text).toContain('(ب) 12,720');
 		expect(r.then?.who).toBe('wanas');
+	});
+	it('tutor: reads the question, waits, then corrects step by step', () => {
+		const a = reply('اشرحلي سؤال 15');
+		expect(a.text).toContain('احسبها إنت الأول');
+		expect(a.text).toContain('12,720');
+		const w = reply('ألف 14,000');
+		expect(w.text).toContain('والصح <b>(ب) 12,720 دائن</b>');
+		expect(w.text).toContain('خطوة خطوة');
+		const n = reply('كمل');
+		expect(n.text).toContain('سؤال 16');
+		const ok = reply('15730');
+		expect(ok.text).toContain('صح ✓');
+		const tf = reply('سؤال 2');
+		expect(tf.text).toContain('صح ولا خطأ');
+		expect(reply('خطأ').text).toContain('صح ✓');
+		reply('سؤال 10');
+		expect(reply('مش عارف').text).toContain('45,000');
+		reply('سؤال 13');
+		expect(reply('بي').text).toContain('والصح');
 	});
 	it('quiz request opens the interactive model and sanad follows', () => {
 		const r = reply('امتحنّي محاسبة');
 		expect(r.who).toBe('wanas');
 		expect(r.then?.who).toBe('sanad');
+	});
+});
+
+import { spoken } from './voice.svelte.ts';
+describe('voice', () => {
+	it('reads numbers and math aloud cleanly', () => {
+		expect(spoken('والصح <b>(ب) 12,720 دائن</b> ✓')).toBe('والصح ب، 12720 دائن');
+		expect(spoken('15,000 + 20,000 = 35,000')).toBe('15000 زائد 20000 يساوي 35000');
+		expect(spoken('16,000 × 12% × 8/12')).toBe('16000 في 12 في المية في 8 على 12');
+		expect(spoken('في 31/12/2026 🔥')).toBe('في 31 شهر 12 سنة 2026');
 	});
 });

@@ -4,6 +4,7 @@
 import { SUBJECTS, nextExam, daysLeft, whenText, dateText, type Subject } from './finals.ts';
 import { KNOW } from './know.ts';
 import { ACC_A } from './exams/acc-a.ts';
+import { ask, grade } from './tutor.ts';
 
 export type Who = 'sanad' | 'wanas';
 export type Track = 'reg' | 'ext' | '';
@@ -111,6 +112,8 @@ const RULES: Rule[] = [
 		const n = Number(t.match(/\d{1,2}/)?.[0]);
 		const q = ACC_A.parts.flatMap((p) => p.qs).find((x) => x.n === n);
 		if (!q) return { who: 'sanad', text: 'نموذج (أ) فيه 40 سؤال بس 😅 قولّي رقم من 1 لـ 40.', follow: ['اشرحلي سؤال 15', 'اشرحلي سؤال 35'] };
+		/* «اشرحلي سؤال 10» ← سَنَد يقرا السؤال ويخليك تحسب الأول. «اشرحلي حل سؤال 10» ← الحل على طول */
+		if (!/(^|\s)(حل|الحل|اجابه|الاجابه)(\s|$)/.test(t)) return ask(n);
 		const part = ACC_A.parts.find((p) => p.qs.includes(q))!;
 		const ans = q.o ? `(${'أبجد'[q.a]}) ${q.o[q.a]}` : q.a === 0 ? '(أ) صح' : '(هـ) خطأ';
 		return { who: 'sanad', text: `<b>سؤال ${n}</b> من ${part.title.split(' (')[0]}:\n${q.q}\n\nالإجابة: <b>${ans}</b>\nليه؟ ${q.why}`,
@@ -242,6 +245,7 @@ function RULES_FIRST(c: Ctx): Reply {
 export function reply(text: string, ctx: Ctx | string = {}): Reply {
 	const c: Ctx = typeof ctx === 'string' ? { name: ctx } : ctx;
 	const t = norm(text);
+	if (!/سؤال/.test(t)) { const g = grade(t); if (g) return g; }
 	for (const rule of RULES) if (rule.re.test(t)) return duet(rule.r(c, t), t, c);
 	return { who: 'sanad', text: 'مش متأكد فهمتك 😅 بس جرّب واحد من دول، أو افتح <b>القايمة</b> فيها كل الأسئلة اللي أعرفها 👇', follow: START.slice(0, 4), actions: [{ to: 'menu', label: '☰ القايمة' }] };
 }

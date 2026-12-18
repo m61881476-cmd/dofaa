@@ -8,6 +8,7 @@
 	import { app } from '#lib/app.svelte.ts';
 	import { lectures } from '#lib/lectures.svelte.ts';
 	import { firstName, load, save } from '#lib/store.ts';
+	import { voice } from '#lib/voice.svelte.ts';
 
 	type Msg = {
 		id: number; who: 'me' | Who; text: string; words?: number;
@@ -36,7 +37,8 @@
 	}
 
 	async function say(r: Reply) {
-		if (!app.thinkOn && r.think) r = { ...r, think: undefined };
+		const talk = voiceTurn && voice.phase !== 'off';
+		if ((talk || !app.thinkOn) && r.think) r = { ...r, think: undefined };
 		app.speaker = r.who;
 		if (r.think?.length) {
 			/* بيفكر الأول (الخطوات بتبان)، وبعدين الرد بيتكتب تحتها */
@@ -55,10 +57,13 @@
 			typing = r.who;
 			app.status = `${NAMES[r.who]} ${r.who === 'wanas' ? 'بتكتب' : 'بيكتب'}…`;
 			bottom();
-			await sleep(typingMs(plain(r.text)));
+			await sleep(talk ? 350 : typingMs(plain(r.text)));
 			typing = null;
 			msgs.push({ id: ++id, who: r.who, text: r.text, words: 0, actions: r.actions, follow: r.follow });
+			/* في المكالمة: الرد بيتكتب وبيتقري بصوت في نفس الوقت */
+			const sp = talk ? voice.speak(r.text, r.who) : null;
 			await stream(msgs[msgs.length - 1]);
+			await sp;
 		}
 		app.status = '';
 		bottom();
@@ -75,9 +80,13 @@
 	const thinkDone = new Map<number, (s: number) => void>();
 
 	let busy = $state(false);
+	/* الرد على كلام اتقال بالصوت بيتقري بصوت. رسايل تانية (ترحيب، جديد) بتتكتب بس */
+	let voiceTurn = false;
 	export async function send(text: string) {
-		if (busy) return;
+		if (busy && voice.phase === 'off') return;
+		while (busy) await sleep(120);
 		busy = true;
+		voiceTurn = voice.phase !== 'off';
 		const me: Msg = { id: ++id, who: 'me', text };
 		msgs.push(me);
 		bottom();
@@ -92,6 +101,7 @@
 		}
 		await sleep(300);
 		await say(r);
+		voiceTurn = false;
 		busy = false;
 	}
 
