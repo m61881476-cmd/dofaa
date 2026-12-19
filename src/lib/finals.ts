@@ -15,7 +15,10 @@ export const SUBJECTS: Subject[] = [
 	},
 	{
 		id: 'prod', name: 'إدارة الإنتاج والعمليات', short: 'الإنتاج', emoji: '🏭', color: '#ff9500', exam: '2026-12-22T10:00:00+02:00',
-		items: [{ id: 'prod-pdf', kind: 'read', title: 'المراجعة والامتحان المتوقع', note: 'مراجعة مكتوبة', file: 'finals/text/prod-exam.json' }]
+		items: [
+			{ id: 'prod-2027', kind: 'quiz', title: 'محاكاة امتحان إدارة الإنتاج 2027', note: 'الامتحان كامل: جاوب، ولو غلطت هيقولك غلط ليه ويشرحلك', file: 'prod-a' },
+			{ id: 'prod-pdf', kind: 'read', title: 'المراجعة والامتحان المتوقع', note: 'مراجعة مكتوبة', file: 'finals/text/prod-exam.json' }
+		]
 	},
 	{
 		id: 'law', name: 'قانون الأعمال (التجاري)', short: 'القانون', emoji: '⚖️', color: '#af52de', exam: '2026-12-26T10:00:00+02:00',

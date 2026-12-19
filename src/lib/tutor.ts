@@ -1,28 +1,35 @@
 /* سَنَد المدرّس: «اشرحلي سؤال 10» ← يقرا السؤال والاختيارات، ويقولك احسبها إنت الأول،
    وبعدين يصحّحلك: صح؟ برافو. غلط؟ يقولك ليه ويمشيها معاك خطوة خطوة. وبعدها «نكمّل؟».
    الحالة في الذاكرة بس (السؤال اللي مستني إجابته). */
-import { ACC_A, type Q } from './exams/acc-a.ts';
+import { ACC_A, PROD_A, type Exam, type Q } from './exams/acc-a.ts';
 import type { Reply } from './chat.ts';
 
-const ALL = ACC_A.parts.flatMap((p) => p.qs);
+/* الامتحان اللي شغالين عليه: المحاسبة، ولو قلت «إنتاج» ينقل لامتحان الإنتاج ويفضل عليه */
+let EX: Exam = ACC_A;
+let ALL = ACC_A.parts.flatMap((p) => p.qs);
+export function examFor(t: string): Exam {
+	const ex = /(انتاج|عمليات)/.test(t) ? PROD_A : /محاسب/.test(t) ? ACC_A : EX;
+	if (ex !== EX) { EX = ex; ALL = ex.parts.flatMap((p) => p.qs); lastPart = -1; }
+	return EX;
+}
 const L = 'أبجد';
 let wait: Q | null = null;
 let last = 0;
 let lastPart = -1;
 
-export const tutorReset = () => { wait = null; last = 0; lastPart = -1; };
+export const tutorReset = () => { wait = null; last = 0; lastPart = -1; EX = ACC_A; ALL = ACC_A.parts.flatMap((p) => p.qs); };
 export const tutorWaiting = () => wait?.n ?? 0;
 
 const ansText = (q: Q) => (q.o ? `(${L[q.a]}) ${q.o[q.a]}` : q.a === 0 ? 'صح' : 'خطأ');
 const steps = (why: string) => why.split(/(?<=[.؛])\s+|\.\s*$/).map((s) => s.trim()).filter(Boolean);
-const partOf = (q: Q) => ACC_A.parts.findIndex((p) => p.qs.includes(q));
+const partOf = (q: Q) => EX.parts.findIndex((p) => p.qs.includes(q));
 
 /** يقرا السؤال ويستنى إجابتك */
 export function ask(n: number): Reply {
 	const q = ALL.find((x) => x.n === n);
-	if (!q) return { who: 'sanad', text: 'النموذج فيه 40 سؤال بس 😅 قولّي رقم من 1 لـ 40.', follow: ['سؤال 1', 'سؤال 15'] };
+	if (!q) return { who: 'sanad', text: `${EX.title} فيه ${ALL.length} سؤال بس 😅 قولّي رقم من 1 لـ ${ALL.length}.`, follow: ['سؤال 1', 'سؤال 15'] };
 	wait = q; last = n;
-	const pi = partOf(q), part = ACC_A.parts[pi];
+	const pi = partOf(q), part = EX.parts[pi];
 	const stem = pi !== lastPart ? `${part.title.split(' (')[0]}:\n${part.stem.join('\n')}\n\n` : '';
 	lastPart = pi;
 	const opts = q.o ? '\n' + q.o.map((o, i) => `(${L[i]}) ${o}`).join('\n') : '\nصح ولا خطأ؟';
@@ -52,13 +59,13 @@ export function parseAnswer(t: string, q: Q): number | null {
 /** لو سَنَد مستني إجابة، يصححها. وإلا null */
 export function grade(t: string): Reply | null {
 	if (!wait) {
-		if (last && /^(كمل|نكمل|كملي|التالي|اللي بعده|بعده|يلا|ايوه|اه|تمام|ماشي|اوك)( .*)?$/.test(t)) return ask(last < 40 ? last + 1 : 1);
+		if (last && /^(كمل|نكمل|كملي|التالي|اللي بعده|بعده|يلا|ايوه|اه|تمام|ماشي|اوك)( .*)?$/.test(t)) return ask(last < ALL.length ? last + 1 : 1);
 		return null;
 	}
 	const q = wait, i = parseAnswer(t, q);
 	if (i === null) return { who: 'sanad', text: q.o ? 'قولّي الحرف (أ، ب، ج، د) أو الرقم اللي طلعلك 🙂 ولو مش عارف قول «مش عارف».' : 'صح ولا خطأ؟ 🙂 ولو مش عارف قول «مش عارف».', follow: q.o ? q.o.map((_, k) => `(${L[k]})`).concat('مش عارف') : ['صح', 'خطأ', 'مش عارف'] };
 	wait = null;
-	const next = q.n < 40 ? q.n + 1 : 1;
+	const next = q.n < ALL.length ? q.n + 1 : 1;
 	const more = { follow: [`كمّل بسؤال ${next}`, 'سؤال 15'] };
 	const how = steps(q.why).map((s, k) => `${k + 1}) ${s}`).join('\n');
 	if (i === q.a) return { who: 'sanad', text: `صح ✓ برافو! الإجابة <b>${ansText(q)}</b>.\n${q.why}`, then: { who: 'wanas', text: ['جامد 🔥 نكمّل؟', 'إيوه كده 😎 اللي بعده؟', 'شاطر 🤍 يلا التالي؟'][q.n % 3], ...more } };

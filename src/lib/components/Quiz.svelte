@@ -13,29 +13,44 @@
 	const ex = untrack(() => EXAMS[item.file]);
 	const live = untrack(() => item.kind === 'quiz');
 	const KEY = 'quiz:' + ex.id;
-	const TF = ['صح (أ)', 'خطأ (هـ)'], AB = ['أ', 'ب', 'ج', 'د'];
+	const TF = ex.tf ?? ['صح (أ)', 'خطأ (هـ)'], AB = ['أ', 'ب', 'ج', 'د'];
 	const all = ex.parts.flatMap((p) => p.qs);
+	/* الدرجة: كل عبارة بدرجة جزئها، والمسائل الإضافية مش محسوبة */
+	const ptsOf = new Map(ex.parts.flatMap((p) => p.qs.map((q) => [q.n, p.extra ? 0 : (p.pts ?? 1)] as const)));
+	const max = [...ptsOf.values()].reduce((a, b) => a + b, 0);
 	let st = $state<{ p: Record<number, number>; paid?: boolean }>(load(KEY, { p: {} }));
 	let essay = $state(false);
 	const answered = $derived(Object.keys(st.p).length);
 	const right = $derived(all.filter((q) => st.p[q.n] === q.a).length);
 	const done = $derived(live && answered === all.length);
+	const score = $derived(all.reduce((a, q) => a + (st.p[q.n] === q.a ? ptsOf.get(q.n)! : 0), 0));
 
 	const lab = (q: (typeof all)[number], i: number) => (q.o ? `(${AB[i]}) ${q.o[i]}` : TF[i]);
 	function pick(n: number, i: number) {
 		if (!live || n in st.p) return;
 		st.p[n] = i;
-		if (Object.keys(st.p).length === all.length && !st.paid) { st.paid = true; xp.add(10 + Math.round(right / 2), `خلّصت ${ex.title.split(' · ')[0]}: ${right}/40`, 'exam'); }
+		if (Object.keys(st.p).length === all.length && !st.paid) { st.paid = true; xp.add(10 + Math.round((score / max) * 20), `خلّصت ${ex.title.split(' · ')[0]}: ${score}/${max}`, 'exam'); }
 		save(KEY, st);
 	}
 	function reset() { st = { p: {}, paid: st.paid }; save(KEY, st); document.querySelector('.quiz article')?.scrollTo({ top: 0, behavior: 'smooth' }); }
-	const msg = (r: number) => r >= 36 ? 'إيه ده!! إنت جاهز للامتحان 🔥🔥' : r >= 28 ? 'حلو أوي 👏 راجع غلطاتك وإنت تقفلها.' : r >= 20 ? 'كويس كبداية 💪 سند هيشرحلك غلطاتك.' : 'ولا يهمك 🤍 ارجع للمراجعة النهائية وجرّب تاني.';
+	const msg = (x: number) => x >= 0.9 ? 'إيه ده!! إنت جاهز للامتحان 🔥🔥' : x >= 0.7 ? 'حلو أوي 👏 راجع غلطاتك وإنت تقفلها.' : x >= 0.5 ? 'كويس كبداية 💪 سند هيشرحلك غلطاتك.' : 'ولا يهمك 🤍 ارجع للمراجعة النهائية وجرّب تاني.';
 	$effect(() => {
 		const k = (e: KeyboardEvent) => e.key === 'Escape' && onclose();
 		addEventListener('keydown', k);
 		return () => removeEventListener('keydown', k);
 	});
 </script>
+
+{#snippet essayPart()}
+	<h2>{ex.essayH ?? 'الجزء الثاني: سؤال مقالي'} <small>{ex.essayPts ?? 40} درجة</small></h2>
+	<div class="stem">{#each ex.essay.q as l, i (i)}<p>{l}</p>{/each}</div>
+	{#if essay}
+		<div class="ans pop">{#each ex.essay.answer as l, i (i)}<p>{@render rich(l)}</p>{/each}</div>
+		<button class="cta soft" onclick={() => (essay = false)}>إخفاء الإجابة</button>
+	{:else}
+		<button class="cta" onclick={() => (essay = true)}>👀 اظهر الإجابة النموذجية</button>
+	{/if}
+{/snippet}
 
 {#snippet rich(s: string)}{#each parts(s) as p, i (i)}{#if p.b}<b>{p.t}</b>{:else}{p.t}{/if}{/each}{/snippet}
 
@@ -44,19 +59,20 @@
 		<button class="x" onclick={onclose} aria-label="قفل">
 			<svg width="16" height="16" viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
 		</button>
-		<div class="t"><b>{item.title}</b><small>{subject.emoji} {subject.short}{live ? ` · ${answered}/40 · صح ${right}` : ' · ورقة الامتحان'}</small></div>
+		<div class="t"><b>{item.title}</b><small>{subject.emoji} {subject.short}{live ? ` · ${answered}/${all.length} · صح ${right}` : ' · ورقة الامتحان'}</small></div>
 		<span class="x ghost"></span>
 		{#if live}<i class="bar" style="--p:{answered / all.length}"></i>{/if}
 	</header>
 	<article>
 		<div class="paper">
 			{#each ex.head as h, i (i)}<p class:h0={i === 0}>{h}</p>{/each}
-			<p class="nm">نموذج (أ)</p>
+			<p class="nm">{ex.nm ?? 'نموذج (أ)'}</p>
 		</div>
 		{#if !live}<ul class="rules">{#each ex.rules as r, i (i)}<li>{r}</li>{/each}</ul>{/if}
-		<h2>الجزء الأول: اختيار من متعدد <small>40 درجة</small></h2>
+		{#if ex.essayFirst}{@render essayPart()}{/if}
+		<h2>{ex.mcq ?? 'الجزء الأول: اختيار من متعدد'} <small>{max} درجة</small></h2>
 		{#each ex.parts as p, pi (pi)}
-			<h3>{p.title}</h3>
+			<h3 class:extra={p.extra}>{p.title}</h3>
 			<div class="stem">{#each p.stem as l, i (i)}<p>{l}</p>{/each}</div>
 			{#each p.qs as q (q.n)}
 				{@const mine = live ? st.p[q.n] : undefined}
@@ -78,7 +94,7 @@
 								<p><b>✗ إجابتك:</b> {lab(q, mine)}</p>
 								<p><b>✓ الصح:</b> {lab(q, q.a)}</p>
 								<p class="how"><b>ليه؟</b> {@render rich(q.why)}</p>
-								<button class="ask" onclick={() => { app.tab = 'chat'; app.ask = `اشرحلي حل سؤال ${q.n}`; onclose(); }}>🧑‍🏫 سَنَد يشرحهولي خطوة خطوة</button>
+								<button class="ask" onclick={() => { app.tab = 'chat'; app.ask = `اشرحلي حل سؤال ${q.n}${ex.tag ? ' ' + ex.tag : ''}`; onclose(); }}>🧑‍🏫 سَنَد يشرحهولي خطوة خطوة</button>
 							</div>
 						{/if}
 					{/if}
@@ -86,20 +102,13 @@
 			{/each}
 		{/each}
 
-		<h2>الجزء الثاني: سؤال مقالي <small>40 درجة</small></h2>
-		<div class="stem">{#each ex.essay.q as l, i (i)}<p>{l}</p>{/each}</div>
-		{#if essay}
-			<div class="ans pop">{#each ex.essay.answer as l, i (i)}<p>{@render rich(l)}</p>{/each}</div>
-			<button class="cta soft" onclick={() => (essay = false)}>إخفاء الإجابة</button>
-		{:else}
-			<button class="cta" onclick={() => (essay = true)}>👀 اظهر الإجابة النموذجية</button>
-		{/if}
+		{#if !ex.essayFirst}{@render essayPart()}{/if}
 
 		{#if done}
 			<div class="score pop">
 				<Character who="wanas" size={64} mood="happy" />
-				<b>{right}<small>/40</small></b>
-				<p>{msg(right)}</p>
+				<b>{score}<small>/{max}</small></b>
+				<p>{msg(score / max)}</p>
 				<button class="cta" onclick={reset}>↺ حلّه تاني</button>
 			</div>
 		{/if}
@@ -124,6 +133,7 @@
 	h2 { font-size: 20px; margin: 26px 0 6px; }
 	h2 small { font-size: 13px; color: var(--fg2); font-weight: 500; }
 	h3 { font-size: 17px; margin: 22px 0 8px; color: var(--accent); }
+	h3.extra { color: #ff9500; border-top: 1px dashed var(--sep); padding-top: 18px; }
 	.stem { display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--fill2); font-size: 15px; margin-bottom: 10px; }
 	.q { padding: 12px; border-radius: 16px; background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep); margin-bottom: 10px; transition: box-shadow 300ms; }
 	.q.ok { box-shadow: 0 0 0 1.5px #34c759; }

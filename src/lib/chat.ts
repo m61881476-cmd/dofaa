@@ -9,7 +9,7 @@
 import { SUBJECTS, nextExam, daysLeft, whenText, dateText, type Subject } from './finals.ts';
 import { KNOW } from './know.ts';
 import { ACC_A } from './exams/acc-a.ts';
-import { ask, grade } from './tutor.ts';
+import { ask, grade, examFor } from './tutor.ts';
 
 export type Who = 'sanad' | 'wanas';
 export type Track = 'reg' | 'ext' | '';
@@ -121,14 +121,15 @@ type Rule = { re: RegExp; r: (c: Ctx, t: string) => Reply };
 const RULES: Rule[] = [
 	{ re: /(اشرح|شرح|سؤال|رقم)\s*(لي\s*)?(سؤال\s*)?(رقم\s*)?\d{1,2}\b/, r: (c, t) => {
 		const n = Number(t.match(/\d{1,2}/)?.[0]);
-		const q = ACC_A.parts.flatMap((p) => p.qs).find((x) => x.n === n);
-		if (!q) return { who: 'sanad', text: 'نموذج (أ) فيه 40 سؤال بس 😅 قولّي رقم من 1 لـ 40.', follow: ['اشرحلي سؤال 15', 'اشرحلي سؤال 35'] };
+		const ex = examFor(t);
+		const q = ex.parts.flatMap((p) => p.qs).find((x) => x.n === n);
+		if (!q) return { who: 'sanad', text: `${ex.title} فيه ${ex.parts.flatMap((p) => p.qs).length} سؤال بس 😅`, follow: ['اشرحلي سؤال 15', 'اشرحلي سؤال 35'] };
 		/* «اشرحلي سؤال 10» ← سَنَد يقرا السؤال ويخليك تحسب الأول. «اشرحلي حل سؤال 10» ← الحل على طول */
 		if (!/(^|\s)(حل|الحل|اجابه|الاجابه)(\s|$)/.test(t)) return ask(n);
-		const part = ACC_A.parts.find((p) => p.qs.includes(q))!;
-		const ans = q.o ? `(${'أبجد'[q.a]}) ${q.o[q.a]}` : q.a === 0 ? '(أ) صح' : '(هـ) خطأ';
+		const part = ex.parts.find((p) => p.qs.includes(q))!;
+		const ans = q.o ? `(${'أبجد'[q.a]}) ${q.o[q.a]}` : (ex.tf ?? ['(أ) صح', '(هـ) خطأ'])[q.a];
 		return { who: 'sanad', text: `<b>سؤال ${n}</b> من ${part.title.split(' (')[0]}:\n${q.q}\n\nالإجابة: <b>${ans}</b>\nليه؟ ${q.why}`,
-			think: [{ t: 'بفتح نموذج (أ)', logs: [`سؤال ${n}`] }, { t: 'بحل خطوة خطوة', logs: [] }],
+			think: [{ t: `بفتح ${ex.title}`, logs: [`سؤال ${n}`] }, { t: 'بحل خطوة خطوة', logs: [] }],
 			then: { who: 'wanas', text: pick(['فهمتها؟ 😌 يلا كمّل الامتحان التفاعلي وأنا بعدّلك ✅', 'برافو إنك بتسأل في غلطك 🤍 ده اللي بيفرق!'], n), actions: [{ to: 'study', label: '✅ كمّل الامتحان' }], follow: [`اشرحلي سؤال ${n < 40 ? n + 1 : 1}`, 'حمّسيني'] } };
 	} },
 	/* --- مين إحنا --- */

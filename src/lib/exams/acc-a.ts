@@ -1,7 +1,12 @@
 /* نموذج امتحان (أ) — محاسبة شركات الأشخاص، الفرقة الثانية انتظام (من ملف محمد). a: رقم الإجابة الصح (أ=0، ب=1، ج=2، د=3). صح/خطأ: أ=0 صح، هـ=1 خطأ */
 export type Q = { n: number; q: string; o?: string[]; a: number; why: string };
-export type Part = { title: string; stem: string[]; qs: Q[] };
-export type Exam = { id: string; title: string; head: string[]; rules: string[]; parts: Part[]; essay: { q: string[]; answer: string[] } };
+/** pts: درجة كل عبارة (افتراضي 1). extra: للتدريب ومش محسوبة */
+export type Part = { title: string; stem: string[]; qs: Q[]; pts?: number; extra?: boolean };
+export type Exam = {
+	id: string; title: string; head: string[]; rules: string[]; parts: Part[]; essay: { q: string[]; answer: string[] };
+	/** كلمة بتتضاف لـ«اشرحلي سؤال N» عشان سند يعرف الامتحان */ tag?: string;
+	nm?: string; tf?: [string, string]; mcq?: string; essayFirst?: boolean; essayH?: string; essayPts?: number;
+};
 
 const N = 'لا شيء مما سبق';
 export const ACC_A: Exam = {
@@ -113,4 +118,6 @@ export const ACC_A: Exam = {
 		]
 	}
 };
-export const EXAMS: Record<string, Exam> = { 'acc-a': ACC_A };
+import { PROD_A } from './prod-a.ts';
+export { PROD_A };
+export const EXAMS: Record<string, Exam> = { 'acc-a': ACC_A, 'prod-a': PROD_A };

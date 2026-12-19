@@ -116,3 +116,20 @@ describe('voice', () => {
 		expect(spoken('في 31/12/2026 🔥')).toBe('في 31 شهر 12 سنة 2026');
 	});
 });
+
+import { PROD_A } from './exams/prod-a.ts';
+describe('prod exam', () => {
+	it('has 46 statements, 70 counted points, essay first', () => {
+		const qs = PROD_A.parts.flatMap((p) => p.qs);
+		expect(qs.length).toBe(46);
+		expect(qs.map((q) => q.n)).toEqual(Array.from({ length: 46 }, (_, i) => i + 1));
+		expect(PROD_A.parts.reduce((a, p) => a + (p.extra ? 0 : (p.pts ?? 1) * p.qs.length), 0)).toBe(70);
+		expect(qs.map((q) => q.a).join('')).toBe('0110101001' + '010110' + '011001' + '011100' + '010101' + '010011' + '001110');
+	});
+	it('sanad tutors production questions too', () => {
+		const a = reply('اشرحلي سؤال 18 انتاج');
+		expect(a.text).toContain('13,333');
+		expect(reply('صح').text).toContain('7,500');
+		expect(reply('اشرحلي حل سؤال 34 إنتاج').text).toContain('60');
+	});
+});
