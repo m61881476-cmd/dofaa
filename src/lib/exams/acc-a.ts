@@ -119,5 +119,6 @@ export const ACC_A: Exam = {
 	}
 };
 import { PROD_A } from './prod-a.ts';
-export { PROD_A };
-export const EXAMS: Record<string, Exam> = { 'acc-a': ACC_A, 'prod-a': PROD_A };
+import { PROD_B } from './prod-b.ts';
+export { PROD_A, PROD_B };
+export const EXAMS: Record<string, Exam> = { 'acc-a': ACC_A, 'prod-a': PROD_A, 'prod-b': PROD_B };

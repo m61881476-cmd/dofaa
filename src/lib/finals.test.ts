@@ -133,3 +133,19 @@ describe('prod exam', () => {
 		expect(reply('اشرحلي حل سؤال 34 إنتاج').text).toContain('60');
 	});
 });
+
+import { PROD_B } from './exams/prod-b.ts';
+describe('prod expected exam (2023 style)', () => {
+	it('has 82 statements numbered 1..82, 70 counted points, essay first', () => {
+		const qs = PROD_B.parts.flatMap((p) => p.qs);
+		expect(qs.length).toBe(82);
+		expect(qs.map((q) => q.n)).toEqual(Array.from({ length: 82 }, (_, i) => i + 1));
+		expect(PROD_B.parts.reduce((a, p) => a + (p.extra ? 0 : (p.pts ?? 1) * p.qs.length), 0)).toBe(70);
+		expect(qs.map((q) => q.a).join('')).toBe('1111101000010101000011010101001100011001100010100110001001010110101001101010011000');
+		expect(PROD_B.essayFirst).toBe(true);
+	});
+	it('sanad tutors the expected exam when asked', () => {
+		const a = reply('اشرحلي سؤال 34 الامتحان المتوقع');
+		expect(a.text).toContain('38');
+	});
+});
