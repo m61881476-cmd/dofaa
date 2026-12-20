@@ -25,7 +25,7 @@ class AppState {
 	/** قايمة الأسئلة، والسؤال اللي اتداس عليه منها */
 	menu = $state(false);
 	/** «الجديد في دُفعة»: الشيت اللي بيطلع لما حاجة تنزل، والحاجة اللي هتتفتح في المذاكرة */
-	whatsNew = $state<{ id: string; date: string; title: string; body: string; item?: string }[]>([]);
+	whatsNew = $state<{ id: string; date: string; title: string; body: string; item?: string; cap?: string }[]>([]);
 	openItem = $state('');
 	ask = $state('');
 	/** انتظام ولا انتساب */

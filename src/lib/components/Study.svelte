@@ -5,14 +5,19 @@
 	import Reader from './Reader.svelte';
 	import Quiz from './Quiz.svelte';
 	import News from './News.svelte';
-	import Library from './Library.svelte';
 	import { app } from '#lib/app.svelte.ts';
+	import { asset } from '$app/paths';
 	import { SUBJECTS, nextExam, daysLeft, whenText, dateText, findItem, type Item, type Subject } from '#lib/finals.ts';
 	import { xp } from '#lib/xp.svelte.ts';
 
 	const next = nextExam();
 	const left = next ? daysLeft(next.exam) : 0;
 	let openId = $state<string | null>(next?.id ?? null);
+	async function showNew() {
+		const r = await fetch(asset('data/updates.json'), { cache: 'no-store' }).catch(() => null);
+		const d = r?.ok ? await r.json() : { items: [] };
+		app.whatsNew = (d.items ?? []).slice(0, 3);
+	}
 	let view = $state<{ s: Subject; i: Item } | null>(null);
 	let now = $state(Date.now());
 	$effect(() => { const t = setInterval(() => (now = Date.now()), 1000); return () => clearInterval(t); });
@@ -61,11 +66,12 @@
 		</div>
 	{/if}
 
-	<Library onopen={(e) => go(e.s, e.i)} />
-
-	<h2 class="rise" style="--i:2">حسب المادة <span class="src">تقدّمك</span></h2>
+	<div class="h2row rise" style="--i:2">
+		<h2>{next ? `ذاكر ${next.short} ${whenText(left)}` : 'المراجعات'}</h2>
+		<button class="new" onclick={showNew}>✨ الجديد</button>
+	</div>
 	<div class="subjects">
-		{#each SUBJECTS as s, k (s.id)}
+		{#each SUBJECTS.filter((x) => !next || x.id === next.id) as s, k (s.id)}
 			{@const p = progress(s)}
 			{@const d = daysLeft(s.exam)}
 			<div class="subj rise" class:open={openId === s.id} style="--i:{k + 3};--c:{s.color}">
@@ -107,7 +113,9 @@
 	.page { height: 100%; overflow-y: auto; padding: 4px 16px 24px; -webkit-overflow-scrolling: touch; }
 	h1 { font-size: 30px; margin: 6px 4px 14px; }
 	h2 { font-size: 20px; margin: 22px 4px 10px; display: flex; align-items: center; gap: 8px; }
-	.src { font-size: 12px; font-weight: 500; color: var(--fg2); padding: 2px 8px; border-radius: 99px; background: var(--fill); }
+	.h2row { display: flex; align-items: center; justify-content: space-between; margin: 22px 4px 10px; }
+	.h2row h2 { margin: 0; }
+	.new { font-size: 13.5px; font-weight: 600; padding: 6px 12px; border-radius: 99px; background: var(--fill); }
 	.hero { position: relative; padding: 16px; border-radius: var(--r-lg); background: linear-gradient(150deg, color-mix(in srgb, var(--c) 22%, var(--bg2)), var(--bg2) 70%); box-shadow: 0 0 0 0.5px var(--sep), var(--shadow); overflow: hidden; }
 	.h-top { display: flex; gap: 12px; align-items: center; }
 	.who { width: 64px; height: 64px; border-radius: 18px; background: var(--bg); display: grid; place-items: end center; overflow: hidden; flex: none; box-shadow: 0 0 0 0.5px var(--sep); }
