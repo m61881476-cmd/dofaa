@@ -25,7 +25,7 @@ class AppState {
 	/** قايمة الأسئلة، والسؤال اللي اتداس عليه منها */
 	menu = $state(false);
 	/** «الجديد في دُفعة»: الشيت اللي بيطلع لما حاجة تنزل، والحاجة اللي هتتفتح في المذاكرة */
-	whatsNew = $state<{ id: string; date: string; title: string; body: string; item?: string; cap?: string }[]>([]);
+	whatsNew = $state<{ id: string; date: string; title: string; body: string; item?: string; cap?: string; art?: string }[]>([]);
 	openItem = $state('');
 	/** بيزيد لما المحادثة تبدأ من جديد (رجعت للتطبيق بعد غياب) */
 	chatKey = $state(0);

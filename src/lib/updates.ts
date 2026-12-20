@@ -1,7 +1,7 @@
 /* الجديد في التطبيق (امتحانات ومراجعات): ملف static/data/updates.json.
    بيتشيك لما التطبيق يفتح، وعلى أندرويد كمان في الخلفية (periodic sync) فيوصل إشعار حتى لو التطبيق مقفول.
    اللي اتشاف بيتحفظ في الكاش عشان الصفحة والـ service worker يشوفوا نفس القايمة. */
-export type Update = { id: string; date: string; title: string; body: string; item?: string; cap?: string };
+export type Update = { id: string; date: string; title: string; body: string; item?: string; cap?: string; art?: string };
 
 const META = 'dofaa-meta', SEEN = 'seen-updates';
 const seenUrl = () => new URL(SEEN, (self as unknown as { registration?: { scope: string } }).registration?.scope ?? location.href).href;
