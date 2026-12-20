@@ -52,7 +52,7 @@
 	.splash.out { opacity: 0; transform: scale(1.015); }
 	.still, .still :global(*) { animation-play-state: paused !important; }
 	@keyframes fadeIn { from { opacity: 0; } }
-	.mark { width: min(34vw, 150px); overflow: visible; }
+	.mark { width: min(48vw, 210px); overflow: visible; margin-bottom: -6%; }
 	/* الخط: بيترسم مرة واحدة. مخفي لحد ما يبدأ عشان مايبانش نقطة في الطرف قبل الرسم */
 	.ln { fill: none; stroke: url(#spg); stroke-width: 6.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; animation: draw 1.05s calc(0.15s - var(--t, 0s)) cubic-bezier(0.65, 0, 0.35, 1) both; }
 	.tip { animation: draw 0.3s calc(1.17s - var(--t, 0s)) cubic-bezier(0.22, 0.61, 0.36, 1) both; }
