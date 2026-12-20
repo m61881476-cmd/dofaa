@@ -67,7 +67,7 @@
 	{/if}
 
 	<div class="h2row rise" style="--i:2">
-		<h2>{next ? `ذاكر ${next.short} ${whenText(left)}` : 'المراجعات'}</h2>
+		<h2>{next ? `امتحانك الجاي: ${next.short}` : 'المراجعات'}</h2>
 		<button class="new" onclick={showNew}>✨ الجديد</button>
 	</div>
 	<div class="subjects">

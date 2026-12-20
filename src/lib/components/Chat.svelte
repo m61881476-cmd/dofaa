@@ -7,7 +7,7 @@
 	import { xp, levelOf } from '#lib/xp.svelte.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { lectures } from '#lib/lectures.svelte.ts';
-	import { firstName, load, save } from '#lib/store.ts';
+	import { firstName, loadSession, saveSession } from '#lib/store.ts';
 	import { voice } from '#lib/voice.svelte.ts';
 
 	type Msg = {
@@ -19,13 +19,13 @@
 		st?: 'sending' | 'seen';
 	};
 	const NAMES: Record<Who, string> = { sanad: 'سَنَد', wanas: 'وَنَس' };
-	let msgs = $state<Msg[]>(load<Msg[]>('chat', []).map((m) => ({ ...m, actions: m.actions ?? (m.action ? [m.action] : undefined), thinking: false })));
+	let msgs = $state<Msg[]>(loadSession<Msg[]>('chat', []).map((m) => ({ ...m, actions: m.actions ?? (m.action ? [m.action] : undefined), thinking: false })));
 	let typing = $state<Who | null>(null);
 	let list: HTMLDivElement;
 	let id = msgs.reduce((m, x) => Math.max(m, x.id), 0);
 	const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 	const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-	const persist = () => save('chat', msgs.slice(-80).map((m) => ({ ...m, words: undefined, thinking: undefined })));
+	const persist = () => saveSession('chat', msgs.slice(-80).map((m) => ({ ...m, words: undefined, thinking: undefined })));
 
 	function bottom(smooth = true) {
 		requestAnimationFrame(() => list?.scrollTo({ top: list.scrollHeight, behavior: smooth && !reduce() ? 'smooth' : 'auto' }));

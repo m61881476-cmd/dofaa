@@ -79,14 +79,14 @@
 	.ic:first-of-type { inset-inline-end: 14px; }
 	.ic:nth-of-type(2) { inset-inline-start: 14px; }
 	.art { display: grid; justify-items: center; gap: 12px; }
-	.d { stroke-dasharray: 1; stroke-dashoffset: 1; animation-duration: 5s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+	.d { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; animation-duration: 5s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
 	.d1 { animation-name: d1; } .d2 { animation-name: d2; } .d3 { animation-name: d3; } .d4 { animation-name: d4; } .d5 { animation-name: d5; } .d6 { animation-name: d6; }
-	@keyframes d1 { 0% { stroke-dashoffset: 1; } 16%, 90% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-	@keyframes d2 { 0%, 12% { stroke-dashoffset: 1; } 22%, 90% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-	@keyframes d3 { 0%, 24% { stroke-dashoffset: 1; } 44%, 90% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-	@keyframes d4 { 0%, 44% { stroke-dashoffset: 1; } 51%, 90% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-	@keyframes d5 { 0%, 50% { stroke-dashoffset: 1; } 56%, 90% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-	@keyframes d6 { 0%, 66% { stroke-dashoffset: 1; } 74%, 90% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+	@keyframes d1 { 0% { stroke-dashoffset: 1; opacity: 0; } 1% { stroke-dashoffset: 1; opacity: 1; } 16%, 90% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+	@keyframes d2 { 0%, 12% { stroke-dashoffset: 1; opacity: 0; } 13% { stroke-dashoffset: 1; opacity: 1; } 22%, 90% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+	@keyframes d3 { 0%, 24% { stroke-dashoffset: 1; opacity: 0; } 25% { stroke-dashoffset: 1; opacity: 1; } 44%, 90% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+	@keyframes d4 { 0%, 44% { stroke-dashoffset: 1; opacity: 0; } 45% { stroke-dashoffset: 1; opacity: 1; } 51%, 90% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+	@keyframes d5 { 0%, 50% { stroke-dashoffset: 1; opacity: 0; } 51% { stroke-dashoffset: 1; opacity: 1; } 56%, 90% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+	@keyframes d6 { 0%, 66% { stroke-dashoffset: 1; opacity: 0; } 67% { stroke-dashoffset: 1; opacity: 1; } 74%, 90% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
 	.dot { transform-origin: 150px 56px; animation: dot 5s var(--bounce) infinite; }
 	@keyframes dot { 0%, 57% { transform: scale(0); opacity: 0; } 66%, 90% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
 	.cap { padding: 5px 13px; border-radius: 99px; font-size: 13px; font-weight: 600; color: #f0a582; background: #5b2c1d; animation: cap 5s ease-out infinite; }
@@ -102,7 +102,7 @@
 	.dots { display: flex; justify-content: center; gap: 7px; }
 	.dots button { width: 7px; height: 7px; border-radius: 99px; background: rgba(245, 241, 232, 0.3); transition: width 400ms var(--spring), background 300ms; }
 	.dots button.on { width: 20px; background: #f5f1e8; }
-	@media (prefers-reduced-motion: reduce) { .d { stroke-dashoffset: 0; animation: none; } .dot, .cap { animation: none; } }
-	:global([data-calm]) .d { stroke-dashoffset: 0; animation: none; }
+	@media (prefers-reduced-motion: reduce) { .d { stroke-dashoffset: 0; opacity: 1; animation: none; } .dot, .cap { animation: none; } }
+	:global([data-calm]) .d { stroke-dashoffset: 0; opacity: 1; animation: none; }
 	:global([data-calm]) .dot, :global([data-calm]) .cap { animation: none; }
 </style>

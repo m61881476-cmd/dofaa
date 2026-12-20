@@ -7,7 +7,7 @@
 	import { xp, levelOf } from '#lib/xp.svelte.ts';
 	import { links, LINKS, SOON } from '#lib/links.svelte.ts';
 	import { norm } from '#lib/chat.ts';
-	import { load } from '#lib/store.ts';
+	import { load, loadSession } from '#lib/store.ts';
 	import { fileUrl as asset } from '#lib/url.ts';
 	let { open = $bindable(false), theme = $bindable('') }: { open?: boolean; theme?: string } = $props();
 
@@ -36,7 +36,7 @@
 	}
 	const mem = $derived.by(() => {
 		void open;
-		const chat = typeof localStorage === 'undefined' ? [] : load<unknown[]>('chat', []);
+		const chat = typeof localStorage === 'undefined' ? [] : loadSession<unknown[]>('chat', []);
 		return [
 			{ k: 'اسمك', v: app.name || '—' },
 			{ k: 'المسار', v: app.track === 'reg' ? 'انتظام' : app.track === 'ext' ? 'انتساب' : 'لسه مختارتش' },

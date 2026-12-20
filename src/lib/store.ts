@@ -30,3 +30,23 @@ export function cleanName(s: string): string {
 
 /** أول كلمة في الاسم، للترحيب */
 export const firstName = (s: string) => cleanName(s).split(' ')[0] ?? '';
+
+/* المحادثة بس: بتتحفظ لحد ما تقفل التطبيق (sessionStorage). تفتح تاني تلاقي سَنَد ووَنَس بيرحبوا بيك من الأول.
+   الـ XP والتقدّم والإجابات فاضلين في التخزين العادي زي ما هم. */
+export function loadSession<T>(key: string, fallback: T): T {
+	try {
+		localStorage.removeItem(P + key); /* المحادثة القديمة اللي كانت بتتحفظ على طول */
+		const raw = sessionStorage.getItem(P + key);
+		return raw == null ? fallback : (JSON.parse(raw) as T);
+	} catch {
+		return fallback;
+	}
+}
+
+export function saveSession(key: string, value: unknown): void {
+	try {
+		sessionStorage.setItem(P + key, JSON.stringify(value));
+	} catch {
+		/* */
+	}
+}

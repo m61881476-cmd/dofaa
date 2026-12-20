@@ -56,6 +56,17 @@
 		try { if (sessionStorage.getItem('dofaa:updated')) { sessionStorage.removeItem('dofaa:updated'); setTimeout(() => say('دُفعة اتحدّثت ✨ فيه حاجات جديدة'), 900); } } catch {}
 		return () => { sw.removeEventListener('controllerchange', swap); document.removeEventListener('visibilitychange', vis); };
 	});
+	/* المحادثة بتبدأ من جديد لو خرجت من التطبيق ورجعت بعد نص ساعة (ولو قفلته خالص بتتمسح لوحدها) */
+	$effect(() => {
+		let away = 0;
+		const vis = () => {
+			if (document.hidden) { away = Date.now(); return; }
+			if (away && Date.now() - away > 30 * 60_000) { try { sessionStorage.removeItem('dofaa:chat'); } catch {} app.chatKey++; }
+			away = 0;
+		};
+		document.addEventListener('visibilitychange', vis);
+		return () => document.removeEventListener('visibilitychange', vis);
+	});
 	/* أول مرة: بادج «أول خطوة» */
 	$effect(() => { if (!xp.badges.includes('hello')) setTimeout(() => xp.add(10, 'أهلًا بيك في دُفعة', 'hello'), 2500); });
 	/* محاضرة جهزت؟ بنشوف لما التطبيق يفتح، وكل ما يرجع قدامك */
@@ -107,7 +118,7 @@
 	</header>
 
 	<section class="content">
-		{#if app.tab === 'chat'}<Chat bind:this={chat} />
+		{#if app.tab === 'chat'}{#key app.chatKey}<Chat bind:this={chat} />{/key}
 		{:else if app.tab === 'study'}<Study />
 		{:else if app.tab === 'lectures'}<Lectures onrecord={() => (app.recorder = true)} />
 		{:else}<Rank />{/if}
