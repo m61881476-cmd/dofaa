@@ -43,8 +43,8 @@ export function examCard(name: string, seen: string[], now = Date.now(), force?:
 		title: `خلّصت ${s.short}${nm}! 👏`,
 		text: `امتحان ${s.short} خلص خلاص. خد ساعة راحة واتغدّى، وبعدها نبدأ ${nx.short} على مهلنا.`,
 		bullets: [first
-			? { t: `ابدأ ${nx.short}: ${first.title}`, d: `امتحان ${nx.name} ${when}. ${first.note}.`, item: first.id }
-			: { t: `ابدأ مذاكرة ${nx.short}`, d: `امتحان ${nx.name} ${when}. اسأل سَنَد أي سؤال فيه وهو يشرحلك.` }]
+			? { t: `ابدأ ${nx.short}: ${first.title}`, d: `امتحان ${nx.short} ${when}. ${first.note}.`, item: first.id }
+			: { t: `ابدأ مذاكرة ${nx.short}`, d: `امتحان ${nx.short} ${when}. اسأل سَنَد أي سؤال فيه وهو يشرحلك.` }]
 	};
 }
 
