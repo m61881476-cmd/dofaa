@@ -175,11 +175,11 @@
 	/* حالة حيّة زي Claude: حلقة نور بتلف حوالين الكورة، ونقطة بتنبض، والكلام بيلمع */
 	.faces { position: relative; isolation: isolate; --c: #d97757; }
 	.faces.w { --c: #ff9f7a; }
-	.faces::before { content: ''; position: absolute; inset: -40%; z-index: -1; background: conic-gradient(from var(--a, 0deg), transparent 0 60%, var(--c) 80%, transparent 100%); opacity: 0; transition: opacity 400ms; }
+	.faces::before { content: ''; position: absolute; left: 50%; top: 50%; width: 200%; aspect-ratio: 1; margin: -100% 0 0 -100%; z-index: -1; background: conic-gradient(transparent 0 60%, var(--c) 80%, transparent 100%); opacity: 0; transition: opacity 400ms; will-change: transform; }
 	.faces::after { content: ''; position: absolute; inset: 2px; z-index: -1; border-radius: inherit; background: var(--bg2); }
 	.faces.live::before { opacity: 1; animation: ring 1.6s linear infinite; }
-	@property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-	@keyframes ring { to { --a: 360deg; } }
+	/* بتلف بـ transform (خفيف على الموبايل) بدل ما ترسم التدرّج من الأول كل فريم */
+	@keyframes ring { to { transform: rotate(360deg); } }
 	.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 10px; border-radius: 99px; background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep); color: var(--fg2); --c: #d97757; }
 	.status.w { --c: #ff9f7a; }
 	.status i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); animation: beat 1s ease-in-out infinite; }
@@ -187,6 +187,8 @@
 	.status em { font-style: normal; background: linear-gradient(90deg, var(--fg2) 40%, var(--fg) 50%, var(--fg2) 60%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shim 1.8s linear infinite; }
 	@keyframes shim { from { background-position: 100% 0; } to { background-position: 0 0; } }
 	@media (prefers-reduced-motion: reduce) { .faces.live::before, .status i, .status em { animation: none; } }
+	:global(html[data-lite]) .status em { animation: none; color: var(--fg2); background: none; }
+	:global(html[data-lite]) .toast { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg2); }
 	.content { flex: 1; min-height: 0; }
 	footer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-bottom: calc(var(--safe-b) + 6px); }
 	.tabwrap { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 400ms var(--spring), opacity 300ms; }
