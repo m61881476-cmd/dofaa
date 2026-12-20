@@ -31,7 +31,7 @@ sw.addEventListener('fetch', (e) => {
 	if (url.origin !== sw.location.origin) return;
 	/* الصفحة نفسها: من النت الأول عشان التحديثات، ولو مفيش نت من الموبايل */
 	if (req.mode === 'navigate') {
-		e.respondWith(fetch(req).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put('./', c)); return r; }).catch(async () => (await caches.match('./')) ?? Response.error()));
+		e.respondWith(fetch(req, { cache: 'no-cache' }).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put('./', c)); return r; }).catch(async () => (await caches.match('./')) ?? Response.error()));
 		return;
 	}
 	/* الأخبار والمحاضرات الجاهزة: من النت دايمًا، ولو مفيش نت آخر نسخة */
