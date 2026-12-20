@@ -5,7 +5,9 @@
 	import Reader from './Reader.svelte';
 	import Quiz from './Quiz.svelte';
 	import News from './News.svelte';
-	import { SUBJECTS, nextExam, daysLeft, whenText, dateText, type Item, type Subject } from '#lib/finals.ts';
+	import Library from './Library.svelte';
+	import { app } from '#lib/app.svelte.ts';
+	import { SUBJECTS, nextExam, daysLeft, whenText, dateText, findItem, type Item, type Subject } from '#lib/finals.ts';
 	import { xp } from '#lib/xp.svelte.ts';
 
 	const next = nextExam();
@@ -31,6 +33,8 @@
 		xp.open(i.id, i.kind);
 		view = { s, i };
 	}
+	/* «افتحه» من شيت الجديد بيفتح الحاجة على طول */
+	$effect(() => { const id = app.openItem; if (!id) return; app.openItem = ''; const f = findItem(id); if (f) go(f.s, f.i); });
 	const ICON: Record<Item['kind'], string> = { read: '📖', exam: '🎯', paper: '📝', quiz: '✅' };
 </script>
 
@@ -57,7 +61,9 @@
 		</div>
 	{/if}
 
-	<h2 class="rise" style="--i:2">المراجعات النهائية <span class="src">من مذاكِر</span></h2>
+	<Library onopen={(e) => go(e.s, e.i)} />
+
+	<h2 class="rise" style="--i:2">حسب المادة <span class="src">تقدّمك</span></h2>
 	<div class="subjects">
 		{#each SUBJECTS as s, k (s.id)}
 			{@const p = progress(s)}
