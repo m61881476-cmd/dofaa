@@ -1,14 +1,14 @@
 /* سَنَد المدرّس: «اشرحلي سؤال 10» ← يقرا السؤال والاختيارات، ويقولك احسبها إنت الأول،
    وبعدين يصحّحلك: صح؟ برافو. غلط؟ يقولك ليه ويمشيها معاك خطوة خطوة. وبعدها «نكمّل؟».
    الحالة في الذاكرة بس (السؤال اللي مستني إجابته). */
-import { ACC_A, PROD_A, PROD_B, type Exam, type Q } from './exams/acc-a.ts';
+import { ACC_A, PROD_A, PROD_B, PROD_C, type Exam, type Q } from './exams/acc-a.ts';
 import type { Reply } from './chat.ts';
 
 /* الامتحان اللي شغالين عليه: المحاسبة، ولو قلت «إنتاج» ينقل لامتحان الإنتاج ويفضل عليه */
 let EX: Exam = ACC_A;
 let ALL = ACC_A.parts.flatMap((p) => p.qs);
 export function examFor(t: string): Exam {
-	const ex = /متوقع/.test(t) ? PROD_B : /(انتاج|عمليات)/.test(t) ? PROD_A : /محاسب/.test(t) ? ACC_A : EX;
+	const ex = /2023|٢٠٢٣/.test(t) ? PROD_C : /متوقع/.test(t) ? PROD_B : /(انتاج|عمليات)/.test(t) ? PROD_A : /محاسب/.test(t) ? ACC_A : EX;
 	if (ex !== EX) { EX = ex; ALL = ex.parts.flatMap((p) => p.qs); lastPart = -1; }
 	return EX;
 }

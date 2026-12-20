@@ -149,3 +149,24 @@ describe('prod expected exam (2023 style)', () => {
 		expect(a.text).toContain('38');
 	});
 });
+
+import { PROD_C } from './exams/prod-c.ts';
+describe('prod real 2023 exam', () => {
+	it('keeps the paper numbers, 45 counted statements and the checked key', () => {
+		const qs = PROD_C.parts.flatMap((p) => p.qs);
+		expect(qs.length).toBe(51);
+		expect(new Set(qs.map((q) => q.n)).size).toBe(51);
+		expect(PROD_C.parts.reduce((a, p) => a + (p.extra ? 0 : (p.pts ?? 1) * p.qs.length), 0)).toBe(45);
+		expect(qs.map((q) => q.a).join('')).toBe('111111111010011110111000111101011111101000010010010');
+	});
+	it('sanad tutors it', () => {
+		expect(reply('اشرحلي سؤال 71 امتحان 2023').text).toContain('55');
+	});
+});
+
+describe('quiz «sanad explain» button picks the right exam', () => {
+	it('routes by the exam tag', () => {
+		expect(reply('اشرحلي حل سؤال 71 إنتاج امتحان 2023').text).toContain('55');
+		expect(reply('اشرحلي حل سؤال 34 إنتاج الامتحان المتوقع').text).toContain('38');
+	});
+});

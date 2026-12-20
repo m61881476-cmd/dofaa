@@ -20,6 +20,10 @@
 	const max = [...ptsOf.values()].reduce((a, b) => a + b, 0);
 	let st = $state<{ p: Record<number, number>; paid?: boolean }>(load(KEY, { p: {} }));
 	let essay = $state(false);
+	/* «الغلطات بس»: يخبي اللي جاوبته صح عشان تراجع اللي وقعت فيه */
+	let onlyWrong = $state(false);
+	const partStat = (p: (typeof ex.parts)[number]) => ({ ok: p.qs.filter((q) => st.p[q.n] === q.a).length, n: p.qs.length, did: p.qs.filter((q) => q.n in st.p).length });
+	const wrongN = $derived(all.filter((q) => q.n in st.p && st.p[q.n] !== q.a).length);
 	const answered = $derived(Object.keys(st.p).length);
 	const right = $derived(all.filter((q) => st.p[q.n] === q.a).length);
 	const done = $derived(live && answered === all.length);
@@ -72,12 +76,13 @@
 		{#if ex.essayFirst}{@render essayPart()}{/if}
 		<h2>{ex.mcq ?? 'الجزء الأول: اختيار من متعدد'} <small>{max} درجة</small></h2>
 		{#each ex.parts as p, pi (pi)}
-			<h3 class:extra={p.extra}>{p.title}</h3>
+			{@const ps = partStat(p)}
+			<h3 class:extra={p.extra}>{p.title}{#if live && ps.did}<span class="chip" class:full={ps.ok === ps.n}>{ps.ok}/{ps.n} ✓</span>{/if}</h3>
 			<div class="stem">{#each p.stem as l, i (i)}<p>{l}</p>{/each}</div>
 			{#each p.qs as q (q.n)}
 				{@const mine = live ? st.p[q.n] : undefined}
 				{@const has = mine !== undefined}
-				<div class="q" class:ok={has && mine === q.a} class:bad={has && mine !== q.a}>
+				<div class="q" class:ok={has && mine === q.a} class:bad={has && mine !== q.a} class:hide={onlyWrong && (!has || mine === q.a)}>
 					<p class="qt"><span class="n">{q.n}</span>{q.q}</p>
 					<div class="opts" class:tf={!q.o}>
 						{#each q.o ?? TF as o, i (i)}
@@ -104,11 +109,21 @@
 
 		{#if !ex.essayFirst}{@render essayPart()}{/if}
 
+		{#if live && wrongN}
+			<button class="cta soft wrongs" onclick={() => { onlyWrong = !onlyWrong; document.querySelector('.quiz article')?.scrollTo({ top: 0, behavior: 'smooth' }); }}>{onlyWrong ? '👁️ اعرض كل الأسئلة' : `🎯 راجع غلطاتك بس (${wrongN})`}</button>
+		{/if}
+
 		{#if done}
 			<div class="score pop">
 				<Character who="wanas" size={64} mood="happy" />
 				<b>{score}<small>/{max}</small></b>
 				<p>{msg(score / max)}</p>
+				<div class="bars">
+					{#each ex.parts as p, pi (pi)}
+						{@const ps = partStat(p)}
+						<div class="br"><span>{p.title.split(' · ')[1] ?? p.title}</span><i style="--w:{ps.ok / ps.n}" class:lo={ps.ok / ps.n < 0.6}></i><small>{ps.ok}/{ps.n}</small></div>
+					{/each}
+				</div>
 				<button class="cta" onclick={reset}>↺ حلّه تاني</button>
 			</div>
 		{/if}
@@ -164,5 +179,14 @@
 	.score b { font-size: 44px; line-height: 1; }
 	.score small { font-size: 18px; color: var(--fg2); }
 	.pop { animation: pop 450ms var(--bounce) both; }
+	.chip { margin-inline-start: 8px; padding: 1px 9px; border-radius: 99px; background: var(--fill); color: var(--fg2); font-size: 12.5px; font-weight: 700; vertical-align: middle; font-variant-numeric: tabular-nums; }
+	.chip.full { background: rgba(52, 199, 89, 0.18); color: #34c759; }
+	.q.hide { display: none; }
+	.wrongs { position: sticky; bottom: 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
+	.bars { display: grid; gap: 6px; width: 100%; margin-top: 8px; }
+	.br { display: grid; grid-template-columns: 7.5em 1fr 3em; align-items: center; gap: 8px; font-size: 13px; text-align: start; }
+	.br i { height: 8px; border-radius: 99px; background: linear-gradient(90deg, #34c759 calc(var(--w) * 100%), var(--fill) 0); }
+	.br i.lo { background: linear-gradient(90deg, #ff9500 calc(var(--w) * 100%), var(--fill) 0); }
+	.br small { font-size: 12px; color: var(--fg2); font-variant-numeric: tabular-nums; }
 	@keyframes pop { from { transform: scale(0.94); opacity: 0.4; } }
 </style>

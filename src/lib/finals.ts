@@ -17,6 +17,7 @@ export const SUBJECTS: Subject[] = [
 		id: 'prod', name: 'إدارة الإنتاج والعمليات', short: 'الإنتاج', emoji: '🏭', color: '#ff9500', exam: '2026-12-22T10:00:00+02:00',
 		items: [
 			{ id: 'prod-expected', kind: 'quiz', title: 'الامتحان المتوقع 2027 (أسلوب امتحان 2023)', note: '70 عبارة ومقالي: جاوب، وبعد كل عبارة هيقولك صح ولا غلط وليه وإزاي تحسبها', file: 'prod-b' },
+			{ id: 'prod-2023', kind: 'quiz', title: 'امتحان يناير 2023 الحقيقي (الجزء المقرر)', note: 'نفس عبارات الدكتور وأرقامه، وبعد كل عبارة الشرح وطريقة الحل', file: 'prod-c' },
 			{ id: 'prod-2027', kind: 'quiz', title: 'محاكاة امتحان إدارة الإنتاج 2027', note: 'الامتحان كامل: جاوب، ولو غلطت هيقولك غلط ليه ويشرحلك', file: 'prod-a' },
 			{ id: 'prod-pdf', kind: 'read', title: 'المراجعة والامتحان المتوقع', note: 'مراجعة مكتوبة', file: 'finals/text/prod-exam.json' }
 		]

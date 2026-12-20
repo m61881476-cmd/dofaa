@@ -4,7 +4,7 @@ import type { Exam } from './acc-a.ts';
 
 export const PROD_B: Exam = {
 	id: 'prod-b',
-	tag: 'إنتاج',
+	tag: 'إنتاج الامتحان المتوقع',
 	title: 'الامتحان المتوقع · إدارة الإنتاج 2027',
 	nm: 'الامتحان المتوقع (أسلوب 2023)',
 	tf: ['صح', 'خطأ'],
