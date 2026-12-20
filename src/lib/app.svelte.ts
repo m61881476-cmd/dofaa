@@ -1,18 +1,19 @@
 import { load, save } from './store.ts';
 import type { Reply, Track } from './chat.ts';
 
-export type Stage = 'splash' | 'onboarding' | 'gate' | 'main';
+export type Stage = 'onboarding' | 'gate' | 'main';
 export type Tab = 'chat' | 'study' | 'lectures' | 'rank';
 
 const ONBOARD_V = 2;
 
 /* حالة التطبيق كلها في مكان واحد */
 class AppState {
-	stage = $state<Stage>('splash');
 	tab = $state<Tab>('chat');
 	name = $state<string>(load('name', ''));
 	/** نسخة شاشات البداية: لما تتغير، حتى اللي مسجّل قبل كده بيشوفها مرة */
 	onboarded = $state<boolean>(load<number>('onboardV', 0) >= ONBOARD_V);
+	/* التطبيق بيفتح على طول من غير شاشة بداية */
+	stage = $state<Stage>(!this.onboarded ? 'onboarding' : !this.name ? 'gate' : 'main');
 	/** الشخصيات فوق: سَنَد بيتكلم أو وَنَس */
 	speaker = $state<'sanad' | 'wanas'>('sanad');
 	status = $state<string>('');
