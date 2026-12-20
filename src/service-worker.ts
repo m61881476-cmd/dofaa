@@ -29,9 +29,20 @@ sw.addEventListener('fetch', (e) => {
 	if (req.method !== 'GET') return;
 	const url = new URL(req.url);
 	if (url.origin !== sw.location.origin) return;
-	/* الصفحة نفسها: من النت الأول عشان التحديثات، ولو مفيش نت من الموبايل */
+	/* الصفحة نفسها: من النت عشان التحديثات، بس لو النت بطيء (أكتر من ثانية ونص) أو مقطوع
+	   بتفتح من الموبايل على طول ومش بتستنى، والنسخة الجديدة بتتحفظ في الخلفية للفتحة الجاية */
 	if (req.mode === 'navigate') {
-		e.respondWith(fetch(req, { cache: 'no-cache' }).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put('./', c)); return r; }).catch(async () => (await caches.match('./')) ?? Response.error()));
+		const net = fetch(req, { cache: 'no-cache' }).then((r) => {
+			if (r.ok) { const c = r.clone(); e.waitUntil(caches.open(CACHE).then((x) => x.put('./', c))); }
+			return r;
+		});
+		e.waitUntil(net.catch(() => {}));
+		e.respondWith((async () => {
+			const saved = await caches.match('./');
+			if (!saved) return net.catch(() => Response.error());
+			const slow = new Promise<Response>((ok) => setTimeout(() => ok(saved), 1500));
+			return Promise.race([net.then((r) => (r.ok ? r : saved)), slow]).catch(() => saved);
+		})());
 		return;
 	}
 	/* الأخبار والمحاضرات الجاهزة: من النت دايمًا، ولو مفيش نت آخر نسخة */
