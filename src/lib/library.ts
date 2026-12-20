@@ -13,7 +13,8 @@ export const badge = (k: Item['kind']) => (k === 'read' ? 'ملخص' : k === 'qu
 export function suggest(done: string[], fresh: string[] = [], now = new Date()): Entry[] {
 	const n = nextExam(now);
 	const near = n ? ALL.filter((e) => e.s.id === n.id) : [];
-	const rest = ALL.filter((e) => e.s.id !== n?.id && fresh.includes(e.i.id));
+	const open = (e: Entry) => new Date(e.s.exam).getTime() + 2 * 3600_000 > now.getTime();
+	const rest = ALL.filter((e) => e.s.id !== n?.id && fresh.includes(e.i.id) && open(e));
 	const order = (a: Entry, b: Entry) => Number(done.includes(a.i.id)) - Number(done.includes(b.i.id));
 	return [...near.sort(order), ...rest];
 }
