@@ -36,3 +36,20 @@ export async function fresh(url: string, now = Date.now()): Promise<Update[]> {
 
 /** عنوان واحد لو أكتر من خبر */
 export const headline = (u: Update[]) => (u.length === 1 ? { title: u[0].title, body: u[0].body } : { title: `${u.length} حاجات جديدة في دُفعة ✨`, body: u.map((x) => x.title).join(' · ') });
+
+/* شيت «الجديد»: بيظهر كل ما التطبيق يتفتح لحد ما تدوس «تمام» في آخره. اللي دوست عليه «تمام» بيتحفظ هنا بس. */
+const ACK = 'dofaa:ackUpdates';
+/** اللي لسه ماتدستش عليه «تمام»: آخر 14 يوم، الأحدث الأول، 5 بالكتير */
+export const unacked = (items: Update[], acked: string[], now = Date.now()) =>
+	items.filter((u) => !acked.includes(u.id) && now - new Date(u.date).getTime() < 14 * 86_400_000).slice(0, 5);
+export function acked(): string[] {
+	try { return JSON.parse(ls()?.getItem(ACK) ?? '[]'); } catch { return []; }
+}
+export function ack(ids: string[]) {
+	try { ls()?.setItem(ACK, JSON.stringify([...acked(), ...ids].filter((x, i, a) => a.indexOf(x) === i).slice(-200))); } catch { /* */ }
+}
+export async function pending(url: string, now = Date.now()): Promise<Update[]> {
+	const res = await fetch(url, { cache: 'no-store' }).catch(() => null);
+	if (!res?.ok) return [];
+	return unacked((await res.json()).items ?? [], acked(), now);
+}

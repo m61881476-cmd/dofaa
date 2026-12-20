@@ -3,6 +3,7 @@
 <script lang="ts">
 	import { findItem } from '#lib/finals.ts';
 	import { app } from '#lib/app.svelte.ts';
+	import { ack } from '#lib/updates.ts';
 
 	let k = $state(0);
 	let paused = $state(false);
@@ -10,26 +11,32 @@
 	const u = $derived(list[Math.min(k, list.length - 1)]);
 	const hit = $derived(u?.item ? findItem(u.item) : undefined);
 	const exam = $derived(!!hit && hit.i.kind !== 'read');
-	const close = () => { app.whatsNew = []; k = 0; paused = false; };
+	const last = $derived(k >= list.length - 1);
+	const hide = () => { app.whatsNew = []; k = 0; paused = false; };
+	/* «تمام» في آخر صفحة بس هي اللي بتقفله على طول. من غيرها بيرجع يظهر تاني كل ما تفتح */
+	const done = () => { ack(list.map((x) => x.id)); hide(); };
+	const go = (d: number) => { k = Math.max(0, Math.min(list.length - 1, k + d)); paused = false; };
 	function open() {
-		if (u?.item) app.openItem = u.item;
-		app.tab = 'study';
-		close();
+		const id = u?.item;
+		hide();
+		if (id) { app.openItem = id; app.tab = 'study'; }
 	}
+	/* السحب: يمين = اللي بعده (عربي)، شمال = اللي قبله */
+	let x0 = 0, dx = $state(0), drag = false;
+	const down = (e: PointerEvent) => { if ((e.target as HTMLElement).closest('button')) return; drag = true; x0 = e.clientX; };
+	const move = (e: PointerEvent) => { if (drag) dx = e.clientX - x0; };
+	const up = () => { if (!drag) return; drag = false; if (dx > 50) go(1); else if (dx < -50) go(-1); dx = 0; };
 	const clean = (t: string) => t.replace(/\s*[\p{Extended_Pictographic}\u{FE0F}]+\s*$/u, '');
 	const cap = $derived(u?.cap ?? (exam ? 'جاوب وشوف الشرح' : 'افتحه وجرّب'));
 </script>
 
 {#if u}
-	<div class="scrim" onclick={close} role="presentation"></div>
-	<div class="sheet" role="dialog" aria-label="الجديد في دُفعة">
+	<div class="scrim" role="presentation"></div>
+	<div class="sheet" role="dialog" tabindex="-1" aria-modal="true" aria-label="الجديد في دُفعة" onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} style="--dx:{dx}px">
 		<div class="top">
 			<button class="ic" onclick={() => (paused = !paused)} aria-label={paused ? 'شغّل' : 'وقّف'}>
 				{#if paused}<svg viewBox="0 0 20 20" width="15" height="15"><path d="M7 4.5v11l9-5.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>
 				{:else}<svg viewBox="0 0 20 20" width="15" height="15"><path d="M7 4.5v11M13 4.5v11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>{/if}
-			</button>
-			<button class="ic" onclick={close} aria-label="اقفل">
-				<svg viewBox="0 0 20 20" width="15" height="15"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
 			</button>
 			{#key u.id}
 				<div class="art" class:paused>
@@ -62,10 +69,14 @@
 				<p>{u.body}</p>
 			</div>
 		{/key}
-		<button class="go" onclick={open}>{hit ? 'افتحه' : 'تمام'}</button>
-		{#if list.length > 1}
-			<div class="dots">{#each list as x, j (x.id)}<button class:on={j === k} onclick={() => (k = j)} aria-label="خبر {j + 1}"></button>{/each}</div>
-		{/if}
+		<button class="go" onclick={last ? done : () => go(1)}>{last ? 'تمام' : 'التالي'}</button>
+		<div class="row">
+			{#if hit}<button class="sec" onclick={open}>افتحه دلوقتي</button>{/if}
+			{#if list.length > 1}
+				<div class="dots">{#each list as x, j (x.id)}<button class:on={j === k} onclick={() => (k = j)} aria-label="صفحة {j + 1} من {list.length}"></button>{/each}</div>
+				<small class="cnt">{k + 1} من {list.length}</small>
+			{/if}
+		</div>
 	</div>
 {/if}
 
@@ -76,8 +87,7 @@
 	@keyframes up { from { transform: translateY(105%); } }
 	.top { position: relative; padding: 50px 16px 18px; border-radius: 28px 28px 0 0; background: radial-gradient(70% 90% at 50% 40%, rgba(217, 119, 87, 0.16), transparent 70%), #2f2f2c; display: grid; justify-items: center; }
 	.ic { position: absolute; top: 12px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #f5f1e8; background: rgba(255, 255, 255, 0.1); }
-	.ic:first-of-type { inset-inline-end: 14px; }
-	.ic:nth-of-type(2) { inset-inline-start: 14px; }
+	.ic { inset-inline-end: 14px; }
 	.art { display: grid; justify-items: center; gap: 12px; }
 	.d { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; animation-duration: 5s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
 	.d1 { animation-name: d1; } .d2 { animation-name: d2; } .d3 { animation-name: d3; } .d4 { animation-name: d4; } .d5 { animation-name: d5; } .d6 { animation-name: d6; }
@@ -92,13 +102,17 @@
 	.cap { padding: 5px 13px; border-radius: 99px; font-size: 13px; font-weight: 600; color: #f0a582; background: #5b2c1d; animation: cap 5s ease-out infinite; }
 	@keyframes cap { 0%, 70% { opacity: 0; transform: translateY(6px); } 78%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 	.paused .d, .paused .dot, .paused .cap { animation-play-state: paused; }
-	.tx { display: grid; gap: 4px; padding: 0 20px; animation: tx 500ms var(--spring) both; }
+	.tx { display: grid; gap: 4px; padding: 0 20px; animation: tx 500ms var(--spring) both; translate: calc(var(--dx) * 0.4) 0; }
+	.sheet { touch-action: pan-y; }
 	@keyframes tx { from { opacity: 0; transform: translateY(8px); } }
 	.tx small { color: rgba(245, 241, 232, 0.6); font-size: 13px; }
 	.tx b { font-size: 24px; line-height: 1.3; }
 	.tx p { margin: 0; color: rgba(245, 241, 232, 0.72); font-size: 15px; line-height: 1.6; }
 	.go { margin: 4px 20px 0; padding: 15px; border-radius: 99px; font-size: 17px; font-weight: 700; color: #1f1f1d; background: #f5f1e8; transition: transform 300ms var(--snap); }
 	.go:active { transform: scale(0.96); }
+	.row { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 0 20px; }
+	.sec { font-size: 14.5px; font-weight: 600; color: #f0a582; padding: 4px 6px; }
+	.cnt { font-size: 12.5px; color: rgba(245, 241, 232, 0.55); }
 	.dots { display: flex; justify-content: center; gap: 7px; }
 	.dots button { width: 7px; height: 7px; border-radius: 99px; background: rgba(245, 241, 232, 0.3); transition: width 400ms var(--spring), background 300ms; }
 	.dots button.on { width: 20px; background: #f5f1e8; }

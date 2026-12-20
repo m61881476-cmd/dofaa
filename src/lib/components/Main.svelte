@@ -20,7 +20,8 @@
 	import { menu } from '#lib/chat.ts';
 	import { trackViewport } from '#lib/viewport.ts';
 	import { clearBadgeOnReturn } from '#lib/notify.ts';
-	import { fresh, headline } from '#lib/updates.ts';
+	import { fresh, headline, pending } from '#lib/updates.ts';
+	import { findItem } from '#lib/finals.ts';
 	import Settings from './Settings.svelte';
 	import WhatsNew from './WhatsNew.svelte';
 	import VoiceOrb from './VoiceOrb.svelte';
@@ -82,15 +83,16 @@
 		const news = async () => {
 			const u = await fresh(new URL(asset('data/updates.json'), location.href).href).catch(() => []);
 			if (!u.length) return;
-			app.whatsNew = u.slice(0, 3);
 			app.queue.push({ who: 'wanas', text: `جديد في دُفعة ✨\n${u.map((x) => `• <b>${x.title}</b>\n${x.body}`).join('\n')}`, actions: [{ to: 'study', label: '🎯 افتحه' }], follow: ['امتحنّي', 'اشرحلي سؤال 15'] });
 			if (document.hidden) { const h = headline(u); notify.show(h.title, h.body, u.length).catch(() => {}); }
 		};
 		/* أندرويد: نسجّل الشيك في الخلفية (كل ~12 ساعة) لو الإشعارات مسموحة */
 		if (notify.state() === 'granted') navigator.serviceWorker?.ready.then((r) => (r as ServiceWorkerRegistration & { periodicSync?: { register: (t: string, o: { minInterval: number }) => Promise<void> } }).periodicSync?.register('dofaa-updates', { minInterval: 12 * 3600_000 })).catch(() => {});
 		if (new URLSearchParams(location.search).get('tab') === 'study') app.tab = 'study';
-		check(); news();
-		const v = () => { if (!document.hidden) { check(); news(); } };
+		/* شيت الجديد: أول ما التطبيق يفتح، وكل ما ترجعله، لحد ما تدوس «تمام» */
+		const sheet = async () => { if (app.whatsNew.length) return; const p = (await pending(new URL(asset('data/updates.json'), location.href).href).catch(() => [])).filter((u) => { const f = u.item ? findItem(u.item) : undefined; return !f || new Date(f.s.exam).getTime() + 2 * 3600_000 > Date.now(); }); if (p.length && !app.whatsNew.length) app.whatsNew = p; };
+		sheet(); check(); news();
+		const v = () => { if (!document.hidden) { sheet(); check(); news(); } };
 		document.addEventListener('visibilitychange', v);
 		return () => document.removeEventListener('visibilitychange', v);
 	});
