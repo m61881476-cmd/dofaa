@@ -5,7 +5,9 @@
 	type Block = { h: string; big?: boolean } | { p: string } | { row: string[] };
 	let { item, subject, onclose }: { item: Item; subject: Subject; onclose: () => void } = $props();
 	let blocks = $state<Block[] | null>(null);
-	type Sec = { h?: string; items: Block[] };
+	type Sec = { h?: string; subs: string[]; items: Block[] };
+	/* سطر رقم الصفحة اللي جاي من ملف الـ PDF (زي «مذاكِر · … ·3/12») مالوش لازمة هنا */
+	const foot = /·\s*\d+\s*\/\s*\d+\s*$/;
 	/* العناوين الكبيرة في الأول = غلاف، وكل عنوان بعد كده = كارت لوحده باللي تحته */
 	const view = $derived.by(() => {
 		if (!blocks) return null;
@@ -13,11 +15,16 @@
 		let i = 0;
 		while (i < blocks.length && 'h' in blocks[i] && (blocks[i] as { big?: boolean }).big) { top.push((blocks[i] as { h: string }).h); i++; }
 		const secs: Sec[] = [];
-		let cur: Sec = { items: [] };
+		let cur: Sec = { subs: [], items: [] };
 		for (; i < blocks.length; i++) {
 			const b = blocks[i];
-			if ('h' in b) { if (cur.h || cur.items.length) secs.push(cur); cur = { h: b.h, items: [] }; }
-			else cur.items.push(b);
+			if ('p' in b && foot.test(b.p)) continue;
+			if ('h' in b) {
+				/* عنوان ورا عنوان من غير كلام بينهم = نفس الكارت (عشان مايطلعش كروت فاضية) */
+				if (cur.h && !cur.items.length) { cur.subs.push(b.h); continue; }
+				if (cur.h || cur.items.length) secs.push(cur);
+				cur = { h: b.h, subs: [], items: [] };
+			} else cur.items.push(b);
 		}
 		if (cur.h || cur.items.length) secs.push(cur);
 		return { top, secs };
@@ -52,6 +59,7 @@
 			{#each view.secs as s, n (n)}
 				<section class="card" class:plain={!s.h}>
 					{#if s.h}<h2>{s.h}</h2>{/if}
+					{#each s.subs as t, k (k)}<h3>{t}</h3>{/each}
 					{#each s.items as b, m (m)}
 						{#if 'p' in b}<p>{b.p}</p>
 						{:else if 'row' in b}<div class="row" style="--n:{b.row.length}">{#each b.row as c, j (j)}<span>{c}</span>{/each}</div>{/if}
@@ -81,6 +89,7 @@
 	.card { background: var(--bg2); border-radius: 20px; padding: 14px 16px 6px; margin: 0 0 12px; box-shadow: 0 0 0 0.5px var(--sep); }
 	.card.plain { background: none; box-shadow: none; padding: 0 4px; }
 	h2 { font-size: 18px; line-height: 1.5; font-weight: 700; margin: 2px 0 8px; }
+	h3 { font-size: 16px; line-height: 1.5; font-weight: 600; color: var(--fg2); margin: -2px 0 8px; }
 	p { margin: 0 0 10px; white-space: pre-line; }
 	.row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0.5px; background: var(--sep); border-radius: 12px; overflow: hidden; margin: 0 0 8px; font-size: 15px; line-height: 1.6; }
 	.row span { background: var(--bg); padding: 9px 11px; }
