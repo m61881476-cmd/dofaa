@@ -1,5 +1,6 @@
 import { load, save } from './store.ts';
 import type { Reply, Track } from './chat.ts';
+import type { Card } from './brief.ts';
 
 export type Stage = 'onboarding' | 'gate' | 'main';
 export type Tab = 'chat' | 'study' | 'lectures' | 'rank';
@@ -20,6 +21,8 @@ class AppState {
 	mood = $state<'idle' | 'happy' | 'think'>('idle');
 	/** رسايل مستنية سَنَد أو وَنَس يقولوها في الشات (من التسجيل أو المحاضرات الجاهزة) */
 	queue = $state<Reply[]>([]);
+	/** كروت رسايل مستنية تظهر في الشات (بعد الامتحان، الجديد) */
+	cards = $state<Card[]>([]);
 	/** شاشة التسجيل والبروفايل */
 	recorder = $state(false);
 	profile = $state(false);

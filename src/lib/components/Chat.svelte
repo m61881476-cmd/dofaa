@@ -9,6 +9,9 @@
 	import { lectures } from '#lib/lectures.svelte.ts';
 	import { firstName, loadSession, saveSession } from '#lib/store.ts';
 	import { voice } from '#lib/voice.svelte.ts';
+	import BriefCard from './BriefCard.svelte';
+	import * as notify from '#lib/notify.ts';
+	import type { Card, Bullet } from '#lib/brief.ts';
 
 	type Msg = {
 		id: number; who: 'me' | Who; text: string; words?: number;
@@ -17,6 +20,8 @@
 		think?: Step[]; thinkSecs?: number; thinking?: boolean;
 		action?: { to: Action; label: string }; /* من نسخة قديمة */
 		st?: 'sending' | 'seen';
+		/** كارت رسالة (بعد الامتحان أو الجديد)، وfresh = لسه واصل دلوقتي (بيترسم وفوقه «جديد») */
+		card?: Card; fresh?: boolean;
 	};
 	const NAMES: Record<Who, string> = { sanad: 'سَنَد', wanas: 'وَنَس' };
 	let msgs = $state<Msg[]>(loadSession<Msg[]>('chat', []).map((m) => ({ ...m, actions: m.actions ?? (m.action ? [m.action] : undefined), thinking: false })));
@@ -25,7 +30,7 @@
 	let id = msgs.reduce((m, x) => Math.max(m, x.id), 0);
 	const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 	const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-	const persist = () => saveSession('chat', msgs.slice(-80).map((m) => ({ ...m, words: undefined, thinking: undefined })));
+	const persist = () => saveSession('chat', msgs.slice(-80).map((m) => ({ ...m, words: undefined, thinking: undefined, fresh: undefined })));
 
 	function bottom(smooth = true) {
 		requestAnimationFrame(() => list?.scrollTo({ top: list.scrollHeight, behavior: smooth && !reduce() ? 'smooth' : 'auto' }));
@@ -139,6 +144,32 @@
 		busy = true;
 		say(r).then(() => (busy = false));
 	});
+	/* كروت الرسايل (بعد الامتحان، الجديد): 3 نقط صغيرين وبعدين الكارت كله مرة واحدة */
+	$effect(() => {
+		if (!app.cards.length || typing || busy) return;
+		const c = app.cards.shift()!;
+		if (msgs.some((m) => m.card?.id === c.id)) return;
+		busy = true;
+		(async () => {
+			typing = 'sanad'; bottom();
+			await sleep(reduce() ? 0 : 650);
+			typing = null;
+			msgs.push({ id: ++id, who: 'sanad', text: '', card: c, fresh: true });
+			bottom(); persist();
+			busy = false;
+		})();
+	});
+	function openB(b: Bullet) {
+		if (b.item) { app.openItem = b.item; app.tab = 'study'; }
+		else if (b.tab) app.tab = b.tab;
+	}
+	function dropCard(mid: number) { const k = msgs.findIndex((m) => m.id === mid); if (k >= 0) msgs.splice(k, 1); persist(); }
+	async function bell(m: Msg) {
+		const r = await notify.ask(firstName(app.name));
+		if (m.card) m.card = { ...m.card, ask: false };
+		persist();
+		if (r === 'granted') navigator.serviceWorker?.ready.then((x) => (x as ServiceWorkerRegistration & { periodicSync?: { register: (t: string, o: { minInterval: number }) => Promise<void> } }).periodicSync?.register('dofaa-updates', { minInterval: 12 * 3600_000 })).catch(() => {});
+	}
 	/* أسئلة من القايمة */
 	$effect(() => {
 		const q = app.ask;
@@ -173,11 +204,14 @@
 	const lastMe = $derived(msgs.findLast((x) => x.who === 'me')?.id);
 	const chips = $derived(!last ? START : last.who === 'me' ? [] : last.follow?.length ? last.follow : START);
 	/* أول رسالة في كل مجموعة بتاخد اسم الشخصية فوقها */
-	const firstOf = (i: number) => i === 0 || msgs[i - 1].who !== msgs[i].who;
+	const firstOf = (i: number) => i === 0 || msgs[i - 1].who !== msgs[i].who || !!msgs[i - 1].card;
 </script>
 
 <div class="list" bind:this={list} aria-live="polite">
 	{#each msgs as m, i (m.id)}
+		{#if m.card}
+			<div class="cardrow"><BriefCard card={m.card} fresh={m.fresh} onopen={openB} onclose={() => dropCard(m.id)} onnotify={() => bell(m)} /></div>
+		{:else}
 		<div class="row {m.who === 'me' ? 'me' : 'bot ' + m.who}">
 			{#if m.who !== 'me'}<span class="av"><Character who={m.who} size={26} still /></span>{/if}
 			<div class="col">
@@ -197,6 +231,7 @@
 				{/if}
 			</div>
 		</div>
+		{/if}
 	{/each}
 	{#if typing}
 		<div class="row bot {typing}">
@@ -213,27 +248,28 @@
 </div>
 
 <style>
-	.list { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 12px; -webkit-overflow-scrolling: touch; }
+	.list { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 14px; -webkit-overflow-scrolling: touch; scroll-padding-bottom: 16px; }
 	.list > :first-child { margin-top: auto; }
-	.row { display: flex; gap: 8px; align-items: flex-end; animation: msg 520ms var(--spring) both; }
-	@keyframes msg { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
-	/* رسالتك على اليمين وبتطلع من خانة الكتابة كأنها اتبعتت، وسَنَد ووَنَس على الشمال */
-	.row.me { align-self: flex-start; max-width: 82%; transform-origin: 100% 100%; animation: sent 560ms var(--spring) both; }
-	@keyframes sent { 0% { opacity: 0; transform: translate(-8px, 46px) scale(0.55); } 60% { opacity: 1; } }
-	.row.bot { align-self: flex-end; max-width: 90%; flex-direction: row-reverse; }
-	.bot .col { align-items: flex-end; }
+	/* دخول هادي: طلوع صغير وظهور، من غير نطّ */
+	.row { display: flex; gap: 10px; align-items: flex-start; animation: msg 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+	@keyframes msg { from { opacity: 0; transform: translateY(8px); } }
+	/* رسالتك فقاعة على الشمال بتطلع من خانة الكتابة، وسَنَد ووَنَس كلام عادي من غير فقاعة (أنضف وأسهل في القراية) */
+	.row.me { align-self: flex-end; max-width: 84%; transform-origin: 0% 100%; animation: sent 460ms cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+	@keyframes sent { 0% { opacity: 0; transform: translate(4px, 28px) scale(0.8); } 50% { opacity: 1; } }
+	.row.bot { align-self: stretch; max-width: 100%; flex-direction: row; }
+	.bot .col { align-items: flex-start; flex: 1; }
 	.col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
-	.name { font-size: 12px; font-weight: 600; margin: 0 6px 3px; color: var(--accent); }
-	.wanas .name { color: #e8946c; }
+	.name { font-size: 13px; font-weight: 600; margin: 5px 0 2px; color: var(--fg2); }
 	.av { width: 30px; height: 30px; border-radius: 50%; background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep); display: grid; place-items: center; overflow: hidden; flex: none; padding-top: 6px; }
 	.wanas .av { background: color-mix(in srgb, #F2B694 30%, var(--bg2)); }
-	.bubble { position: relative; padding: 10px 14px; border-radius: 20px; font-size: 16px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+	/* أول رسالة في المجموعة بس فيها الصورة، والباقي مكانها فاضي عشان الكلام يفضل على خط واحد */
+	.row.bot:not(:has(.name)) .av { visibility: hidden; height: 0; }
+	.bubble { position: relative; padding: 10px 15px; border-radius: 22px; font-size: 16.5px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; }
 	.bubble b { font-weight: 700; }
-	.bot .bubble { background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep); border-end-end-radius: 6px; }
-	/* وَنَس: فقاعة دافية شوية، عشان تحس إن دي هي */
-	.wanas .bubble { background: color-mix(in srgb, #F2B694 13%, var(--bg2)); box-shadow: 0 0 0 0.5px color-mix(in srgb, #e8946c 35%, var(--sep)); }
-	.me .bubble { background: var(--fill); border-end-start-radius: 6px; }
-	.react { position: absolute; bottom: -12px; inset-inline-start: -8px; min-width: 28px; height: 26px; padding: 0 5px; border-radius: 99px; display: grid; place-items: center; font-size: 15px; background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep), 0 4px 10px -4px rgba(0, 0, 0, 0.3); animation: rx 700ms var(--bounce) both; }
+	.bot .bubble { padding: 0; background: none; border-radius: 0; }
+	.me .col { align-items: flex-end; }
+	.me .bubble { background: var(--fill); border-end-end-radius: 8px; }
+	.react { position: absolute; bottom: -12px; inset-inline-end: -8px; min-width: 28px; height: 26px; padding: 0 5px; border-radius: 99px; display: grid; place-items: center; font-size: 15px; background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep), 0 4px 10px -4px rgba(0, 0, 0, 0.3); animation: rx 700ms var(--bounce) both; }
 	@keyframes rx { from { transform: scale(0) rotate(-25deg); opacity: 0; } }
 	.me:has(.react) { margin-bottom: 10px; }
 	.acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -244,11 +280,12 @@
 	.sugg button { flex: none; padding: 8px 13px; border-radius: 99px; background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep); font-size: 14px; white-space: nowrap; transition: transform 300ms var(--snap); }
 	.sugg button:active { transform: scale(0.94); }
 	.sugg .more { background: var(--fill); box-shadow: none; }
-	.dots { display: flex; gap: 4px; padding: 14px 16px; }
+	.dots { display: flex; gap: 4px; padding: 12px 2px; }
+	.cardrow { display: flex; flex-direction: column; gap: 6px; }
 	.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--fg3); animation: dt 1.1s ease-in-out infinite; }
 	.dots i:nth-child(2) { animation-delay: 0.15s; } .dots i:nth-child(3) { animation-delay: 0.3s; }
 	@keyframes dt { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-5px); opacity: 1; } }
-	.seen { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--fg2); margin: 3px 6px 0; animation: fade 300ms both; direction: ltr; }
+	.seen { align-self: flex-end; display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--fg2); margin: 3px 6px 0; animation: fade 300ms both; direction: ltr; }
 	.seen i { width: 6px; height: 6px; border-radius: 50%; background: var(--fg3); }
 	.seen.on i { background: #f08a4b; box-shadow: 0 0 0 3px color-mix(in srgb, #f08a4b 22%, transparent); animation: rx 500ms var(--bounce) both; }
 	@keyframes fade { from { opacity: 0; } }

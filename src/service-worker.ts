@@ -7,6 +7,7 @@
 import { immutable, assets } from '$app/manifest';
 import { version } from '$app/env';
 import { fresh, headline } from '#lib/updates.ts';
+import { examCard, notice, notified, markNotified, savedName } from '#lib/brief.ts';
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 const CACHE = `dofaa-${version}`;
@@ -68,18 +69,26 @@ sw.addEventListener('push', (e) => {
 	]));
 });
 
-/* أندرويد (التطبيق متثبّت): بيشيك على الجديد كل كام ساعة حتى لو التطبيق مقفول */
+/* أندرويد (التطبيق متثبّت): بيشيك على الجديد كل كام ساعة حتى لو التطبيق مقفول،
+   وكمان لو امتحان خلص من غير ما تفتح التطبيق: إشعار «خلّصت … 👏» مرة واحدة */
+const opt = (body: string, tag: string): NotificationOptions => ({ body, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', lang: 'ar', dir: 'rtl', tag, data: { tab: 'chat' } });
 sw.addEventListener('periodicsync', (e) => {
 	const ev = e as ExtendableEvent & { tag?: string };
 	if (ev.tag !== 'dofaa-updates') return;
-	ev.waitUntil(fresh(new URL('data/updates.json', sw.registration.scope).href).then((u) => {
-		if (!u.length || Notification.permission !== 'granted') return;
+	ev.waitUntil((async () => {
+		if (Notification.permission !== 'granted') return;
+		const c = examCard(await savedName(), []);
+		if (c && !(await notified()).includes(c.id)) {
+			const n = notice(c);
+			await sw.registration.showNotification(n.title, opt(n.body, 'dofaa-brief'));
+			await markNotified(c.id);
+		}
+		const u = await fresh(new URL('data/updates.json', sw.registration.scope).href);
+		if (!u.length) return;
 		const h = headline(u);
-		return Promise.all([
-			sw.registration.showNotification(h.title, { body: h.body, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', lang: 'ar', dir: 'rtl', tag: 'dofaa-updates', data: { tab: 'study' } }),
-			(navigator as unknown as { setAppBadge?: (n?: number) => Promise<void> }).setAppBadge?.(u.length)
-		]);
-	}));
+		await sw.registration.showNotification(h.title, { ...opt(h.body, 'dofaa-updates'), data: { tab: 'study' } });
+		await (navigator as unknown as { setAppBadge?: (n?: number) => Promise<void> }).setAppBadge?.(u.length);
+	})());
 });
 
 sw.addEventListener('notificationclick', (e) => {

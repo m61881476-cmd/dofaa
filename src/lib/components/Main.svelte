@@ -21,7 +21,9 @@
 	import { trackViewport } from '#lib/viewport.ts';
 	import { clearBadgeOnReturn } from '#lib/notify.ts';
 	import { fresh, headline, pending } from '#lib/updates.ts';
-	import { findItem } from '#lib/finals.ts';
+	import { findItem, SUBJECTS } from '#lib/finals.ts';
+	import { examCard, newsCard, notice, endsAt, notified, markNotified, saveName } from '#lib/brief.ts';
+	import { load, save } from '#lib/store.ts';
 	import Settings from './Settings.svelte';
 	import WhatsNew from './WhatsNew.svelte';
 	import VoiceOrb from './VoiceOrb.svelte';
@@ -79,22 +81,52 @@
 				if (document.hidden) notify.show('محاضرتك جاهزة ✨', `ملخص محاضرة ${l.subject} وامتحانها نزلوا`).catch(() => {});
 			}
 		};
-		/* الجديد في الامتحانات: وَنَس بتقولك في الشات، ولو التطبيق في الخلفية يجيلك إشعار */
+		/* الجديد في الامتحانات: كارت «جديد في دُفعة» في الشات، ولو التطبيق في الخلفية يجيلك إشعار */
 		const news = async () => {
 			const u = await fresh(new URL(asset('data/updates.json'), location.href).href).catch(() => []);
-			if (!u.length) return;
-			app.queue.push({ who: 'wanas', text: `جديد في دُفعة ✨\n${u.map((x) => `• <b>${x.title}</b>\n${x.body}`).join('\n')}`, actions: [{ to: 'study', label: '🎯 افتحه' }], follow: ['امتحنّي', 'اشرحلي سؤال 15'] });
+			const c = newsCard(u);
+			if (!c) return;
+			app.cards.push(c);
 			if (document.hidden) { const h = headline(u); notify.show(h.title, h.body, u.length).catch(() => {}); }
+		};
+		/* بعد كل امتحان (الساعة 12): كارت «خلّصت …» مرة واحدة. ?brief=prod بيعرضه دلوقتي للتجربة */
+		const brief = () => {
+			const force = new URLSearchParams(location.search).get('brief') ?? undefined;
+			const seen = load<string[]>('briefs', []);
+			const c = examCard(firstName(app.name), seen, Date.now(), force);
+			if (!c || app.cards.some((x) => x.id === c.id)) return;
+			c.ask = notify.isStandalone() && notify.state() === 'default';
+			app.cards.push(c);
+			if (!force) { save('briefs', [...seen, c.id].slice(-30)); markNotified(c.id); }
 		};
 		/* أندرويد: نسجّل الشيك في الخلفية (كل ~12 ساعة) لو الإشعارات مسموحة */
 		if (notify.state() === 'granted') navigator.serviceWorker?.ready.then((r) => (r as ServiceWorkerRegistration & { periodicSync?: { register: (t: string, o: { minInterval: number }) => Promise<void> } }).periodicSync?.register('dofaa-updates', { minInterval: 12 * 3600_000 })).catch(() => {});
 		if (new URLSearchParams(location.search).get('tab') === 'study') app.tab = 'study';
 		/* شيت الجديد: أول ما التطبيق يفتح، وكل ما ترجعله، لحد ما تدوس «تمام» */
 		const sheet = async () => { if (app.whatsNew.length) return; const p = (await pending(new URL(asset('data/updates.json'), location.href).href).catch(() => [])).filter((u) => { const f = u.item ? findItem(u.item) : undefined; return !f || new Date(f.s.exam).getTime() + 2 * 3600_000 > Date.now(); }); if (p.length && !app.whatsNew.length) app.whatsNew = p; };
-		sheet(); check(); news();
-		const v = () => { if (!document.hidden) { sheet(); check(); news(); } };
+		sheet(); check(); news(); brief();
+		const v = () => { if (!document.hidden) { sheet(); check(); news(); brief(); } };
 		document.addEventListener('visibilitychange', v);
 		return () => document.removeEventListener('visibilitychange', v);
+	});
+	/* لو التطبيق متثبّت ومفتوح في الخلفية ساعة ما الامتحان يخلص: إشعار على طول.
+	   ولما يكون مقفول، الـ service worker بيبعته في الشيك اللي في الخلفية (أندرويد). */
+	$effect(() => {
+		const nm = firstName(app.name);
+		saveName(nm);
+		if (!notify.isStandalone()) return;
+		const now = Date.now();
+		const next = SUBJECTS.map(endsAt).filter((t) => t > now && t - now < 24 * 3600_000).sort((a, b) => a - b)[0];
+		if (!next) return;
+		const t = setTimeout(async () => {
+			if (!document.hidden || notify.state() !== 'granted') return;
+			const c = examCard(nm, load<string[]>('briefs', []));
+			if (!c || (await notified()).includes(c.id)) return;
+			const n = notice(c);
+			await notify.show(n.title, n.body).catch(() => {});
+			await markNotified(c.id);
+		}, next - now + 60_000);
+		return () => clearTimeout(t);
 	});
 	$effect(() => {
 		const r = document.documentElement;
