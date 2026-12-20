@@ -22,7 +22,7 @@
 	import { clearBadgeOnReturn } from '#lib/notify.ts';
 	import { fresh, headline, pending } from '#lib/updates.ts';
 	import { findItem, SUBJECTS } from '#lib/finals.ts';
-	import { examCard, newsCard, notice, endsAt, notified, markNotified, saveName } from '#lib/brief.ts';
+	import { examCard, focusCard, newsCard, notice, endsAt, notified, markNotified, saveName } from '#lib/brief.ts';
 	import { load, save } from '#lib/store.ts';
 	import Settings from './Settings.svelte';
 	import WhatsNew from './WhatsNew.svelte';
@@ -89,16 +89,19 @@
 			app.cards.push(c);
 			if (document.hidden) { const h = headline(u); notify.show(h.title, h.body, u.length).catch(() => {}); }
 		};
-		/* بعد كل امتحان (الساعة 12): كارت «خلّصت …» مرة واحدة. ?brief=prod بيعرضه دلوقتي للتجربة */
-		const brief = () => {
-			const force = new URLSearchParams(location.search).get('brief') ?? undefined;
-			const seen = load<string[]>('briefs', []);
-			const c = examCard(firstName(app.name), seen, Date.now(), force);
-			if (!c || app.cards.some((x) => x.id === c.id)) return;
-			c.ask = notify.isStandalone() && notify.state() === 'default';
-			app.cards.push(c);
-			if (!force) { save('briefs', [...seen, c.id].slice(-30)); markNotified(c.id); }
+		/* كارت المادة الحالية فوق الشات: علامتها، وجاهزة ولا بتتجهز (static/data/focus.json)، وبيتقلب لوحده بعد الساعة 12 */
+		let ready: Record<string, boolean> = load('focusReady', {});
+		const brief = async () => {
+			const r = await fetch(new URL(asset('data/focus.json'), location.href).href, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+			if (r?.ready) { ready = r.ready; save('focusReady', ready); }
+			/* ?at=2026-12-22T12:30 بيعرض الكارت كأن الوقت ده، للتجربة */
+			const at = Date.parse(new URLSearchParams(location.search).get('at') ?? '');
+			const c = focusCard(firstName(app.name), ready, Number.isNaN(at) ? Date.now() : at);
+			if (c) c.ask = notify.isStandalone() && notify.state() === 'default';
+			app.focus = c;
+			if (c?.id.startsWith('after-')) markNotified('done-' + c.id.split('-')[1]);
 		};
+		const tick = setInterval(brief, 5 * 60_000);
 		/* أندرويد: نسجّل الشيك في الخلفية (كل ~12 ساعة) لو الإشعارات مسموحة */
 		if (notify.state() === 'granted') navigator.serviceWorker?.ready.then((r) => (r as ServiceWorkerRegistration & { periodicSync?: { register: (t: string, o: { minInterval: number }) => Promise<void> } }).periodicSync?.register('dofaa-updates', { minInterval: 12 * 3600_000 })).catch(() => {});
 		if (new URLSearchParams(location.search).get('tab') === 'study') app.tab = 'study';
@@ -107,7 +110,7 @@
 		sheet(); check(); news(); brief();
 		const v = () => { if (!document.hidden) { sheet(); check(); news(); brief(); } };
 		document.addEventListener('visibilitychange', v);
-		return () => document.removeEventListener('visibilitychange', v);
+		return () => { document.removeEventListener('visibilitychange', v); clearInterval(tick); };
 	});
 	/* لو التطبيق متثبّت ومفتوح في الخلفية ساعة ما الامتحان يخلص: إشعار على طول.
 	   ولما يكون مقفول، الـ service worker بيبعته في الشيك اللي في الخلفية (أندرويد). */

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { examCard, lastDone, newsCard, notice } from './brief.ts';
+import { examCard, focusCard, lastDone, newsCard, notice } from './brief.ts';
 
 const at = (s: string) => new Date(s).getTime();
 describe('رسالة بعد الامتحان', () => {
@@ -39,5 +39,30 @@ describe('رسالة بعد الامتحان', () => {
 	it('كارت الجديد', () => {
 		expect(newsCard([])).toBeUndefined();
 		expect(newsCard([{ id: 'a', title: 'ت', body: 'ب', item: 'x' }])!.bullets[0].item).toBe('x');
+	});
+});
+
+describe('كارت المادة الحالية', () => {
+	const R = { prod: true, law: false };
+	it('النهارده (20/12): خلّصت المحاسبة والإنتاج جاهز', () => {
+		const c = focusCard('محمد', R, at('2026-12-20T16:00:00+02:00'))!;
+		expect(c.title).toContain('المحاسبة');
+		expect(c.status).toBe('ready');
+		expect(c.tag).toContain('الإنتاج');
+	});
+	it('يوم الامتحان الصبح: بالتوفيق', () => {
+		expect(focusCard('محمد', R, at('2026-12-22T08:00:00+02:00'))!.id).toBe('luck-prod');
+	});
+	it('بعد الساعة 12: خلّصت الإنتاج، والقانون بيتجهز، وبعدين جاهز', () => {
+		const a = focusCard('محمد', R, at('2026-12-22T12:05:00+02:00'))!;
+		expect(a.title).toContain('الإنتاج');
+		expect(a.status).toBe('prep');
+		expect(a.tag).toContain('القانون');
+		const b = focusCard('محمد', { ...R, law: true }, at('2026-12-22T15:00:00+02:00'))!;
+		expect(b.status).toBe('ready');
+		expect(b.id).not.toBe(a.id);
+	});
+	it('بعد كل الامتحانات', () => {
+		expect(focusCard('', {}, at('2027-01-05T13:00:00+02:00'))!.id).toBe('end');
 	});
 });

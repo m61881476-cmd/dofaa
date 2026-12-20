@@ -21,6 +21,9 @@
 <p class="when">{time}</p>
 <article class="card" class:draw={fresh}>
 	{#if onclose}<button class="x" onclick={onclose} aria-label="اقفل الرسالة"><svg viewBox="0 0 20 20" width="14" height="14"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg></button>{/if}
+	{#if card.tag}
+		<div class="top"><span class="tag" style="--c:{card.color ?? '#d97757'}">{card.tag}</span>{#if card.status}<span class="st {card.status}">{card.status === 'ready' ? 'جاهز ✓' : 'بيتجهز…'}</span>{/if}</div>
+	{/if}
 	<svg class="art" viewBox="0 0 120 84" width="104" height="73" aria-hidden="true">
 		{#if card.art === 'done'}
 			<!-- ورقة امتحان عليها سطور، وعلامة صح في دايرة -->
@@ -77,6 +80,13 @@
 	@keyframes in { from { opacity: 0; transform: translateY(10px); } }
 	.x { position: absolute; top: 12px; inset-inline-end: 12px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: var(--fg2); background: var(--fill2); transition: transform 200ms; }
 	.x:active { transform: scale(0.9); }
+	.top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; padding-inline-end: 40px; }
+	.tag { padding: 4px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+	.st { padding: 4px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 600; }
+	.st.ready { color: #2f8a4e; background: color-mix(in srgb, #34c759 16%, transparent); }
+	.st.prep { color: #b4691d; background: color-mix(in srgb, #ff9500 16%, transparent); }
+	.st.prep::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-inline-end: 6px; border-radius: 50%; background: currentColor; vertical-align: middle; animation: beat 1.2s ease-in-out infinite; }
+	@keyframes beat { 50% { opacity: 0.3; } }
 	.art { display: block; margin: 0 0 10px; color: var(--fg); }
 	.ln { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 	.fill { fill: #7fae8f; opacity: 0.9; }

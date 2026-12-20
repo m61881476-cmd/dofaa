@@ -7,7 +7,7 @@
 	import { xp, levelOf } from '#lib/xp.svelte.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { lectures } from '#lib/lectures.svelte.ts';
-	import { firstName, loadSession, saveSession } from '#lib/store.ts';
+	import { firstName, loadSession, saveSession, load, save } from '#lib/store.ts';
 	import { voice } from '#lib/voice.svelte.ts';
 	import BriefCard from './BriefCard.svelte';
 	import * as notify from '#lib/notify.ts';
@@ -163,6 +163,12 @@
 		if (b.item) { app.openItem = b.item; app.tab = 'study'; }
 		else if (b.tab) app.tab = b.tab;
 	}
+	/* كارت المادة: × بيخبيه لحد ما حالته تتغير (مادة جديدة، أو بقت جاهزة) */
+	let hidden = $state(load<string>('focusHide', ''));
+	const freshFocus = $derived(!!app.focus && !load<string[]>('focusSeen', []).includes(app.focus.id));
+	$effect(() => { const f = app.focus; if (f) setTimeout(() => save('focusSeen', [...load<string[]>('focusSeen', []), f.id].slice(-30)), 1500); });
+	function hideFocus() { if (!app.focus) return; hidden = app.focus.id; save('focusHide', hidden); }
+	async function bellFocus() { await notify.ask(firstName(app.name)); if (app.focus) app.focus = { ...app.focus, ask: false }; }
 	function dropCard(mid: number) { const k = msgs.findIndex((m) => m.id === mid); if (k >= 0) msgs.splice(k, 1); persist(); }
 	async function bell(m: Msg) {
 		const r = await notify.ask(firstName(app.name));
@@ -208,6 +214,9 @@
 </script>
 
 <div class="list" bind:this={list} aria-live="polite">
+	{#if app.focus && hidden !== app.focus.id}
+		<div class="cardrow pin"><BriefCard card={app.focus} fresh={freshFocus} onopen={openB} onclose={hideFocus} onnotify={() => bellFocus()} /></div>
+	{/if}
 	{#each msgs as m, i (m.id)}
 		{#if m.card}
 			<div class="cardrow"><BriefCard card={m.card} fresh={m.fresh} onopen={openB} onclose={() => dropCard(m.id)} onnotify={() => bell(m)} /></div>

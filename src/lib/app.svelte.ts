@@ -23,6 +23,8 @@ class AppState {
 	queue = $state<Reply[]>([]);
 	/** كروت رسايل مستنية تظهر في الشات (بعد الامتحان، الجديد) */
 	cards = $state<Card[]>([]);
+	/** كارت المادة الحالية اللي فوق الشات على طول */
+	focus = $state<Card | undefined>(undefined);
 	/** شاشة التسجيل والبروفايل */
 	recorder = $state(false);
 	profile = $state(false);
