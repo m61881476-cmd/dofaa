@@ -17,6 +17,8 @@
 		<link rel="icon" href="%sveltekit.assets%/icons/favicon-32.png" sizes="32x32" type="image/png" />
 		<link rel="apple-touch-icon" href="%sveltekit.assets%/icons/apple-touch-icon.png" />
 		<title>دُفعة</title>
+		<!-- لو نسخة جديدة نزلت والصفحة القديمة لسه مفتوحة وحتة منها اتمسحت: إعادة تحميل مرة واحدة بدل شاشة «500» -->
+		<script>addEventListener('vite:preloadError',function(e){try{var t=+sessionStorage.getItem('dofaa:reloadAt')||0;if(Date.now()-t<15000)return;sessionStorage.setItem('dofaa:reloadAt',Date.now())}catch(x){}e.preventDefault();location.reload()});</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
