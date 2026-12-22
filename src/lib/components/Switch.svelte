@@ -61,7 +61,7 @@
 					<div class="sc board" aria-hidden="true">
 						<div class="frame">
 							{#each bulbs as k (k)}<i style="--k:{k}"></i>{/each}
-							<div class="in"><small>إعلان مهم!</small><b>{#each [...subj.short] as ch, k (k)}<span style="--k:{k}">{ch === ' ' ? '\u00a0' : ch}</span>{/each}</b></div>
+							<div class="in"><small>إعلان مهم!</small><b>{subj.short}</b></div>
 						</div>
 						<div class="legs"><span></span><span></span></div>
 					</div>
@@ -90,7 +90,7 @@
 					{#if first}<li style="--i:1"><span>🎯</span><span>أول خطوة: <b>{first.title}</b>. {first.note}.</span></li>
 					{:else}<li style="--i:1"><span>🎯</span><span>أول خطوة: اسأل سَنَد عن شكل امتحان {subj.short} والملغي وأهم الأسئلة المتوقعة.</span></li>{/if}
 				</ul>
-				<div class="btns"><button class="go" onclick={go}>ابدأ: {first ? first.title : `اسأل سَنَد عن ${subj.short}`}</button><button class="later" onclick={close}>بعدين</button></div>
+				<div class="btns"><button class="go" onclick={go}>{first ? `ابدأ: ${first.title}` : `اسأل سَنَد عن ${subj.short}`}</button><button class="later" onclick={close}>بعدين</button></div>
 			</div>
 		{/if}
 	</div>
@@ -142,8 +142,8 @@
 	.in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
 	.in small { color: #ffcc00; font-weight: 700; font-size: 12px; opacity: 0; animation: fade .3s 1.4s forwards; }
 	.in b { font-size: 34px; font-weight: 900; }
-	.in b span { display: inline-block; color: #3a1a24; animation: lit .35s calc(.45s + var(--k) * .16s) forwards; }
-	@keyframes lit { to { color: #fff; text-shadow: 0 0 6px #ff2d55, 0 0 18px #ff2d55; } }
+	.in b { color: #3a1a24; animation: lit 1.4s .45s forwards; }
+	@keyframes lit { 0%, 18%, 34% { color: #3a1a24; text-shadow: none; } 10%, 26%, 44%, 100% { color: #fff; text-shadow: 0 0 6px #ff2d55, 0 0 18px #ff2d55; } }
 	.legs { display: flex; gap: 120px; } .legs span { width: 6px; height: 40px; background: #3a1a24; }
 	/* الإحصاء */
 	.chart .bars rect { fill: rgba(255, 255, 255, .14); transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); animation: bar .5s calc(.3s + var(--k) * .1s) cubic-bezier(.2, .9, .3, 1.3) forwards; }
