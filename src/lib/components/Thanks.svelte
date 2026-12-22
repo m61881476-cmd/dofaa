@@ -54,7 +54,7 @@
 
 		<h2 class="h">سَنَد ودُفعة بالأرقام</h2>
 		<div class="grid">
-			<div><b>{UPDATES}+</b><small>تحديث في المشوار</small></div>
+			<div><b>{UPDATES}</b><small>تحديث لحد دلوقتي</small></div>
 			<div><b>{VERSIONS}</b><small>نسخ من سَنَد</small></div>
 			<div><b>{days}</b><small>يوم من أول نسخة</small></div>
 			<div><b>{ready}/6</b><small>مواد ليها مراجعة هنا</small></div>
