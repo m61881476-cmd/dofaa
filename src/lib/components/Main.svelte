@@ -33,6 +33,8 @@
 	import Launch from './Launch.svelte';
 	import Gift from './Gift.svelte';
 	import Thanks from './Thanks.svelte';
+	import Switch from './Switch.svelte';
+	import { seasonNow } from '#lib/season.ts';
 	import VoiceOrb from './VoiceOrb.svelte';
 	import { voice } from '#lib/voice.svelte.ts';
 
@@ -55,6 +57,19 @@
 		return () => clearTimeout(t);
 	});
 	$effect(() => { if (new URLSearchParams(location.search).has('thanks')) app.thanks = true; });
+	/* المادة الجاية: الساعة 12 بعد كل امتحان دُفعة بيقلب عليها، وكارتها بيظهر مرة واحدة أول ما الشاشة تفضى. ?season=law|mkt|stat|eco|end للتجربة */
+	let switchId = $state('');
+	$effect(() => { const q = new URLSearchParams(location.search).get('season'); if (q) switchId = q; });
+	$effect(() => {
+		const check = () => {
+			if (switchId || app.viewing || app.whatsNew.length || app.launch || app.recorder || app.profile || app.menu || app.thanks || giftNow || voice.phase !== 'off') return;
+			const id = seasonNow(nowMs()); if (!id) return;
+			const seen = load<string[]>('seasonSeen', []); if (seen.includes(id)) return;
+			save('seasonSeen', [...seen, id]); switchId = id;
+		};
+		const t = setTimeout(check, 2600), iv = setInterval(check, 30_000);
+		return () => { clearTimeout(t); clearInterval(iv); };
+	});
 	/* ?gift و ?launch بيعرضوا المشهدين للتجربة */
 	$effect(() => {
 		const q = new URLSearchParams(location.search);
@@ -211,6 +226,7 @@
 <Settings bind:open={settings} bind:theme />
 <WhatsNew />
 <Launch />
+{#if switchId}<Switch id={switchId} onclose={() => (switchId = '')} />{/if}
 {#if app.thanks}<Thanks onclose={() => { app.thanks = false; save('thanks1', true); }} />{/if}
 {#if giftNow}<Gift gift={giftNow} onclose={() => { giftNow = null; xp.openGift(); }} />{/if}
 
