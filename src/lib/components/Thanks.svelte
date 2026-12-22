@@ -1,28 +1,16 @@
 <!-- شكرًا: سَنَد بلبسه الجديد (المحامي والمحاسب والمهندس والبطل) بيشكرك على الترم، وبيسألك رأيك وتقييمك وتبعته لمحمد على واتساب بنفسك.
-     وتحت: سَنَد ودُفعة بالأرقام (اللي التطبيق يقدر يعدّه فعلًا) وفيديو تطور نسخ سَنَد. -->
+     الشاشة دي للآراء بس (طلب محمد 22/12): من غير أرقام ولا فيديو. -->
 <script lang="ts">
 	import Character from './Character.svelte';
-	import { asset } from '$app/paths';
 	import { app } from '#lib/app.svelte.ts';
-	import { xp, levelOf } from '#lib/xp.svelte.ts';
-	import { SUBJECTS, forTrack } from '#lib/finals.ts';
-	import { EXAMS } from '#lib/exams/acc-a.ts';
 	import { MOHAMED_WA } from '#lib/lectures.svelte.ts';
 	import { firstName } from '#lib/store.ts';
-	import { nowMs } from '#lib/clock.ts';
 	let { onclose }: { onclose: () => void } = $props();
 	const WHO = ['lawyer', 'accountant', 'engineer', 'hero'] as const;
 	const NAMES = ['المحامي', 'المحاسب', 'المهندس', 'البطل'];
 	let rate = $state(0);
 	let acc = $state('');
 	let note = $state('');
-	/* أرقام حقيقية: سجل تحديثات مذاكِر ودُفعة لحد 22/12، والباقي بيتعد من التطبيق نفسه */
-	const UPDATES = 269, VERSIONS = 8, FIRST = Date.parse('2026-11-05T00:00:00+02:00');
-	const days = Math.max(1, Math.round((nowMs() - FIRST) / 86_400_000));
-	const items = $derived(SUBJECTS.flatMap((s) => forTrack(s.items, app.track)));
-	const ready = $derived(SUBJECTS.filter((s) => forTrack(s.items, app.track).length).length);
-	const qs = $derived(items.filter((i) => i.kind === 'quiz' && EXAMS[i.file]).reduce((n, i) => n + EXAMS[i.file].parts.reduce((m, p) => m + p.qs.length, 0), 0));
-	const lv = $derived(levelOf(xp.xp));
 	function send() {
 		const n = firstName(app.name);
 		const t = `رأيي في سَنَد ودُفعة${n ? ` (${n}${app.track === 'ext' ? '، انتساب' : app.track === 'reg' ? '، انتظام' : ''})` : ''}:\n⭐ تقييمي: ${rate || '؟'}/10\n🎯 التوقعات والامتحانات: ${acc || '—'}${note.trim() ? `\n💬 ${note.trim()}` : ''}`;
@@ -52,25 +40,6 @@
 			<small class="hint">هيفتح واتساب برسالتك جاهزة، وإنت اللي تدوس إرسال.</small>
 		</section>
 
-		<h2 class="h">سَنَد ودُفعة بالأرقام</h2>
-		<div class="grid">
-			<div><b>{UPDATES}</b><small>تحديث لحد دلوقتي</small></div>
-			<div><b>{VERSIONS}</b><small>نسخ من سَنَد</small></div>
-			<div><b>{days}</b><small>يوم من أول نسخة</small></div>
-			<div><b>{ready}/6</b><small>مواد ليها مراجعة هنا</small></div>
-			<div><b>{items.length}</b><small>مراجعة وامتحان لشعبتك</small></div>
-			<div><b>{qs}</b><small>سؤال بالشرح</small></div>
-		</div>
-		<h2 class="h">إنت بالأرقام</h2>
-		<div class="grid">
-			<div><b>{xp.xp}</b><small>XP · {lv.cur.emoji} {lv.cur.name}</small></div>
-			<div><b>🔥 {xp.liveStreak}</b><small>أيام ورا بعض</small></div>
-			<div><b>✅ {xp.done.length}</b><small>حاجة خلصتها</small></div>
-		</div>
-
-		<h2 class="h">تطور سَنَد 🎬</h2>
-		<!-- svelte-ignore a11y_media_has_caption -->
-		<video src={asset('video/sanad-evolution.mp4')} poster={asset('video/sanad-evolution.jpg')} controls playsinline preload="none"></video>
 		<button class="done" onclick={onclose}>يلا نكمّل مذاكرة</button>
 	</div>
 </div>
@@ -100,11 +69,5 @@
 	.send { width: 100%; padding: 14px; border-radius: 16px; background: #25d366; color: #fff; font-weight: 700; font-size: 16px; }
 	.send:disabled { opacity: 0.45; }
 	.hint { display: block; text-align: center; color: rgba(255, 255, 255, 0.55); font-size: 12.5px; margin-top: 8px; }
-	.h { font-size: 18px; margin: 24px 0 10px; text-align: start; }
-	.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-	.grid div { background: rgba(255, 255, 255, 0.07); border-radius: 16px; padding: 12px 6px; display: grid; gap: 2px; }
-	.grid b { font-size: 21px; font-variant-numeric: tabular-nums; }
-	.grid small { font-size: 12px; color: rgba(255, 255, 255, 0.65); line-height: 1.4; }
-	video { width: 100%; max-width: 340px; aspect-ratio: 9 / 16; border-radius: 18px; background: #000; display: block; margin: 0 auto; }
 	.done { margin-top: 22px; width: 100%; padding: 14px; border-radius: 16px; background: #fff; color: #121012; font-weight: 700; font-size: 16px; }
 </style>

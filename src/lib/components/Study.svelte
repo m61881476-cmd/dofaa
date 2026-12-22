@@ -104,7 +104,7 @@
 
 	<button class="thx rise" style="--i:3" onclick={() => (app.thanks = true)}>
 		<span class="tc"><Character who="hero" size={34} still /><Character who="engineer" size={34} still /></span>
-		<span class="tt"><b>شكرًا إنك معانا 🤍</b><small>قيّم سَنَد، وشوف سَنَد ودُفعة بالأرقام وفيديو التطور</small></span>
+		<span class="tt"><b>شكرًا إنك معانا 🤍</b><small>قيّم سَنَد ودُفعة وقولنا رأيك في التوقعات</small></span>
 		<i>‹</i>
 	</button>
 
