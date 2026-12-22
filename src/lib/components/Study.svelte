@@ -10,7 +10,7 @@
 	import { now as clock, nowMs } from '#lib/clock.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { asset } from '$app/paths';
-	import { SUBJECTS, nextExam, daysLeft, whenText, dateText, findItem, type Item, type Subject } from '#lib/finals.ts';
+	import { SUBJECTS, nextExam, daysLeft, whenText, dateText, findItem, forTrack, type Item, type Subject } from '#lib/finals.ts';
 	import { xp } from '#lib/xp.svelte.ts';
 
 	const next = nextExam(clock());
@@ -36,7 +36,9 @@
 			: left <= 3 ? 'قربنا خالص 🔥 ركّز على المراجعة النهائية والامتحان المتوقع.'
 			: 'لسه في وقت، بس نبدأ من دلوقتي 📚 حتة كل يوم.'
 	);
-	const progress = (s: Subject) => (s.items.length ? s.items.filter((i) => xp.done.includes(i.id)).length / s.items.length : 0);
+	/* الحاجات اللي تخص شعبتك بس (الانتساب بيشوف نسخته، والانتظام نسخته) */
+	const its = (s: Subject) => forTrack(s.items, app.track);
+	const progress = (s: Subject) => { const l = its(s); return l.length ? l.filter((i) => xp.done.includes(i.id)).length / l.length : 0; };
 
 	function go(s: Subject, i: Item) {
 		xp.open(i.id, i.kind);
@@ -83,18 +85,18 @@
 			<div class="subj rise" class:open={openId === s.id} style="--i:{k + 3};--c:{s.color}">
 				<button class="s-head" onclick={() => (openId = openId === s.id ? null : s.id)} aria-expanded={openId === s.id}>
 					<span class="ring" style="--p:{p}"><span>{s.emoji}</span></span>
-					<span class="s-tx"><b>{s.name}</b><small>{dateText(s.exam)} · {d < 0 ? 'خلص ✓' : whenText(d)}{s.items.length ? ` · ${s.items.length} ${s.items.length > 2 ? 'حاجات' : 'حاجة'}` : ''}</small></span>
+					<span class="s-tx"><b>{s.name}</b><small>{dateText(s.exam)} · {d < 0 ? 'خلص ✓' : whenText(d)}{its(s).length ? ` · ${its(s).length} ${its(s).length > 2 ? 'حاجات' : 'حاجة'}` : ''}</small></span>
 					<i class="chev">‹</i>
 				</button>
 				<div class="s-body"><div>
-					{#if s.items.length}
-						{#each s.items as it (it.id)}
+					{#if its(s).length}
+						{#each its(s) as it (it.id)}
 							<div class="item" class:done={xp.done.includes(it.id)}>
 								<button class="go" onclick={() => go(s, it)}>
 									<span class="k">{ICON[it.kind]}</span>
 									<span class="tx"><b>{it.title}</b><small>{it.note}{xp.seen.includes(it.id) ? '' : ' · +' + (it.kind === 'exam' || it.kind === 'quiz' ? 15 : 10) + ' XP'}</small></span>
 								</button>
-								<button class="chk" onclick={() => xp.toggleDone(it.id, s.items.map((x) => x.id))} aria-label="خلصتها" aria-pressed={xp.done.includes(it.id)}>
+								<button class="chk" onclick={() => xp.toggleDone(it.id, its(s).map((x) => x.id))} aria-label="خلصتها" aria-pressed={xp.done.includes(it.id)}>
 									<svg viewBox="0 0 20 20" width="16" height="16"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
 								</button>
 							</div>

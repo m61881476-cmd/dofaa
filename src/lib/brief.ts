@@ -3,7 +3,7 @@
    وكمان إشعار للي مثبّت التطبيق. نفس الكارت بيتستخدم للجديد في دُفعة.
    الملف ده من غير DOM عشان الـ service worker يستخدمه برضه. */
 import { examDayTasks, hoursLeft, planDays } from './plan.ts';
-import { SUBJECTS, whenText, dateText, type Subject } from './finals.ts';
+import { SUBJECTS, whenText, dateText, forTrack, type Subject } from './finals.ts';
 
 export type Art = 'done' | 'book' | 'spark' | 'flag' | 'sun' | 'moon';
 export type Bullet = { t: string; d: string; item?: string; tab?: 'study' | 'lectures'; /** سؤال بيتبعت لسَنَد */ ask?: string };
@@ -67,13 +67,13 @@ export function focusCard(name: string, ready: Record<string, boolean>, now = Da
 	const ok = isReady(cur, ready);
 	const d = Math.max(0, Math.round((new Date(cur.exam).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / (24 * HOUR)));
 	const when = d <= 0 ? 'النهارده الساعة 10' : `${whenText(d)}، ${dateText(cur.exam)} الساعة 10`;
-	const first = cur.items[0];
+	const first = forTrack(cur.items, track)[0];
 	const bullets: Bullet[] = first ? [{ t: first.title, d: first.note + '.', item: first.id }] : [{ t: `اسأل سَنَد عن ${cur.short}`, d: 'شكل الامتحان، والملغي، وأهم الأسئلة المتوقعة.', tab: 'study' }];
 	const base = { at: now, tag: `${cur.emoji} امتحان ${cur.short} · ${dateText(cur.exam)}`, color: cur.color, status: (ok ? 'ready' : 'prep') as 'ready' | 'prep', bullets };
 	if (d <= 0) {
 		const at = new Date(now), h = hoursLeft(cur, at);
 		if (h <= 0) return { ...base, id: `in-${cur.id}`, art: 'spark', status: undefined, title: `معاك بقلبنا${nm} 🤍`, text: `امتحان ${cur.short} شغال دلوقتي. اقفل الموبايل وركّز في ورقتك، ومستنيينك بعد الساعة 12.`, bullets: [] };
-		const ts: Bullet[] = examDayTasks(cur, at).map((t) => ({ t: t.t, d: t.d, item: t.item, ask: t.ask }));
+		const ts: Bullet[] = examDayTasks(cur, at, track).map((t) => ({ t: t.t, d: t.d, item: t.item, ask: t.ask }));
 		const night = at.getHours() < 5;
 		const known = cur.id === 'prod' ? 'المقالي سؤاله معاك بإجابته، وبنك السؤال التاني معاك.' : 'اللي عليك دلوقتي قليل ومحدد.';
 		return { ...base, id: `luck-${cur.id}-${night ? 'n' : h > 1.25 ? 'm' : 'z'}`, art: night ? 'moon' : 'sun',

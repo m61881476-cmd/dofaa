@@ -6,7 +6,7 @@
    • وَنَس لوحدها: «امتحنّي»، النقط والمستوى والستريك، الحماس، والكلام العادي الخفيف.
    • الاتنين: الترحيب؛ شرح طويل من سَنَد ← وَنَس تشجّع وتقولك تمتحنك؛ لما تقلق/تزهق ← وَنَس تطمّنك وسَنَد يدّيك خطوة؛
      إجابة صح ← سَنَد يأكدها ووَنَس تفرح؛ طلب امتحان ← وَنَس تفتحه وسَنَد يقولك إنه هيشرح أي غلطة. */
-import { SUBJECTS, nextExam, daysLeft, whenText, dateText, type Subject } from './finals.ts';
+import { SUBJECTS, nextExam, daysLeft, whenText, dateText, forTrack, type Subject } from './finals.ts';
 import { KNOW } from './know.ts';
 import { PROD_T, EXAMS } from './exams/acc-a.ts';
 import { ask, grade, examFor, nudge, recite, tutorPark, tutorWaiting } from './tutor.ts';
@@ -318,7 +318,7 @@ const RULES: Rule[] = [
 		reaction: { who: 'wanas', emoji: '⭐' }, actions: [{ to: 'profile', label: '🏅 بادجاتي' }] }) },
 	{ re: /(امتحني|اختبرني|اسئله|سؤال|امتحان تجريبي|امتحان متوقع|نموذج)/, r: (c, t) => {
 		const s = subjectIn(t) ?? nextExam(c.now);
-		const quiz = s && s.items.find((i) => i.kind === 'quiz');
+		const quiz = s && forTrack(s.items, c.track ?? '').find((i) => i.kind === 'quiz');
 		const qx = quiz && EXAMS[quiz.file], qn = qx ? qx.parts.filter((p) => !p.extra).reduce((a, p) => a + p.qs.length, 0) : 0;
 		const has = s && s.items.find((i) => i.kind === 'exam');
 		const open = quiz ?? has ?? s?.items[0];
@@ -361,7 +361,7 @@ export function reply(text: string, ctx: Ctx | string = {}): Reply {
 
 /** يوم الامتحان: على قد الساعات اللي فاضلة */
 function today(c: Ctx, s: Subject): Reply {
-	const h = hoursLeft(s, c.now), ts = examDayTasks(s, c.now);
+	const h = hoursLeft(s, c.now), ts = examDayTasks(s, c.now, c.track ?? '');
 	if (h <= 0) return { who: 'wanas', text: `الامتحان شغال دلوقتي 🤍 اقفل الموبايل وركّز في ورقتك. مستنياك بعد 12.` };
 	const n = Math.round(h), left = h < 0.9 ? `${Math.max(5, Math.round((h * 60) / 5) * 5)} دقيقة` : n <= 1 ? 'ساعة' : n === 2 ? 'ساعتين' : n <= 10 ? `${n} ساعات` : `${n} ساعة`;
 	return { who: 'sanad', text: `امتحان ${s.short} الساعة 10، يعني فاضل حوالي <b>${left}</b>. ده ترتيبك:\n${ts.map((x, i) => `${i + 1}) <b>${x.t}</b>\n${x.d}`).join('\n')}${h > 5 ? '\n\nوبعد أول اتنين نام ولو ساعتين، دماغك هتشتغل أحسن في اللجنة.' : h > 1.25 ? '\n\nوافطر، وخد آلة حاسبة وقلمين.' : '\n\nوبعدها اقفل كل حاجة وانزل. اللي في دماغك كفاية.'}`,

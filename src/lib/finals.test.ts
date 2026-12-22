@@ -267,3 +267,35 @@ describe('اسأل المنهج', () => {
 		for (const x of ['عاصمة فرنسا إيه', 'اشرحلي نظرية العرض والطلب']) expect((await q(x, EXAM)).text, x).not.toContain('📖 من');
 	});
 });
+
+import { LAW_REG } from './exams/law-reg.ts';
+import { LAW_EXT } from './exams/law-ext.ts';
+import { forTrack } from './finals.ts';
+const sb = subjectById;
+describe('محاكاة القانون 2027', () => {
+	it('الانتظام: 50 اختيار بـ4 اختيارات + مقاليين بإجابة نموذجية', () => {
+		const qs = LAW_REG.parts.flatMap((p) => p.qs);
+		expect(qs.map((q) => q.n)).toEqual(Array.from({ length: 50 }, (_, i) => i + 1));
+		for (const q of qs) { expect(q.o?.length).toBe(4); expect(q.a).toBeGreaterThanOrEqual(0); expect(q.a).toBeLessThan(4); expect(q.why.length).toBeGreaterThan(5); }
+		expect(LAW_REG.essay.q.join(' ')).toContain('الاحتراف');
+		expect(LAW_REG.essay.answer.join(' ')).toContain('505');
+		expect(LAW_REG.head.join(' ')).toContain('انتظام');
+	});
+	it('الانتساب: 50 صح وغلط + 50 اختيار ومفيش مقالي', () => {
+		const qs = LAW_EXT.parts.flatMap((p) => p.qs);
+		expect(qs.map((q) => q.n)).toEqual(Array.from({ length: 100 }, (_, i) => i + 1));
+		expect(qs.filter((q) => !q.o).length).toBe(50);
+		expect(qs.slice(50).every((q) => q.o?.length === 4)).toBe(true);
+		expect(LAW_EXT.noEssay).toBe(true);
+		expect(LAW_EXT.head.join(' ')).toContain('انتساب');
+	});
+	it('كل شعبة بتشوف نسختها بس', () => {
+		const law = sb('law')!;
+		const ids = (t: string) => forTrack(law.items, t).map((i) => i.id);
+		expect(ids('ext')).toContain('law-mock-ext');
+		expect(ids('ext')).not.toContain('law-mock-reg');
+		expect(ids('reg')).toContain('law-mock-reg');
+		expect(ids('reg')).not.toContain('law-mock-ext');
+		expect(ids('')).not.toContain('law-mock-ext');
+	});
+});

@@ -2,7 +2,8 @@
    ومواعيد الامتحانات من جدول الفاينل الرسمي (الفرقة التانية، انتظام وانتساب، من 10 لـ 12 الضهر). */
 
 export type Kind = 'read' | 'exam' | 'paper' | 'quiz' | 'essay';
-export type Item = { id: string; kind: Kind; title: string; note: string; file: string };
+/** track: لشعبة واحدة بس. الانتساب بيظهر للانتساب بس، والانتظام لأي حد مش انتساب */
+export type Item = { id: string; kind: Kind; title: string; note: string; file: string; track?: 'reg' | 'ext' };
 export type Subject = { id: string; name: string; short: string; emoji: string; color: string; exam: string; items: Item[] };
 
 export const SUBJECTS: Subject[] = [
@@ -27,9 +28,11 @@ export const SUBJECTS: Subject[] = [
 	{
 		id: 'law', name: 'قانون الأعمال (التجاري)', short: 'القانون', emoji: '⚖️', color: '#af52de', exam: '2026-12-26T10:00:00+02:00',
 		items: [
-			{ id: 'law-reg', kind: 'read', title: 'ملخص المراجعة (انتظام)', note: 'مراجعة مكتوبة', file: 'finals/text/law-reg-summary.json' },
-			{ id: 'law-ext', kind: 'read', title: 'ملخص المراجعة (انتساب)', note: 'مراجعة مكتوبة', file: 'finals/text/law-ext-summary.json' },
-			{ id: 'law-ext-exam', kind: 'read', title: 'أهم 8 موضوعات بشرحها (انتساب)', note: 'للفهم: الامتحان بقى 50 صح وغلط و50 اختيار', file: 'finals/text/law-ext-exam.json' },
+			{ id: 'law-mock-reg', kind: 'quiz', title: 'محاكاة امتحان القانون 2027 · انتظام', note: '50 اختيار بتصحيح فوري + المقاليين بالإجابة النموذجية', file: 'law-reg', track: 'reg' },
+			{ id: 'law-mock-ext', kind: 'quiz', title: 'محاكاة امتحان القانون 2027 · انتساب', note: '50 صح وغلط + 50 اختيار بتصحيح فوري وليه', file: 'law-ext', track: 'ext' },
+			{ id: 'law-reg', kind: 'read', title: 'ملخص المراجعة (انتظام)', note: 'مراجعة مكتوبة', file: 'finals/text/law-reg-summary.json', track: 'reg' },
+			{ id: 'law-ext', kind: 'read', title: 'ملخص المراجعة (انتساب)', note: 'مراجعة مكتوبة', file: 'finals/text/law-ext-summary.json', track: 'ext' },
+			{ id: 'law-ext-exam', kind: 'read', title: 'أهم 8 موضوعات بشرحها (انتساب)', note: 'للفهم: الامتحان بقى 50 صح وغلط و50 اختيار', file: 'finals/text/law-ext-exam.json', track: 'ext' },
 			{ id: 'law-exam', kind: 'exam', title: 'امتحان تجريبي', note: 'امتحان تفاعلي', file: 'finals/law.html' }
 		]
 	},
@@ -75,5 +78,8 @@ export function dateText(iso: string): string {
 	const d = new Date(iso);
 	return `${DAYS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`;
 }
+
+/** حاجات المادة اللي تخص شعبتك */
+export const forTrack = (items: Item[], track: string = '') => items.filter((i) => !i.track || (i.track === 'ext' ? track === 'ext' : track !== 'ext'));
 
 export const findItem = (id: string) => SUBJECTS.flatMap((s) => s.items.map((i) => ({ s, i }))).find((x) => x.i.id === id);
