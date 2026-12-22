@@ -76,7 +76,7 @@
 </div>
 
 <style>
-	.ty { position: fixed; inset: 0; z-index: 60; overflow-y: auto; background: radial-gradient(120% 60% at 50% 0%, #3a2a22, #121012 60%); color: #fff; animation: fin 500ms ease both; -webkit-overflow-scrolling: touch; }
+	.ty { position: fixed; inset: 0; z-index: 95; overflow-y: auto; background: radial-gradient(120% 60% at 50% 0%, #3a2a22, #121012 60%); color: #fff; animation: fin 500ms ease both; -webkit-overflow-scrolling: touch; }
 	@keyframes fin { from { opacity: 0; } }
 	.x { position: fixed; top: calc(var(--safe-t) + 12px); inset-inline-start: 14px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.14); color: #fff; z-index: 2; }
 	.in { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-t) + 58px) 18px calc(var(--safe-b) + 32px); text-align: center; }
