@@ -20,6 +20,7 @@ describe('finals', () => {
 		for (const s of SUBJECTS) for (const i of s.items) {
 			if (i.kind === 'paper' || i.kind === 'quiz') expect(EXAMS[i.file], i.file).toBeTruthy();
 			else if (i.kind === 'essay') expect(ESSAYS[i.file], i.file).toBeTruthy();
+			else if (i.kind === 'court') expect(i.file).toBe('court');
 			else expect(existsSync('static/' + i.file), i.file).toBe(true);
 		}
 	});

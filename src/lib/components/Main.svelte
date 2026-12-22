@@ -32,6 +32,7 @@
 	import WhatsNew from './WhatsNew.svelte';
 	import Launch from './Launch.svelte';
 	import Gift from './Gift.svelte';
+	import Thanks from './Thanks.svelte';
 	import VoiceOrb from './VoiceOrb.svelte';
 	import { voice } from '#lib/voice.svelte.ts';
 
@@ -47,6 +48,13 @@
 		const t = setTimeout(() => (giftNow = xp.gift), 1100);
 		return () => clearTimeout(t);
 	});
+	/* شاشة الشكر: بتظهر مرة واحدة لوحدها لما الشاشة تفضى (بعد الجديد والإطلاق)، وبعد كده من كارت «شكرًا» في المذاكرة. ?thanks بيعرضها للتجربة */
+	$effect(() => {
+		if (load<boolean>('thanks1', false) || app.thanks || app.viewing || app.whatsNew.length || app.launch || app.recorder || app.profile || app.menu || giftNow || voice.phase !== 'off') return;
+		const t = setTimeout(() => { app.thanks = true; save('thanks1', true); }, 1800);
+		return () => clearTimeout(t);
+	});
+	$effect(() => { if (new URLSearchParams(location.search).has('thanks')) app.thanks = true; });
 	/* ?gift و ?launch بيعرضوا المشهدين للتجربة */
 	$effect(() => {
 		const q = new URLSearchParams(location.search);
@@ -203,6 +211,7 @@
 <Settings bind:open={settings} bind:theme />
 <WhatsNew />
 <Launch />
+{#if app.thanks}<Thanks onclose={() => { app.thanks = false; save('thanks1', true); }} />{/if}
 {#if giftNow}<Gift gift={giftNow} onclose={() => { giftNow = null; xp.openGift(); }} />{/if}
 
 <Sheet bind:open={app.menu} title="القايمة">

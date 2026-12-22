@@ -1,7 +1,7 @@
 /* المراجعات النهائية من مذاكِر: كلام ملفات الـ PDF بيتعرض جوه التطبيق بخط الآيفون (scripts/pdf2text.py)، والامتحانات التفاعلية زي ما هي.
    ومواعيد الامتحانات من جدول الفاينل الرسمي (الفرقة التانية، انتظام وانتساب، من 10 لـ 12 الضهر). */
 
-export type Kind = 'read' | 'exam' | 'paper' | 'quiz' | 'essay';
+export type Kind = 'read' | 'exam' | 'paper' | 'quiz' | 'essay' | 'court';
 /** track: لشعبة واحدة بس. الانتساب بيظهر للانتساب بس، والانتظام لأي حد مش انتساب */
 export type Item = { id: string; kind: Kind; title: string; note: string; file: string; track?: 'reg' | 'ext' };
 export type Subject = { id: string; name: string; short: string; emoji: string; color: string; exam: string; items: Item[] };
@@ -28,6 +28,7 @@ export const SUBJECTS: Subject[] = [
 	{
 		id: 'law', name: 'قانون الأعمال (التجاري)', short: 'القانون', emoji: '⚖️', color: '#af52de', exam: '2026-12-26T10:00:00+02:00',
 		items: [
+			{ id: 'law-court', kind: 'court', title: 'محكمة القانون ⚖️', note: 'المراجعة النهائية الكاملة + الخطة كاملة + المقالي العشرة، مع سَنَد المحامي', file: 'court' },
 			{ id: 'law-mock-reg', kind: 'quiz', title: 'محاكاة امتحان القانون 2027 · انتظام', note: '50 اختيار بتصحيح فوري + المقاليين بالإجابة النموذجية', file: 'law-reg', track: 'reg' },
 			{ id: 'law-mock-ext', kind: 'quiz', title: 'محاكاة امتحان القانون 2027 · انتساب', note: '50 صح وغلط + 50 اختيار بتصحيح فوري وليه', file: 'law-ext', track: 'ext' },
 			{ id: 'law-reg', kind: 'read', title: 'ملخص المراجعة (انتظام)', note: 'مراجعة مكتوبة', file: 'finals/text/law-reg-summary.json', track: 'reg' },

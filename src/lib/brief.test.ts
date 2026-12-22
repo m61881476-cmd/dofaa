@@ -14,7 +14,7 @@ describe('رسالة بعد الامتحان', () => {
 		expect(c.title).toContain('محمد');
 		expect(c.bullets[0].t).toContain('القانون');
 		expect(c.bullets[0].d).toContain('بعد 4 أيام');
-		expect(c.bullets[0].item).toBe('law-mock-reg');
+		expect(c.bullets[0].item).toBe('law-court');
 	});
 	it('مرة واحدة بس لكل امتحان', () => {
 		expect(examCard('محمد', ['done-prod'], at('2026-12-23T09:00:00+02:00'))).toBeUndefined();

@@ -7,6 +7,7 @@
 	import News from './News.svelte';
 	import Essay from './Essay.svelte';
 	import Plan from './Plan.svelte';
+	import Court from './Court.svelte';
 	import { now as clock, nowMs } from '#lib/clock.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { asset } from '$app/paths';
@@ -46,7 +47,11 @@
 	}
 	/* «افتحه» من شيت الجديد بيفتح الحاجة على طول */
 	$effect(() => { const id = app.openItem; if (!id) return; app.openItem = ''; const f = findItem(id); if (f) go(f.s, f.i); });
-	const ICON: Record<Item['kind'], string> = { read: '📖', exam: '🎯', paper: '📝', quiz: '✅', essay: '✍️' };
+	const ICON: Record<Item['kind'], string> = { read: '📖', exam: '🎯', paper: '📝', quiz: '✅', essay: '✍️', court: '⚖️' };
+	/* مشوار الفاينل: المواد اللي امتحانها خلص (بعد الساعة 12) بتتشطب */
+	const over = (s: Subject) => new Date(s.exam).getTime() + 2 * 3600_000 <= now;
+	const doneN = $derived(SUBJECTS.filter(over).length);
+	const court = findItem('law-court');
 </script>
 
 <div class="page">
@@ -72,7 +77,36 @@
 		</div>
 	{/if}
 
+	{#if next?.id === 'law' && court}
+		<button class="court rise" style="--i:2" onclick={() => go(court.s, court.i)}>
+			<span class="cw"><Character who="lawyer" size={58} mood="happy" /></span>
+			<span class="ct"><small>⚖️ سَنَد المحامي في انتظارك</small><b>محكمة القانون</b><span>المراجعة النهائية الكاملة، والخطة كاملة لحد السبت، والمقالي العشرة بإجاباتها</span></span>
+			<i>‹</i>
+		</button>
+	{/if}
+
 	{#if next}<Plan subject={next} />{/if}
+
+	<section class="journey rise" style="--i:2">
+		<div class="jh"><h2>مشوار الفاينل</h2><span><b>{doneN}</b> من {SUBJECTS.length} خلصوا {doneN ? '🎉' : ''}</span></div>
+		<div class="jbar"><i style="width:{(doneN / SUBJECTS.length) * 100}%"></i></div>
+		<ol>
+			{#each SUBJECTS as s (s.id)}
+				{@const ok = over(s)}
+				<li class:ok class:cur={next?.id === s.id} style="--c:{s.color}">
+					<span class="dot">{#if ok}<svg viewBox="0 0 20 20" width="13" height="13"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>{:else}{s.emoji}{/if}</span>
+					<span class="nm"><b>{s.short}</b><small>{dateText(s.exam)}</small></span>
+					<em>{ok ? 'خلصت ✓' : next?.id === s.id ? 'الجاية' : ''}</em>
+				</li>
+			{/each}
+		</ol>
+	</section>
+
+	<button class="thx rise" style="--i:3" onclick={() => (app.thanks = true)}>
+		<span class="tc"><Character who="hero" size={34} still /><Character who="engineer" size={34} still /></span>
+		<span class="tt"><b>شكرًا إنك معانا 🤍</b><small>قيّم سَنَد، وشوف سَنَد ودُفعة بالأرقام وفيديو التطور</small></span>
+		<i>‹</i>
+	</button>
 
 	<div class="h2row rise" style="--i:2">
 		<h2>{next ? `امتحانك الجاي: ${next.short}` : 'المراجعات'}</h2>
@@ -113,7 +147,8 @@
 	<p class="foot">علّم ✓ على أي حاجة خلصتها عشان تاخد XP وتقفل المادة 🏅</p>
 </div>
 
-{#if view?.i.kind === 'essay'}<Essay item={view.i} subject={view.s} onclose={() => (view = null)} />
+{#if view?.i.kind === 'court'}<Court onclose={() => (view = null)} onopen={(id) => { const f = findItem(id); if (f) { view = null; setTimeout(() => go(f.s, f.i), 60); } }} />
+{:else if view?.i.kind === 'essay'}<Essay item={view.i} subject={view.s} onclose={() => (view = null)} />
 {:else if view && (view.i.kind === 'paper' || view.i.kind === 'quiz')}<Quiz item={view.i} subject={view.s} onclose={() => (view = null)} />
 {:else if view?.i.kind === 'read'}<Reader item={view.i} subject={view.s} onclose={() => (view = null)} />
 {:else if view}<Viewer item={view.i} subject={view.s} onclose={() => (view = null)} />{/if}
@@ -165,4 +200,39 @@
 	.done .tx b { color: var(--fg2); }
 	.soon { margin: 0 14px 14px; color: var(--fg2); font-size: 14px; }
 	.foot { text-align: center; color: var(--fg3); font-size: 12.5px; margin-top: 18px; }
+	.court { display: flex; align-items: center; gap: 12px; width: 100%; margin: 12px 0 2px; padding: 12px 14px; border-radius: var(--r-lg); text-align: start; color: #fff; background: linear-gradient(150deg, #3b2d57, #1d1a26 75%); box-shadow: var(--shadow); transition: transform 300ms var(--snap); }
+	.court:active { transform: scale(0.98); }
+	.cw { flex: none; width: 66px; height: 66px; border-radius: 18px; background: rgba(255, 255, 255, 0.1); display: grid; place-items: end center; overflow: hidden; }
+	.ct { flex: 1; display: grid; gap: 1px; }
+	.ct small { font-size: 12.5px; color: rgba(255, 255, 255, 0.7); }
+	.ct b { font-size: 19px; }
+	.ct span { font-size: 13px; color: rgba(255, 255, 255, 0.8); line-height: 1.5; }
+	.court i, .thx i { font-style: normal; font-size: 22px; opacity: 0.6; }
+	.journey { margin: 14px 0 6px; padding: 14px 16px; border-radius: 22px; background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep); }
+	.jh { display: flex; align-items: baseline; justify-content: space-between; }
+	.jh h2 { margin: 0; font-size: 19px; }
+	.jh span { font-size: 14px; color: var(--fg2); font-weight: 600; }
+	.jh span b { color: var(--green); font-size: 17px; }
+	.jbar { height: 8px; border-radius: 99px; background: var(--fill); overflow: hidden; margin: 10px 0 6px; }
+	.jbar i { display: block; height: 100%; margin-inline-start: 0; background: var(--green); border-radius: 99px; transition: width 900ms var(--spring); }
+	.journey ol { list-style: none; margin: 0; padding: 0; }
+	.journey li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 0.5px solid var(--sep); }
+	.journey li:first-child { border-top: 0; }
+	.dot { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; background: color-mix(in srgb, var(--c) 16%, transparent); }
+	.ok .dot { background: var(--green); color: #fff; animation: okpop 700ms var(--bounce) both; }
+	@keyframes okpop { from { transform: scale(0.4); } }
+	.nm { flex: 1; display: grid; }
+	.nm b { font-size: 15.5px; position: relative; width: fit-content; }
+	.ok .nm b { color: var(--fg2); }
+	.ok .nm b::after { content: ''; position: absolute; inset-inline: -2px; top: 55%; height: 2px; border-radius: 2px; background: var(--green); transform-origin: right; animation: strike 700ms 200ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+	@keyframes strike { from { transform: scaleX(0); } }
+	.nm small { font-size: 12.5px; color: var(--fg2); }
+	.journey em { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--green); }
+	.cur em { color: var(--c); }
+	.cur .nm b { color: var(--c); }
+	.thx { display: flex; align-items: center; gap: 12px; width: 100%; margin: 10px 0 0; padding: 12px 14px; border-radius: var(--r-lg); text-align: start; background: linear-gradient(150deg, color-mix(in srgb, #e26c34 18%, var(--bg2)), var(--bg2) 70%); box-shadow: 0 0 0 0.5px var(--sep); }
+	.tc { display: flex; gap: 2px; flex: none; }
+	.tt { flex: 1; display: grid; }
+	.tt b { font-size: 16px; }
+	.tt small { font-size: 12.5px; color: var(--fg2); }
 </style>
