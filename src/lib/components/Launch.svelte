@@ -65,9 +65,9 @@
 <style>
 	.scrim { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.6); animation: f 300ms both; }
 	@keyframes f { from { opacity: 0; } }
-	.sheet { position: fixed; z-index: 61; inset: calc(var(--safe-t) + 14px) 0 0; max-width: 520px; margin: 0 auto; display: grid; grid-template-rows: minmax(130px, 34%) minmax(0, 1fr) auto; overflow: hidden; border-radius: 30px 30px 0 0; background: #1d1c1b; color: #f7f3ea; box-shadow: 0 -20px 70px -10px rgba(0, 0, 0, 0.7); animation: up var(--spring-d) var(--spring) both; }
+	.sheet { position: fixed; z-index: 61; inset: calc(var(--safe-t) + 14px) 0 0; max-width: 520px; margin: 0 auto; display: grid; grid-template-rows: minmax(130px, 43%) minmax(0, 1fr) auto; overflow: hidden; border-radius: 30px 30px 0 0; background: #1d1c1b; color: #f7f3ea; box-shadow: 0 -20px 70px -10px rgba(0, 0, 0, 0.7); animation: up var(--spring-d) var(--spring) both; }
 	@keyframes up { from { transform: translateY(105%); } }
-	.hero { position: relative; overflow: hidden; background: #0b1440; }
+	.hero { position: relative; overflow: hidden; background: #171412; }
 	.hero canvas { display: block; width: 100%; height: 100%; }
 	.in { width: 100%; height: 100%; animation: in 420ms ease-out both; }
 	@keyframes in { from { filter: brightness(3); transform: scale(1.06); } }
