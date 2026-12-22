@@ -88,7 +88,7 @@ sw.addEventListener('periodicsync', (e) => {
 			await markNotified(c.id);
 		}
 		/* مادة امتحانها خلص مابنبعتش عنها */
-		const u = (await fresh(new URL('data/updates.json', sw.registration.scope).href)).filter((x) => { const i = x.item ? findItem(x.item) : undefined; return !i || new Date(i.s.exam).getTime() + 2 * 3600_000 > Date.now(); });
+		const u = (await fresh(new URL('data/updates.json', sw.registration.scope).href)).filter((x) => { if (x.big) return false; const i = x.item ? findItem(x.item) : undefined; return !i || new Date(i.s.exam).getTime() + 2 * 3600_000 > Date.now(); });
 		if (!u.length) return;
 		const h = headline(u);
 		await sw.registration.showNotification(h.title, { ...opt(h.body, 'dofaa-updates'), data: { tab: 'study' } });

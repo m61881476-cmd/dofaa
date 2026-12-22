@@ -27,7 +27,7 @@
 	import { examCard, focusCard, newsCard, notice, endsAt, notified, markNotified, saveName } from '#lib/brief.ts';
 	import { load, save } from '#lib/store.ts';
 	import { now as clock, nowMs } from '#lib/clock.ts';
-	import { examToday } from '#lib/plan.ts';
+	import { examToday, hoursLeft } from '#lib/plan.ts';
 	import Settings from './Settings.svelte';
 	import WhatsNew from './WhatsNew.svelte';
 	import Launch from './Launch.svelte';
@@ -106,7 +106,7 @@
 		const news = async () => {
 			/* يوم الامتحان مفيش أخبار: مادة النهارده وبس */
 			if (examToday(clock())) return;
-			const u = (await fresh(new URL(asset('data/updates.json'), location.href).href).catch(() => [])).filter(current);
+			const u = (await fresh(new URL(asset('data/updates.json'), location.href).href).catch(() => [])).filter((x) => !x.big && current(x)); /* الإطلاق ليه الشيت بتاعه */
 			const c = newsCard(u);
 			if (!c) return;
 			app.cards.push(c);
@@ -131,7 +131,7 @@
 		/* الإطلاق الكبير بيظهر مرة في كل فتحة (لحد ما تدوس عليه)، وبعده الجديد العادي */
 		const later: string[] = [];
 		/* شيت الجديد: أول ما التطبيق يفتح، وكل ما ترجعله، لحد ما تدوس «تمام» */
-		const sheet = async () => { if (app.whatsNew.length || app.launch || examToday(clock())) return; const p = (await pending(new URL(asset('data/updates.json'), location.href).href).catch(() => [])).filter(current); const big = p.find((u) => u.big && !later.includes(u.id)), rest = p.filter((u) => !u.big); if (app.whatsNew.length || app.launch) return; if (big) { later.push(big.id); app.launch = big; } else if (rest.length) app.whatsNew = rest; };
+		const sheet = async () => { if (app.whatsNew.length || app.launch) return; const day = examToday(clock()); if (day && hoursLeft(day, clock()) <= 0) return; const p = (await pending(new URL(asset('data/updates.json'), location.href).href).catch(() => [])).filter(current); const big = p.find((u) => u.big && !later.includes(u.id)), rest = p.filter((u) => !u.big); if (app.whatsNew.length || app.launch) return; if (big) { later.push(big.id); app.launch = big; } else if (rest.length && !day) app.whatsNew = rest; };
 		untrack(() => { sheet(); check(); news(); brief(); }); // من غير untrack قفل الشيت بيشغّل ده تاني فيرجع يظهر
 		const v = () => { if (!document.hidden) { sheet(); check(); news(); brief(); } };
 		document.addEventListener('visibilitychange', v);

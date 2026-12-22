@@ -27,6 +27,8 @@
 		id = requestAnimationFrame(tick);
 		return { destroy: () => cancelAnimationFrame(id) };
 	}
+	/* دوسة على اللقطات بتعدّيها */
+	const skip = () => { if (!ride) ride = true; };
 	const hide = () => { app.launch = null; ride = false; };
 	const done = () => { if (u) ack([u.id]); hide(); };
 	function go() {
@@ -40,40 +42,42 @@
 
 {#if u?.big}
 	<div class="scrim" role="presentation"></div>
-	<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="launch-t">
+	<div class="sheet" class:full={!ride} role="dialog" aria-modal="true" aria-labelledby="launch-t">
 		<div class="hero">
-			{#if ride}<div class="in"><Ride from={1.4} /></div>{:else}<canvas use:cuts aria-hidden="true"></canvas>{/if}
+			{#if ride}<div class="in"><Ride from={1.4} /></div>{:else}<canvas use:cuts onclick={skip} aria-hidden="true"></canvas>{/if}
 			<button class="x" onclick={done} aria-label="اقفل"><svg viewBox="0 0 20 20" width="17" height="17"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" /></svg></button>
 		</div>
-		<div class="tx">
+		{#if ride}<div class="tx">
 			<span class="tag" style="--i:0">{u.big.gift ? 'هدية' : 'جديد'}</span>
 			<h2 id="launch-t" style="--i:1">{u.title}</h2>
 			<p style="--i:2">{u.body}</p>
 			<ul>
 				{#each u.big.points as p, k (p.text)}
-					<li style="--i:{k + 3}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={ICON[p.icon]} fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg><span>{p.text}</span></li>
+					<li style="--i:{k * 2 + 4}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={ICON[p.icon]} pathLength="1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg><span>{p.text}</span></li>
 				{/each}
 			</ul>
 		</div>
 		<div class="act">
 			<button class="go" onclick={go}>{u.big.cta ?? 'يلا نجرّب'}</button>
 			<button class="later" onclick={hide}>بعدين</button>
-		</div>
+		</div>{/if}
 	</div>
 {/if}
 
 <style>
 	.scrim { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.6); animation: f 300ms both; }
 	@keyframes f { from { opacity: 0; } }
-	.sheet { position: fixed; z-index: 61; inset: calc(var(--safe-t) + 14px) 0 0; max-width: 520px; margin: 0 auto; display: grid; grid-template-rows: minmax(130px, 43%) minmax(0, 1fr) auto; overflow: hidden; border-radius: 30px 30px 0 0; background: #1d1c1b; color: #f7f3ea; box-shadow: 0 -20px 70px -10px rgba(0, 0, 0, 0.7); animation: up var(--spring-d) var(--spring) both; }
+	.sheet { position: fixed; z-index: 61; inset: calc(var(--safe-t) + 14px) 0 0; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; border-radius: 30px 30px 0 0; background: #1d1c1b; color: #f7f3ea; box-shadow: 0 -20px 70px -10px rgba(0, 0, 0, 0.7); animation: up var(--spring-d) var(--spring) both; }
 	@keyframes up { from { transform: translateY(105%); } }
-	.hero { position: relative; overflow: hidden; background: #171412; }
+	.hero { position: relative; flex: none; height: 43%; min-height: 130px; overflow: hidden; background: #171412; transition: height 760ms var(--spring); }
+	.full .hero { height: 100%; }
+	.full .hero canvas { cursor: pointer; }
 	.hero canvas { display: block; width: 100%; height: 100%; }
 	.in { width: 100%; height: 100%; animation: in 420ms ease-out both; }
 	@keyframes in { from { filter: brightness(3); transform: scale(1.06); } }
 	.x { position: absolute; top: 14px; inset-inline-end: 14px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(20, 18, 24, 0.72); transition: transform 300ms var(--snap); }
 	.x:active { transform: scale(0.9); }
-	.tx { overflow: auto; padding: 18px 22px 12px; }
+	.tx { flex: 1; min-height: 0; overflow: auto; padding: 18px 22px 12px; }
 	.tx > *, li { animation: tx 620ms calc(180ms + var(--i, 0) * 70ms) var(--spring) both; }
 	ul { animation: none !important; }
 	@keyframes tx { from { opacity: 0; transform: translateY(14px); } }
@@ -83,11 +87,15 @@
 	ul { list-style: none; margin: 13px 0 0; padding: 0; display: grid; gap: 10px; }
 	li { display: grid; grid-template-columns: 24px 1fr; gap: 13px; font-size: 15.5px; line-height: 1.5; }
 	li svg { color: #f0a582; margin-top: 2px; }
-	.act { display: grid; gap: 9px; padding: 12px 20px calc(var(--safe-b) + 16px); box-shadow: 0 -18px 18px -6px #1d1c1b; position: relative; }
+	li svg path { stroke-dasharray: 1; animation: ink 900ms calc(420ms + var(--i, 0) * 70ms) ease-out both; }
+	@keyframes ink { from { stroke-dashoffset: 1; } }
+	.act { flex: none; animation: tx 620ms 760ms var(--spring) both; display: grid; gap: 9px; padding: 12px 20px calc(var(--safe-b) + 16px); box-shadow: 0 -18px 18px -6px #1d1c1b; position: relative; }
 	.act button { height: 52px; border-radius: 99px; font-size: 17px; font-weight: 700; transition: transform 300ms var(--snap); }
 	.act button:active { transform: scale(0.97); }
-	.go { background: #f7f3ea; color: #1d1c1b; }
+	.go { position: relative; overflow: hidden; background: #f7f3ea; color: #1d1c1b; }
+	.go::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(217, 119, 87, 0.35) 50%, transparent 62%); transform: translateX(-100%); animation: shine 3.4s 1.8s ease-in-out infinite; }
+	@keyframes shine { 35%, 100% { transform: translateX(100%); } }
 	.later { background: #35322f; color: #f7f3ea; }
-	@media (prefers-reduced-motion: reduce) { .tx > *, li, .in { animation: none; } }
-	:global([data-calm]) .tx > *, :global([data-calm]) li, :global([data-calm]) .in { animation: none; }
+	@media (prefers-reduced-motion: reduce) { .hero { transition: none; } .tx > *, li, li svg path, .act, .go::after, .in { animation: none; } }
+	:global([data-calm]) .tx > *, :global([data-calm]) li, :global([data-calm]) li svg path, :global([data-calm]) .act, :global([data-calm]) .go::after, :global([data-calm]) .in { animation: none; }
 </style>
