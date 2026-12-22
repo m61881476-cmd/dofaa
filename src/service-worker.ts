@@ -4,6 +4,7 @@
 /// <reference lib="webworker" />
 /* بيخلي دُفعة تشتغل من غير نت: أول فتحة بتنزّل كل حاجة، وبعدها كله من الموبايل.
    وكمان بيستقبل الإشعارات (push) ويحط الرقم الأحمر على الأيقونة. */
+import { findItem } from '#lib/finals.ts';
 import { immutable, assets } from '$app/manifest';
 import { version } from '$app/env';
 import { fresh, headline } from '#lib/updates.ts';
@@ -86,7 +87,8 @@ sw.addEventListener('periodicsync', (e) => {
 			await sw.registration.showNotification(n.title, opt(n.body, 'dofaa-brief'));
 			await markNotified(c.id);
 		}
-		const u = await fresh(new URL('data/updates.json', sw.registration.scope).href);
+		/* مادة امتحانها خلص مابنبعتش عنها */
+		const u = (await fresh(new URL('data/updates.json', sw.registration.scope).href)).filter((x) => { const i = x.item ? findItem(x.item) : undefined; return !i || new Date(i.s.exam).getTime() + 2 * 3600_000 > Date.now(); });
 		if (!u.length) return;
 		const h = headline(u);
 		await sw.registration.showNotification(h.title, { ...opt(h.body, 'dofaa-updates'), data: { tab: 'study' } });
