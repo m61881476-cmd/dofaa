@@ -76,7 +76,7 @@
 				{:else}
 					<div class="sc news" aria-hidden="true">
 						<div class="studio"><span class="live">● LIVE</span><svg class="globe" viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" /><ellipse cx="30" cy="30" rx="10" ry="24" /><path d="M6 30h48M10 18h40M10 42h40" /></svg><b class="head">نشرة {subj.short}</b></div>
-						<div class="bar"><span class="tag">عاجل</span><div class="run"><span>{ticker}</span><span>{ticker}</span></div></div>
+						<div class="bar"><span class="tag">عاجل</span><div class="run"><div class="mv"><span>{ticker}</span><span>{ticker}</span></div></div></div>
 					</div>
 				{/if}
 			</div>
@@ -164,8 +164,8 @@
 	.bar { display: flex; height: 38px; background: #fff; color: #111; font-weight: 800; font-size: 14px; transform: translateY(100%); animation: up .4s .25s forwards; }
 	.tag { flex: none; display: flex; align-items: center; padding: 0 14px; background: #d70015; color: #fff; font-size: 15px; }
 	.run { flex: 1; overflow: hidden; display: flex; align-items: center; white-space: nowrap; }
-	.run span { display: inline-block; padding-left: 20px; animation: run 14s linear infinite; }
-	@keyframes run { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+	.mv { display: flex; width: max-content; animation: run 16s linear infinite; will-change: transform; } .mv span { padding-inline-end: 24px; }
+	@keyframes run { from { transform: translateX(0); } to { transform: translateX(50%); } }
 	/* آخر الترم */
 	.party > i { position: absolute; top: -12px; left: var(--x); width: 8px; height: 12px; background: var(--c); border-radius: 2px; animation: fall 2.6s calc(var(--k) * .08s) linear infinite; }
 	@keyframes fall { to { transform: translateY(190px) rotate(540deg); } }
