@@ -1,4 +1,6 @@
 {
   "_": "المادة جاهزة ولا لسه: true لما الخطة والمحاكاة والأسئلة المتوقعة يترفعوا. الكارت اللي فوق الشات بيقرا من هنا.",
-  "ready": { "prod": true, "law": false, "mkt": false, "stat": false, "eco": false }
+  "_n": "notify: true بس لما محمد يوافق إن الإشعارات تتبعت للطلبة.",
+  "notify": false,
+  "ready": { "prod": true, "law": true, "mkt": false, "stat": false, "eco": false }
 }

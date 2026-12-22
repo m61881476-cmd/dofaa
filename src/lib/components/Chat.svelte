@@ -3,7 +3,7 @@
 <script lang="ts">
 	import Character from './Character.svelte';
 	import Think from './Think.svelte';
-	import { reply, welcome, typingMs, START, parts, plain, THINK_LINES, type Who, type Reply, type Action, type Step } from '#lib/chat.ts';
+	import { welcome, typingMs, start, parts, plain, THINK_LINES, type Who, type Reply, type Action, type Step } from '#lib/chat.ts';
 	import { xp, levelOf } from '#lib/xp.svelte.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { lectures } from '#lib/lectures.svelte.ts';
@@ -12,6 +12,12 @@
 	import BriefCard from './BriefCard.svelte';
 	import * as notify from '#lib/notify.ts';
 	import type { Card, Bullet } from '#lib/brief.ts';
+	import { answer, type Block } from '#lib/ask.ts';
+	import { now } from '#lib/clock.ts';
+	import { fileUrl } from '#lib/url.ts';
+	import { shareWa } from '#lib/share.ts';
+
+	const readFile = async (f: string): Promise<Block[]> => { const r = await fetch(fileUrl(f)); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
 
 	type Msg = {
 		id: number; who: 'me' | Who; text: string; words?: number;
@@ -32,7 +38,10 @@
 	const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const persist = () => saveSession('chat', msgs.slice(-80).map((m) => ({ ...m, words: undefined, thinking: undefined, fresh: undefined })));
 
+	/* أول ما تفتح: الكارت اللي فوق هو المهم، فمابننزلش تحت غير لما تبدأ تتكلم */
+	let talked = msgs.some((m) => m.who === 'me');
 	function bottom(smooth = true) {
+		if (!talked) return;
 		requestAnimationFrame(() => list?.scrollTo({ top: list.scrollHeight, behavior: smooth && !reduce() ? 'smooth' : 'auto' }));
 	}
 
@@ -104,7 +113,7 @@
 	let voiceTurn = false;
 	export async function send(text: string) {
 		while (busy) await sleep(120);
-		busy = true;
+		busy = true; talked = true;
 		voiceTurn = voice.phase !== 'off';
 		const me: Msg = { id: ++id, who: 'me', text, st: 'sending' };
 		msgs.push(me);
@@ -112,7 +121,7 @@
 		await sleep(reduce() ? 0 : 650);
 		const mine = msgs.find((x) => x.id === me.id);
 		if (mine) mine.st = 'seen';
-		const r = reply(text, { name: firstName(app.name), xp: xp.xp, level: levelOf(xp.xp).cur.name, streak: xp.liveStreak, track: app.track, lectures: lectures.list.length });
+		const r = await answer(text, { now: now(), name: firstName(app.name), xp: xp.xp, level: levelOf(xp.xp).cur.name, streak: xp.liveStreak, track: app.track, lectures: lectures.list.length }, readFile);
 		if (r.reaction) {
 			await sleep(450);
 			const m = msgs.find((x) => x.id === me.id);
@@ -129,19 +138,21 @@
 
 	function act(to: Action) {
 		if (to === 'record') app.recorder = true;
+		else if (to.startsWith('item:')) { app.openItem = to.slice(5); app.tab = 'study'; }
+		else if (to === 'wa:plan' || to === 'wa:essay') shareWa(to.slice(3) as 'plan' | 'essay', app.track, now());
 		else if (to === 'profile') app.profile = true;
 		else if (to === 'menu') app.menu = true;
 		else if (to === 'track:reg' || to === 'track:ext') {
 			app.setTrack(to === 'track:reg' ? 'reg' : 'ext');
-			app.queue.push({ who: 'sanad', text: `تمام ✓ سجلتك <b>${to === 'track:reg' ? 'انتظام' : 'انتساب'}</b>، وكل إجاباتي هتبقى على مسارك. اسألني تاني 👇`, follow: START.slice(1, 4) });
-		} else app.tab = to;
+			app.queue.push({ who: 'sanad', text: `تمام ✓ سجلتك <b>${to === 'track:reg' ? 'انتظام' : 'انتساب'}</b>، وكل إجاباتي هتبقى على مسارك. اسألني تاني 👇`, follow: start(now()).slice(0, 3) });
+		} else app.tab = to as 'study' | 'lectures';
 	}
 
 	/* رسايل جاية من برا الشات (بعد التسجيل، أو محاضرة جهزت، أو تغيير المسار) */
 	$effect(() => {
 		if (!app.queue.length || typing || busy) return;
 		const r = app.queue.shift()!;
-		busy = true;
+		busy = true; talked = true;
 		say(r).then(() => (busy = false));
 	});
 	/* كروت الرسايل (بعد الامتحان، الجديد): 3 نقط صغيرين وبعدين الكارت كله مرة واحدة */
@@ -161,6 +172,7 @@
 	});
 	function openB(b: Bullet) {
 		if (b.item) { app.openItem = b.item; app.tab = 'study'; }
+		else if (b.ask) send(b.ask);
 		else if (b.tab) app.tab = b.tab;
 	}
 	/* كارت المادة: × بيخبيه لحد ما حالته تتغير (مادة جديدة، أو بقت جاهزة) */
@@ -188,7 +200,7 @@
 		bottom(false);
 		if (msgs.length) return;
 		busy = true;
-		(async () => { await sleep(400); for (const w of welcome(firstName(app.name))) await say(w); busy = false; })();
+		(async () => { await sleep(400); for (const w of welcome(firstName(app.name), now())) await say(w); busy = false; })();
 	});
 
 	/** الكلام لحد الكلمة اللي وصلها، بقطعه العريضة */
@@ -208,14 +220,14 @@
 	}
 	const last = $derived(msgs[msgs.length - 1]);
 	const lastMe = $derived(msgs.findLast((x) => x.who === 'me')?.id);
-	const chips = $derived(!last ? START : last.who === 'me' ? [] : last.follow?.length ? last.follow : START);
+	const chips = $derived(!last ? start(now()) : last.who === 'me' ? [] : last.follow?.length ? last.follow : start(now()));
 	/* أول رسالة في كل مجموعة بتاخد اسم الشخصية فوقها */
 	const firstOf = (i: number) => i === 0 || msgs[i - 1].who !== msgs[i].who || !!msgs[i - 1].card;
 </script>
 
 <div class="list" bind:this={list} aria-live="polite">
 	{#if app.focus && hidden !== app.focus.id}
-		<div class="cardrow pin"><BriefCard card={app.focus} fresh={freshFocus} onopen={openB} onclose={hideFocus} onnotify={() => bellFocus()} /></div>
+		<div class="cardrow pin"><BriefCard card={app.focus} fresh={freshFocus} onopen={openB} onclose={hideFocus} onnotify={() => bellFocus()} done={xp.done} /></div>
 	{/if}
 	{#each msgs as m, i (m.id)}
 		{#if m.card}

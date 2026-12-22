@@ -6,6 +6,7 @@ export type Exam = {
 	id: string; title: string; head: string[]; rules: string[]; parts: Part[]; essay: { q: string[]; answer: string[] };
 	/** كلمة بتتضاف لـ«اشرحلي سؤال N» عشان سند يعرف الامتحان */ tag?: string;
 	nm?: string; tf?: [string, string]; mcq?: string; essayFirst?: boolean; essayH?: string; essayPts?: number;
+	/** تدريب من غير مقالي */ noEssay?: boolean;
 };
 
 const N = 'لا شيء مما سبق';
@@ -121,5 +122,6 @@ export const ACC_A: Exam = {
 import { PROD_A } from './prod-a.ts';
 import { PROD_B } from './prod-b.ts';
 import { PROD_C } from './prod-c.ts';
-export { PROD_A, PROD_B, PROD_C };
-export const EXAMS: Record<string, Exam> = { 'acc-a': ACC_A, 'prod-a': PROD_A, 'prod-b': PROD_B, 'prod-c': PROD_C };
+import { PROD_T } from './prod-t.ts';
+export { PROD_A, PROD_B, PROD_C, PROD_T };
+export const EXAMS: Record<string, Exam> = { 'acc-a': ACC_A, 'prod-a': PROD_A, 'prod-b': PROD_B, 'prod-c': PROD_C, 'prod-t': PROD_T };

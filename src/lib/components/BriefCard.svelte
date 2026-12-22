@@ -2,8 +2,10 @@
      فوقه خط «جديد» والوقت، زي رسايل الصبح. الرسومات بتاعتنا (SVG). -->
 <script lang="ts">
 	import type { Card, Bullet } from '#lib/brief.ts';
-	let { card, fresh = false, onopen, onclose, onnotify }: { card: Card; fresh?: boolean; onopen?: (b: Bullet) => void; onclose?: () => void; onnotify?: () => void } = $props();
+	let { card, fresh = false, onopen, onclose, onnotify, done = [] }: { card: Card; done?: string[]; fresh?: boolean; onopen?: (b: Bullet) => void; onclose?: () => void; onnotify?: () => void } = $props();
 
+	const steps = $derived(card.bullets.filter((b) => b.item));
+	const all = $derived(steps.length), ticks = $derived(steps.filter((b) => done.includes(b.item!)).length);
 	const time = $derived.by(() => {
 		const d = new Date(card.at), n = new Date();
 		const t = d.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
@@ -24,6 +26,7 @@
 	{#if card.tag}
 		<div class="top"><span class="tag" style="--c:{card.color ?? '#d97757'}">{card.tag}</span>{#if card.status}<span class="st {card.status}">{card.status === 'ready' ? 'جاهز ✓' : 'بيتجهز…'}</span>{/if}</div>
 	{/if}
+	{#if ticks}<div class="pg" aria-label="خلصت {ticks} من {all}"><i style="--w:{ticks / all}"></i><small>{ticks === all ? 'قفلت كله 🔥' : `قفلت ${ticks} من ${all}`}</small></div>{/if}
 	<svg class="art" viewBox="0 0 120 84" width="104" height="73" aria-hidden="true">
 		{#if card.art === 'done'}
 			<!-- ورقة امتحان عليها سطور، وعلامة صح في دايرة -->
@@ -39,6 +42,20 @@
 			<path class="ln a2" pathLength="1" d="M94 54c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z" />
 			<path class="ln a3" pathLength="1" d="M24 52c1 5 3 7 8 8-5 1-7 3-8 8-1-5-3-7-8-8 5-1 7-3 8-8Z" />
 			<path class="ln a4" pathLength="1" d="M14 80c30-3 62-3 92 0" />
+		{:else if card.art === 'sun'}
+			<!-- شمس طالعة من ورا كتابين -->
+			<path class="fill sun" d="M42 48a18 18 0 0 1 36 0Z" />
+			<path class="ln a1" pathLength="1" d="M42 48a18 18 0 0 1 36 0" />
+			<path class="ln a2" pathLength="1" d="M60 22v-9M41 30l-6-7M79 30l6-7M33 45l-9-2M87 45l9-2" />
+			<path class="ln a3" pathLength="1" d="M24 49c24-2 48-2 72 0 1 4 1 8 0 12-24 1-48 1-72 0-1-4-1-8 0-12Z" />
+			<path class="ln a4" pathLength="1" d="M30 62c-1 4-1 8 0 13 21 1 42 1 62 0M34 55h22" />
+		{:else if card.art === 'moon'}
+			<!-- هلال ونجوم فوق كتاب مفتوح -->
+			<path class="fill moon" d="M66 8c-14 2-20 14-15 25 4 9 14 13 23 9-6 0-13-4-15-12-2-9 1-17 7-22Z" />
+			<path class="ln a1" pathLength="1" d="M66 8c-14 2-20 14-15 25 4 9 14 13 23 9-6 0-13-4-15-12-2-9 1-17 7-22Z" />
+			<path class="ln a2" pathLength="1" d="M88 14v8M84 18h8M30 24v6M27 27h6" />
+			<path class="ln a3" pathLength="1" d="M60 58c-10-5-24-6-38-4v20c14-2 28-1 38 4 10-5 24-6 38-4V54c-14-2-28-1-38 4Z" />
+			<path class="ln a4" pathLength="1" d="M60 58v20" />
 		{:else if card.art === 'flag'}
 			<!-- علم على تل: وصلت -->
 			<path class="fill" d="M62 12c10 2 18-3 28 0v20c-10-3-18 2-28 0Z" />
@@ -61,7 +78,7 @@
 		<ul>
 			{#each card.bullets as b}
 				<li>
-					{#if b.item || b.tab}<button class="bt" onclick={() => onopen?.(b)}>{b.t}</button>{:else}<b class="bt plain">{b.t}</b>{/if}
+					{#if b.item || b.tab || b.ask}<button class="bt" onclick={() => onopen?.(b)}>{b.t}</button>{#if b.item && done.includes(b.item)}<em class="ok">✓ خلصت</em>{/if}{:else}<b class="bt plain">{b.t}</b>{/if}
 					<span>{b.d}</span>
 				</li>
 			{/each}
@@ -90,6 +107,12 @@
 	.art { display: block; margin: 0 0 10px; color: var(--fg); }
 	.ln { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 	.fill { fill: #7fae8f; opacity: 0.9; }
+	.fill.sun { fill: #e8a15c; } .fill.moon { fill: #e9c46a; }
+	.ok { margin-inline-start: 8px; font-style: normal; font-size: 13px; font-weight: 600; color: #2f8a4e; }
+	.pg { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+	.pg i { flex: 1; height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--fill), var(--fill)); position: relative; overflow: hidden; }
+	.pg i::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #34c759; transform-origin: right; transform: scaleX(var(--w)); transition: transform 600ms var(--spring); }
+	.pg small { font-size: 13px; font-weight: 600; color: var(--fg2); }
 	.draw .ln { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ink 700ms ease-out forwards; }
 	.draw .a2 { animation-delay: 300ms; } .draw .a3 { animation-delay: 550ms; } .draw .a4 { animation-delay: 800ms; }
 	.draw .fill { opacity: 0; animation: tint 500ms ease-out 900ms forwards; }

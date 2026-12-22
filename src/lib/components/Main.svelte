@@ -26,6 +26,8 @@
 	import { findItem, SUBJECTS } from '#lib/finals.ts';
 	import { examCard, focusCard, newsCard, notice, endsAt, notified, markNotified, saveName } from '#lib/brief.ts';
 	import { load, save } from '#lib/store.ts';
+	import { now as clock, nowMs } from '#lib/clock.ts';
+	import { examToday } from '#lib/plan.ts';
 	import Settings from './Settings.svelte';
 	import WhatsNew from './WhatsNew.svelte';
 	import Launch from './Launch.svelte';
@@ -34,7 +36,7 @@
 	import { voice } from '#lib/voice.svelte.ts';
 
 	let chat: Chat | undefined = $state();
-	const menuGroups = menu();
+	const menuGroups = $derived.by(() => { void app.menu; return menu(clock()); });
 	let openG = $state(0);
 	let toast = $state('');
 	let settings = $state(false);
@@ -99,8 +101,12 @@
 			}
 		};
 		/* الجديد في الامتحانات: كارت «جديد في دُفعة» في الشات، ولو التطبيق في الخلفية يجيلك إشعار */
+		/* جديد مادة امتحانها خلص مالوش لازمة */
+		const current = (u: { item?: string }) => { const f = u.item ? findItem(u.item) : undefined; return !f || new Date(f.s.exam).getTime() + 2 * 3600_000 > nowMs(); };
 		const news = async () => {
-			const u = await fresh(new URL(asset('data/updates.json'), location.href).href).catch(() => []);
+			/* يوم الامتحان مفيش أخبار: مادة النهارده وبس */
+			if (examToday(clock())) return;
+			const u = (await fresh(new URL(asset('data/updates.json'), location.href).href).catch(() => [])).filter(current);
 			const c = newsCard(u);
 			if (!c) return;
 			app.cards.push(c);
@@ -112,8 +118,8 @@
 			const r = await fetch(new URL(asset('data/focus.json'), location.href).href, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
 			if (r?.ready) { ready = r.ready; save('focusReady', ready); }
 			/* ?at=2026-12-22T12:30 بيعرض الكارت كأن الوقت ده، للتجربة */
-			const at = Date.parse(new URLSearchParams(location.search).get('at') ?? '');
-			const c = focusCard(firstName(app.name), ready, Number.isNaN(at) ? Date.now() : at);
+			notify.setQuiet(r ? r.notify !== true : null);
+			const c = focusCard(firstName(app.name), ready, nowMs(), app.track);
 			if (c) c.ask = notify.isStandalone() && notify.state() === 'default';
 			app.focus = c;
 			if (c?.id.startsWith('after-')) markNotified('done-' + c.id.split('-')[1]);
@@ -125,7 +131,7 @@
 		/* الإطلاق الكبير بيظهر مرة في كل فتحة (لحد ما تدوس عليه)، وبعده الجديد العادي */
 		const later: string[] = [];
 		/* شيت الجديد: أول ما التطبيق يفتح، وكل ما ترجعله، لحد ما تدوس «تمام» */
-		const sheet = async () => { if (app.whatsNew.length || app.launch) return; const p = (await pending(new URL(asset('data/updates.json'), location.href).href).catch(() => [])).filter((u) => { const f = u.item ? findItem(u.item) : undefined; return !f || new Date(f.s.exam).getTime() + 2 * 3600_000 > Date.now(); }); const big = p.find((u) => u.big && !later.includes(u.id)), rest = p.filter((u) => !u.big); if (app.whatsNew.length || app.launch) return; if (big) { later.push(big.id); app.launch = big; } else if (rest.length) app.whatsNew = rest; };
+		const sheet = async () => { if (app.whatsNew.length || app.launch || examToday(clock())) return; const p = (await pending(new URL(asset('data/updates.json'), location.href).href).catch(() => [])).filter(current); const big = p.find((u) => u.big && !later.includes(u.id)), rest = p.filter((u) => !u.big); if (app.whatsNew.length || app.launch) return; if (big) { later.push(big.id); app.launch = big; } else if (rest.length) app.whatsNew = rest; };
 		untrack(() => { sheet(); check(); news(); brief(); }); // من غير untrack قفل الشيت بيشغّل ده تاني فيرجع يظهر
 		const v = () => { if (!document.hidden) { sheet(); check(); news(); brief(); } };
 		document.addEventListener('visibilitychange', v);

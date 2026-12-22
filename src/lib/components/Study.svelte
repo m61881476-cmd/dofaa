@@ -5,13 +5,16 @@
 	import Reader from './Reader.svelte';
 	import Quiz from './Quiz.svelte';
 	import News from './News.svelte';
+	import Essay from './Essay.svelte';
+	import Plan from './Plan.svelte';
+	import { now as clock, nowMs } from '#lib/clock.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { asset } from '$app/paths';
 	import { SUBJECTS, nextExam, daysLeft, whenText, dateText, findItem, type Item, type Subject } from '#lib/finals.ts';
 	import { xp } from '#lib/xp.svelte.ts';
 
-	const next = nextExam();
-	const left = next ? daysLeft(next.exam) : 0;
+	const next = nextExam(clock());
+	const left = next ? daysLeft(next.exam, clock()) : 0;
 	let openId = $state<string | null>(next?.id ?? null);
 	async function showNew() {
 		const r = await fetch(asset('data/updates.json'), { cache: 'no-store' }).catch(() => null);
@@ -20,15 +23,15 @@
 	}
 	let view = $state<{ s: Subject; i: Item } | null>(null);
 	$effect(() => { app.viewing = !!view; return () => { app.viewing = false; }; });
-	let now = $state(Date.now());
-	$effect(() => { const t = setInterval(() => (now = Date.now()), 1000); return () => clearInterval(t); });
+	let now = $state(nowMs());
+	$effect(() => { const t = setInterval(() => (now = nowMs()), 1000); return () => clearInterval(t); });
 
 	const ms = $derived(next ? Math.max(0, new Date(next.exam).getTime() - now) : 0);
 	const hh = $derived(Math.floor(ms / 3600_000) % 24), mm = $derived(Math.floor(ms / 60_000) % 60), ss = $derived(Math.floor(ms / 1000) % 60);
 	const dd = $derived(Math.floor(ms / 86_400_000));
 	const pad = (n: number) => String(n).padStart(2, '0');
 	const cheer = $derived(
-		left <= 0 ? 'النهارده الامتحان! بص بصة خفيفة وادخل وإنت واثق 💪'
+		left <= 0 ? ms <= 0 ? 'الامتحان شغال دلوقتي 🤍 ركّز في ورقتك.' : 'النهارده الامتحان. امشي على الخطوات دي وادخل وإنت هادي 💪'
 			: left === 1 ? 'بكرة الامتحان! راجع المراجعة النهائية ونام بدري 🤍'
 			: left <= 3 ? 'قربنا خالص 🔥 ركّز على المراجعة النهائية والامتحان المتوقع.'
 			: 'لسه في وقت، بس نبدأ من دلوقتي 📚 حتة كل يوم.'
@@ -41,7 +44,7 @@
 	}
 	/* «افتحه» من شيت الجديد بيفتح الحاجة على طول */
 	$effect(() => { const id = app.openItem; if (!id) return; app.openItem = ''; const f = findItem(id); if (f) go(f.s, f.i); });
-	const ICON: Record<Item['kind'], string> = { read: '📖', exam: '🎯', paper: '📝', quiz: '✅' };
+	const ICON: Record<Item['kind'], string> = { read: '📖', exam: '🎯', paper: '📝', quiz: '✅', essay: '✍️' };
 </script>
 
 <div class="page">
@@ -67,6 +70,8 @@
 		</div>
 	{/if}
 
+	{#if next}<Plan subject={next} />{/if}
+
 	<div class="h2row rise" style="--i:2">
 		<h2>{next ? `امتحانك الجاي: ${next.short}` : 'المراجعات'}</h2>
 		<button class="new" onclick={showNew}>✨ الجديد</button>
@@ -74,7 +79,7 @@
 	<div class="subjects">
 		{#each SUBJECTS.filter((x) => !next || x.id === next.id) as s, k (s.id)}
 			{@const p = progress(s)}
-			{@const d = daysLeft(s.exam)}
+			{@const d = daysLeft(s.exam, clock())}
 			<div class="subj rise" class:open={openId === s.id} style="--i:{k + 3};--c:{s.color}">
 				<button class="s-head" onclick={() => (openId = openId === s.id ? null : s.id)} aria-expanded={openId === s.id}>
 					<span class="ring" style="--p:{p}"><span>{s.emoji}</span></span>
@@ -106,7 +111,8 @@
 	<p class="foot">علّم ✓ على أي حاجة خلصتها عشان تاخد XP وتقفل المادة 🏅</p>
 </div>
 
-{#if view && (view.i.kind === 'paper' || view.i.kind === 'quiz')}<Quiz item={view.i} subject={view.s} onclose={() => (view = null)} />
+{#if view?.i.kind === 'essay'}<Essay item={view.i} subject={view.s} onclose={() => (view = null)} />
+{:else if view && (view.i.kind === 'paper' || view.i.kind === 'quiz')}<Quiz item={view.i} subject={view.s} onclose={() => (view = null)} />
 {:else if view?.i.kind === 'read'}<Reader item={view.i} subject={view.s} onclose={() => (view = null)} />
 {:else if view}<Viewer item={view.i} subject={view.s} onclose={() => (view = null)} />{/if}
 

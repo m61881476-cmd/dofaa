@@ -33,7 +33,7 @@
 	function pick(n: number, i: number) {
 		if (!live || n in st.p) return;
 		st.p[n] = i;
-		if (Object.keys(st.p).length === all.length && !st.paid) { st.paid = true; xp.add(10 + Math.round((score / max) * 20), `خلّصت ${ex.title.split(' · ')[0]}: ${score}/${max}`, 'exam'); }
+		if (Object.keys(st.p).length === all.length && !st.paid) { st.paid = true; if (!xp.done.includes(item.id)) xp.toggleDone(item.id, subject.items.map((x) => x.id)); xp.add(10 + Math.round((score / max) * 20), `خلّصت ${ex.title.split(' · ')[0]}: ${score}/${max}`, 'exam'); }
 		save(KEY, st);
 	}
 	function reset() { st = { p: {}, paid: st.paid }; save(KEY, st); document.querySelector('.quiz article')?.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -107,7 +107,7 @@
 			{/each}
 		{/each}
 
-		{#if !ex.essayFirst}{@render essayPart()}{/if}
+		{#if !ex.essayFirst && !ex.noEssay}{@render essayPart()}{/if}
 
 		{#if live && wrongN}
 			<button class="cta soft wrongs" onclick={() => { onlyWrong = !onlyWrong; document.querySelector('.quiz article')?.scrollTo({ top: 0, behavior: 'smooth' }); }}>{onlyWrong ? '👁️ اعرض كل الأسئلة' : `🎯 راجع غلطاتك بس (${wrongN})`}</button>
@@ -182,7 +182,6 @@
 	.chip { margin-inline-start: 8px; padding: 1px 9px; border-radius: 99px; background: var(--fill); color: var(--fg2); font-size: 12.5px; font-weight: 700; vertical-align: middle; font-variant-numeric: tabular-nums; }
 	.chip.full { background: rgba(52, 199, 89, 0.18); color: #34c759; }
 	.q.hide { display: none; }
-	.wrongs { position: sticky; bottom: 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
 	.bars { display: grid; gap: 6px; width: 100%; margin-top: 8px; }
 	.br { display: grid; grid-template-columns: 7.5em 1fr 3em; align-items: center; gap: 8px; font-size: 13px; text-align: start; }
 	.br i { height: 8px; border-radius: 99px; background: linear-gradient(90deg, #34c759 calc(var(--w) * 100%), var(--fill) 0); }

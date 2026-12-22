@@ -2,10 +2,11 @@
    بيظهر في الشات أول ما تفتح التطبيق بعد ما امتحان يخلص (الساعة 12)، مرة واحدة لكل امتحان،
    وكمان إشعار للي مثبّت التطبيق. نفس الكارت بيتستخدم للجديد في دُفعة.
    الملف ده من غير DOM عشان الـ service worker يستخدمه برضه. */
+import { examDayTasks, hoursLeft, planDays } from './plan.ts';
 import { SUBJECTS, whenText, dateText, type Subject } from './finals.ts';
 
-export type Art = 'done' | 'book' | 'spark' | 'flag';
-export type Bullet = { t: string; d: string; item?: string; tab?: 'study' | 'lectures' };
+export type Art = 'done' | 'book' | 'spark' | 'flag' | 'sun' | 'moon';
+export type Bullet = { t: string; d: string; item?: string; tab?: 'study' | 'lectures'; /** سؤال بيتبعت لسَنَد */ ask?: string };
 export type Card = { id: string; art: Art; title: string; text: string; bullets: Bullet[]; at: number; ask?: boolean; tag?: string; color?: string; status?: 'ready' | 'prep' };
 
 const HOUR = 3600_000;
@@ -59,7 +60,7 @@ export const isReady = (s: Subject, ready: Record<string, boolean>) => ready[s.i
 
 /** الكارت اللي فوق الشات على طول: المادة الحالية بعلامتها وحالتها (جاهزة ولا بتتجهز)،
     ويوم الامتحان «بالتوفيق»، وبعد الساعة 12 «خلّصت … يلا نجهز للي بعدها». */
-export function focusCard(name: string, ready: Record<string, boolean>, now = Date.now()): Card | undefined {
+export function focusCard(name: string, ready: Record<string, boolean>, now = Date.now(), track: 'reg' | 'ext' | '' = ''): Card | undefined {
 	const nm = name ? ` يا ${name}` : '';
 	const cur = current(now), done = lastDone(now);
 	if (!cur) return done ? { id: 'end', art: 'flag', at: now, title: `خلّصت الترم كله${nm}! 🎉`, text: `${done.short} كان آخر امتحان. ارتاح وافرح بنفسك، إنت تعبت وتستاهل.`, bullets: [] } : undefined;
@@ -69,10 +70,23 @@ export function focusCard(name: string, ready: Record<string, boolean>, now = Da
 	const first = cur.items[0];
 	const bullets: Bullet[] = first ? [{ t: first.title, d: first.note + '.', item: first.id }] : [{ t: `اسأل سَنَد عن ${cur.short}`, d: 'شكل الامتحان، والملغي، وأهم الأسئلة المتوقعة.', tab: 'study' }];
 	const base = { at: now, tag: `${cur.emoji} امتحان ${cur.short} · ${dateText(cur.exam)}`, color: cur.color, status: (ok ? 'ready' : 'prep') as 'ready' | 'prep', bullets };
-	if (d <= 0) return { ...base, id: `luck-${cur.id}`, art: 'spark', title: `بالتوفيق النهارده${nm} 🍀`, text: `امتحان ${cur.short} الساعة 10. بص على غلطاتك بس، واشرب مية، وانزل بدري.` };
+	if (d <= 0) {
+		const at = new Date(now), h = hoursLeft(cur, at);
+		if (h <= 0) return { ...base, id: `in-${cur.id}`, art: 'spark', status: undefined, title: `معاك بقلبنا${nm} 🤍`, text: `امتحان ${cur.short} شغال دلوقتي. اقفل الموبايل وركّز في ورقتك، ومستنيينك بعد الساعة 12.`, bullets: [] };
+		const ts: Bullet[] = examDayTasks(cur, at).map((t) => ({ t: t.t, d: t.d, item: t.item, ask: t.ask }));
+		const night = at.getHours() < 5;
+		const known = cur.id === 'prod' ? 'المقالي سؤاله معاك بإجابته، وبنك السؤال التاني معاك.' : 'اللي عليك دلوقتي قليل ومحدد.';
+		return { ...base, id: `luck-${cur.id}-${night ? 'n' : h > 1.25 ? 'm' : 'z'}`, art: night ? 'moon' : 'sun',
+			title: night ? `لسه صاحي${nm}؟ 🌙` : h > 1.25 ? `صباحو${nm}! ☀️` : `يلا بينا${nm} 🍀`,
+			text: h > 1.25 ? `امتحان ${cur.short} النهارده الساعة 10. ${known} ${night ? 'اقفل دول ونام شوية.' : 'امشي بالترتيب ده وانزل بدري.'}` : `امتحان ${cur.short} الساعة 10. بصّة أخيرة وانزل، اللي ذاكرته معاك.`,
+			bullets: ts.length ? ts : base.bullets };
+	}
 	const prep = ok ? `${cur.short} جاهز: الخطة والمحاكاة والأسئلة المتوقعة مستنياك. الامتحان ${when}.` : `يلا نجهز لامتحان ${cur.short} (${when}). بجهزلك الخطة والمحاكاة والأسئلة المتوقعة، وأول ما يخلصوا هتلاقيهم هنا.`;
-	if (done) return { ...base, id: `after-${done.id}-${cur.id}-${ok ? 1 : 0}`, art: 'done', title: `خلّصت ${done.short}${nm}! 👏`, text: prep };
-	return { ...base, id: `now-${cur.id}-${ok ? 1 : 0}`, art: 'book', title: ok ? `${cur.short} جاهز${nm} ✅` : `يلا نجهز لامتحان ${cur.short}`, text: ok ? `الخطة والمحاكاة والأسئلة المتوقعة مستنياك. الامتحان ${when}.` : prep };
+	/* بعد الامتحان على طول: خطوات النهارده من خطة المادة الجاية، والخطة كلها بدوسة */
+	const steps: Bullet[] = ok ? (planDays(cur, track, new Date(now))[0]?.tasks ?? []).slice(0, 2).map((t) => ({ t: t.t, d: t.d, item: t.item, ask: t.ask })) : [];
+	const plan = steps.length ? [...steps, { t: `خطة ${cur.short} كلها`, d: 'متقسمة على الأيام لحد الامتحان.', ask: `خطة ${cur.short}` }] : bullets;
+	if (done) return { ...base, bullets: plan, id: `after-${done.id}-${cur.id}-${ok ? 1 : 0}`, art: 'done', title: `خلّصت ${done.short}${nm}! 👏`, text: ok ? `اللي فات قفلناه. ارتاح ساعة، وبعدها ${cur.short} على مهلنا: الامتحان ${when}.` : prep };
+	return { ...base, bullets: plan, id: `now-${cur.id}-${ok ? 1 : 0}`, art: 'book', title: ok ? `${cur.short} جاهز${nm} ✅` : `يلا نجهز لامتحان ${cur.short}`, text: ok ? `الخطة والمحاكاة والأسئلة المتوقعة مستنياك. الامتحان ${when}.` : prep };
 }
 
 /** كارت «جديد في دُفعة» من الأخبار */

@@ -50,8 +50,21 @@ describe('كارت المادة الحالية', () => {
 		expect(c.status).toBe('ready');
 		expect(c.tag).toContain('الإنتاج');
 	});
-	it('يوم الامتحان الصبح: بالتوفيق', () => {
-		expect(focusCard('محمد', R, at('2026-12-22T08:00:00+02:00'))!.id).toBe('luck-prod');
+	it('يوم الامتحان: على قد الوقت اللي فاضل، ومادة النهارده بس', () => {
+		const night = focusCard('محمد', R, at('2026-12-22T04:30:00+02:00'))!;
+		expect(night.bullets!.map((b) => b.item)).toEqual(['prod-essay', 'prod-theory', 'prod-expected']);
+		const late = focusCard('محمد', R, at('2026-12-22T09:15:00+02:00'))!;
+		expect(late.bullets!.length).toBe(2);
+		expect(JSON.stringify([night, late])).not.toMatch(/غلط|القانون/);
+		const during = focusCard('محمد', R, at('2026-12-22T10:30:00+02:00'))!;
+		expect(during.bullets).toEqual([]);
+		expect(during.id).toBe('in-prod');
+	});
+	it('بعد الامتحان على طول: خطة القانون', () => {
+		const c = focusCard('محمد', { prod: true, law: true }, at('2026-12-22T12:05:00+02:00'), 'reg')!;
+		expect(c.title).toContain('خلّصت الإنتاج');
+		expect(c.bullets!.at(-1)!.ask).toBe('خطة القانون');
+		expect(c.bullets![0].item).toBe('law-reg');
 	});
 	it('بعد الساعة 12: خلّصت الإنتاج، والقانون بيتجهز، وبعدين جاهز', () => {
 		const a = focusCard('محمد', R, at('2026-12-22T12:05:00+02:00'))!;

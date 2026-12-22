@@ -77,6 +77,9 @@ sw.addEventListener('periodicsync', (e) => {
 	if (ev.tag !== 'dofaa-updates') return;
 	ev.waitUntil((async () => {
 		if (Notification.permission !== 'granted') return;
+		/* مفتاح الإشعارات: لحد ما محمد يفتحه في focus.json مفيش إشعار بيطلع لوحده (ولو مش عارفين نقراه يبقى مقفول) */
+		const f = await fetch(new URL('data/focus.json', sw.registration.scope).href, { cache: 'no-store' }).then((r) => r.json()).catch(() => null);
+		if (f?.notify !== true) return;
 		const c = examCard(await savedName(), []);
 		if (c && !(await notified()).includes(c.id)) {
 			const n = notice(c);

@@ -4,6 +4,8 @@ import { reply } from './chat.ts';
 import { levelOf } from './xp.svelte.ts';
 import { existsSync } from 'node:fs';
 import { EXAMS } from './exams/acc-a.ts';
+import { ESSAYS, hits } from './essay.ts';
+import { tutorReset } from './tutor.ts';
 
 describe('exam acc-a', () => {
 	it('has 40 numbered questions with valid answers', () => {
@@ -17,6 +19,7 @@ describe('finals', () => {
 	it('every review file exists in static/', () => {
 		for (const s of SUBJECTS) for (const i of s.items) {
 			if (i.kind === 'paper' || i.kind === 'quiz') expect(EXAMS[i.file], i.file).toBeTruthy();
+			else if (i.kind === 'essay') expect(ESSAYS[i.file], i.file).toBeTruthy();
 			else expect(existsSync('static/' + i.file), i.file).toBe(true);
 		}
 	});
@@ -49,15 +52,19 @@ describe('finals', () => {
 	});
 });
 
-import { menu, START, parts } from './chat.ts';
+import { menu, start, parts } from './chat.ts';
+/* كل مرحلة في الجدول: قبل المحاسبة، يوم الإنتاج، بعده، وكل مادة، وبعد الآخر */
+const DAYS = ['2026-12-16T12:00', '2026-12-22T04:30', '2026-12-22T09:20', '2026-12-22T12:30', '2026-12-28T20:00', '2026-12-30T12:00', '2027-01-03T12:00', '2027-02-01T12:00'].map((d) => new Date(d + ':00+02:00'));
 describe('brain', () => {
 	const fallback = reply('xyz').text;
 	it('answers every question in the menu and the start chips', () => {
-		const qs = [...menu().flatMap((g) => g.q), ...START];
-		for (const q of qs) expect(reply(q, { track: 'reg' }).text, q).not.toBe(fallback);
+		for (const now of DAYS) for (const q of [...menu(now).flatMap((g) => g.q), ...start(now)]) {
+			tutorReset();
+			expect(reply(q, { track: 'reg', now }).text, `${now.toISOString()} ${q}`).not.toBe(fallback);
+		}
 	});
 	it('menu questions go to the right character', () => {
-		for (const g of menu()) for (const q of g.q) if (g.who === 'wanas') expect(reply(q).who, q).toBe('wanas');
+		for (const now of DAYS) for (const g of menu(now)) for (const q of g.q) if (g.who === 'wanas') { tutorReset(); expect(reply(q, { now }).who, q).toBe('wanas'); }
 	});
 	it('uses the track and asks for it when missing', () => {
 		const r = reply('شكل امتحان القانون إيه؟');
@@ -76,13 +83,13 @@ describe('brain', () => {
 
 describe('duet', () => {
 	it('explains an exam question and hands off to wanas', () => {
-		const r = reply('اشرحلي حل سؤال ١٥');
+		const r = reply('اشرحلي حل سؤال ١٥ محاسبة');
 		expect(r.who).toBe('sanad');
 		expect(r.text).toContain('(ب) 12,720');
 		expect(r.then?.who).toBe('wanas');
 	});
 	it('tutor: reads the question, waits, then corrects step by step', () => {
-		const a = reply('اشرحلي سؤال 15');
+		const a = reply('اشرحلي سؤال 15 محاسبة');
 		expect(a.text).toContain('احسبها إنت الأول');
 		expect(a.text).toContain('12,720');
 		const w = reply('ألف 14,000');
@@ -168,5 +175,95 @@ describe('quiz «sanad explain» button picks the right exam', () => {
 	it('routes by the exam tag', () => {
 		expect(reply('اشرحلي حل سؤال 71 إنتاج امتحان 2023').text).toContain('55');
 		expect(reply('اشرحلي حل سؤال 34 إنتاج الامتحان المتوقع').text).toContain('38');
+	});
+});
+
+import { PROD_T } from './exams/prod-t.ts';
+import { answer, type Block } from './ask.ts';
+import { readFileSync } from 'node:fs';
+import { planDays, planShare, subjectById } from './plan.ts';
+import { waText } from './share.ts';
+const load = async (f: string): Promise<Block[]> => JSON.parse(readFileSync('static/' + f, 'utf8'));
+const EXAM = new Date('2026-12-22T04:30:00+02:00'), AFTER = new Date('2026-12-22T12:30:00+02:00');
+
+describe('بنك السؤال التاني', () => {
+	it('45 عبارة مترقمة وكل واحدة بتعليلها', () => {
+		const qs = PROD_T.parts.flatMap((p) => p.qs);
+		expect(qs.map((q) => q.n)).toEqual(Array.from({ length: 45 }, (_, i) => i + 1));
+		for (const q of qs) { expect(q.a, q.q).toBeLessThan(2); expect(q.why.length, q.q).toBeGreaterThan(5); }
+	});
+	it('الإجابات مطابقة لملف البنك', async () => {
+		const raw = norm2(JSON.stringify(await load('finals/text/prod-exam.json')));
+		for (const q of PROD_T.parts.flatMap((p) => p.qs)) expect(raw.includes(norm2(q.q).slice(0, 28)), q.q).toBe(true);
+	});
+});
+const norm2 = (x: string) => x.replace(/[^\u0621-\u064A0-9]/g, '').replace(/[أإآ]/g, 'ا');
+
+describe('يوم امتحان الإنتاج', () => {
+	const say = (q: string, now = EXAM) => reply(q, { now, track: 'reg' });
+	it('الإجابة النموذجية بتغطي كل الكلمات المهمة', () => {
+		for (const e of Object.values(ESSAYS)) for (const s of e.secs) expect(hits(s.x, s).every(Boolean), s.t).toBe(true);
+	});
+	it('التسميع: بيعدّ اللي قلته ويكمّل للجزء اللي بعده، و«كفاية» بتقفل', () => {
+		tutorReset();
+		expect(say('سمّعلي المقالي').text).toContain('الجزء 1 من 5');
+		const a = say('تخطيط وتنظيم');
+		expect(a.text).toContain('2 من 11'); expect(a.text).toContain('رقابة');
+		expect(say('مش فاكر').text).toContain('الجزء 2 من 5');
+		expect(say('كفاية كده').who).toBe('wanas');
+		expect(say('هنجح؟').text).toContain('المقالي 10');
+	});
+	it('سؤال مادة تانية مايجيبش سؤال من المحاسبة', () => {
+		tutorReset();
+		const r = say('اشرحلي سؤال 3 قانون');
+		expect(r.text).toContain('الاحتراف');
+		expect(r.then?.text).toContain('الإنتاج');
+	});
+	it('مش محبوس في «صح ولا خطأ؟»: أي سؤال بيترد عليه وبعدين «كمّل» ترجع', () => {
+		tutorReset();
+		say('صح وخطأ س2');
+		expect(say('يعني إيه JIT؟').text).toContain('بدون مخزون');
+		expect(say('كمّل').text).toContain('سؤال 1:');
+	});
+	it('«الدكتور هيجيب إيه» مش تسجيل محاضرة، والتسجيل لسه شغال', () => {
+		tutorReset();
+		expect(say('الدكتور هيجيب إيه بكرة').actions?.[0].to).toBe('item:prod-expected');
+		expect(say('سجّل محاضرة').actions?.[0].to).toBe('record');
+	});
+	it('كلام اليوم كله عن الإنتاج', () => {
+		expect(JSON.stringify([start(EXAM), menu(EXAM)])).not.toMatch(/القانون|التسويق|الإحصاء|الاقتصاد|المحاسبة/);
+		expect(start(AFTER)[0]).toBe('خطة القانون');
+	});
+	it('مفيش وعد بالنجاح', () => { for (const q of ['هنجح؟', 'خايف أسقط']) expect(say(q).text + say(q).then?.text).not.toMatch(/مضمون|100|هتنجح|أكيد/); });
+});
+
+describe('الخطة', () => {
+	it('كل خطوة بتفتح حاجة موجودة أو سؤال ليه إجابة، وآخر خطوة ليلة الامتحان', async () => {
+		for (const s of SUBJECTS) for (const track of ['reg', 'ext'] as const) for (const back of [6, 3, 1]) {
+			const now = new Date(new Date(s.exam).getTime() - back * 86_400_000), ds = planDays(s, track, now);
+			expect(ds.length, s.id).toBeGreaterThan(0);
+			expect(ds.length).toBeLessThanOrEqual(back);
+			for (const t of ds.flatMap((d) => d.tasks)) {
+				if (t.item) expect(findItem(t.item), t.item).toBeTruthy();
+				else { tutorReset(); const r = await answer(t.ask!, { now, track }, load); expect(r.weak, t.ask).toBeFalsy(); }
+			}
+		}
+	});
+	it('رسالة الواتساب نص عادي من غير وسوم', () => {
+		const t = planShare(subjectById('law')!, 'reg', AFTER);
+		expect(t).toContain('*النهارده*'); expect(t).not.toMatch(/<|&/);
+		expect(waText('essay', 'reg', EXAM)).not.toMatch(/<\/?b>/);
+	});
+});
+
+describe('اسأل المنهج', () => {
+	const q = async (x: string, now = AFTER) => { tutorReset(); return answer(x, { now, track: 'reg' }, load); };
+	it('بيجيب الجزء الصح بمصدره', async () => {
+		expect((await q('خصائص شركة المساهمة')).text).toContain('خصائص شركة المساهمة');
+		expect((await q('الفرق بين الشركة المدنية والتجارية')).text).toContain('التفرقة');
+		expect((await q('شروط اكتساب صفة التاجر')).text).toContain('📖 من');
+	});
+	it('اللي مش في المنهج بيقول مش لاقي', async () => {
+		for (const x of ['عاصمة فرنسا إيه', 'اشرحلي نظرية العرض والطلب']) expect((await q(x, EXAM)).text, x).not.toContain('📖 من');
 	});
 });
