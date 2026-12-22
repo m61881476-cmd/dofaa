@@ -19,7 +19,7 @@
 	$effect(() => { if (open) { page = 'main'; q = ''; sure = ''; links.sync(); } });
 	const go = (p: Page) => { back = p === 'main'; page = p; };
 	const show = (...l: string[]) => !q.trim() || l.some((x) => norm(x).includes(norm(q)));
-	const VERSION = '0.5 (2026.12.18)';
+	const VERSION = '0.6 (2026.12.22)';
 	const WA = 'https://wa.me/201206580045?text=' + encodeURIComponent('رأيي في دُفعة: ');
 	const lvl = $derived(levelOf(xp.xp).cur.name);
 	const NOTIF = $derived(links.st.notif === 'ok' ? 'شغّالة' : 'مقفولة');

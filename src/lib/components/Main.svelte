@@ -1,5 +1,6 @@
 <!-- الشاشة الرئيسية: فوق (قايمة · سَنَد ووَنَس · بروفايلك)، المحتوى، خانة الكتابة، والتابات -->
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import Character from './Character.svelte';
 	import Chat from './Chat.svelte';
 	import Composer from './Composer.svelte';
@@ -11,7 +12,8 @@
 	import Gain from './Gain.svelte';
 	import Profile from './Profile.svelte';
 	import { lectures } from '#lib/lectures.svelte.ts';
-	import { xp } from '#lib/xp.svelte.ts';
+	import { xp, type Gift as GiftT } from '#lib/xp.svelte.ts';
+	import type { Update } from '#lib/updates.ts';
 	import { asset } from '$app/paths';
 	import * as notify from '#lib/notify.ts';
 	import Sheet from './Sheet.svelte';
@@ -26,6 +28,8 @@
 	import { load, save } from '#lib/store.ts';
 	import Settings from './Settings.svelte';
 	import WhatsNew from './WhatsNew.svelte';
+	import Launch from './Launch.svelte';
+	import Gift from './Gift.svelte';
 	import VoiceOrb from './VoiceOrb.svelte';
 	import { voice } from '#lib/voice.svelte.ts';
 
@@ -34,6 +38,19 @@
 	let openG = $state(0);
 	let toast = $state('');
 	let settings = $state(false);
+	/* الهدية بتستنى لحد ما الشاشة تفضى: مش في نص امتحان ولا مكالمة ولا شيت مفتوح */
+	let giftNow = $state<GiftT | null>(null);
+	$effect(() => {
+		if (giftNow || !xp.gift || app.viewing || app.whatsNew.length || app.launch || app.recorder || app.profile || app.menu || voice.phase !== 'off') return;
+		const t = setTimeout(() => (giftNow = xp.gift), 1100);
+		return () => clearTimeout(t);
+	});
+	/* ?gift و ?launch بيعرضوا المشهدين للتجربة */
+	$effect(() => {
+		const q = new URLSearchParams(location.search);
+		if (q.has('gift')) giftNow = { level: 1 };
+		if (q.has('launch')) fetch(asset('data/updates.json'), { cache: 'no-store' }).then((r) => r.json()).then((d) => { app.launch = d.items.find((u: Update) => u.big) ?? null; }).catch(() => {});
+	});
 	/* الصوت بيقفل لو سبت الشات */
 	$effect(() => { if (app.tab !== 'chat' && voice.phase !== 'off') voice.stop(); });
 	let theme = $state(typeof localStorage !== 'undefined' ? localStorage.getItem('dofaa:theme') ?? '' : '');
@@ -105,9 +122,11 @@
 		/* أندرويد: نسجّل الشيك في الخلفية (كل ~12 ساعة) لو الإشعارات مسموحة */
 		if (notify.state() === 'granted') navigator.serviceWorker?.ready.then((r) => (r as ServiceWorkerRegistration & { periodicSync?: { register: (t: string, o: { minInterval: number }) => Promise<void> } }).periodicSync?.register('dofaa-updates', { minInterval: 12 * 3600_000 })).catch(() => {});
 		if (new URLSearchParams(location.search).get('tab') === 'study') app.tab = 'study';
+		/* الإطلاق الكبير بيظهر مرة في كل فتحة (لحد ما تدوس عليه)، وبعده الجديد العادي */
+		const later: string[] = [];
 		/* شيت الجديد: أول ما التطبيق يفتح، وكل ما ترجعله، لحد ما تدوس «تمام» */
-		const sheet = async () => { if (app.whatsNew.length) return; const p = (await pending(new URL(asset('data/updates.json'), location.href).href).catch(() => [])).filter((u) => { const f = u.item ? findItem(u.item) : undefined; return !f || new Date(f.s.exam).getTime() + 2 * 3600_000 > Date.now(); }); if (p.length && !app.whatsNew.length) app.whatsNew = p; };
-		sheet(); check(); news(); brief();
+		const sheet = async () => { if (app.whatsNew.length || app.launch) return; const p = (await pending(new URL(asset('data/updates.json'), location.href).href).catch(() => [])).filter((u) => { const f = u.item ? findItem(u.item) : undefined; return !f || new Date(f.s.exam).getTime() + 2 * 3600_000 > Date.now(); }); const big = p.find((u) => u.big && !later.includes(u.id)), rest = p.filter((u) => !u.big); if (app.whatsNew.length || app.launch) return; if (big) { later.push(big.id); app.launch = big; } else if (rest.length) app.whatsNew = rest; };
+		untrack(() => { sheet(); check(); news(); brief(); }); // من غير untrack قفل الشيت بيشغّل ده تاني فيرجع يظهر
 		const v = () => { if (!document.hidden) { sheet(); check(); news(); brief(); } };
 		document.addEventListener('visibilitychange', v);
 		return () => { document.removeEventListener('visibilitychange', v); clearInterval(tick); };
@@ -177,6 +196,8 @@
 <Profile bind:open={app.profile} />
 <Settings bind:open={settings} bind:theme />
 <WhatsNew />
+<Launch />
+{#if giftNow}<Gift gift={giftNow} onclose={() => { giftNow = null; xp.openGift(); }} />{/if}
 
 <Sheet bind:open={app.menu} title="القايمة">
 	<p class="hint">اسأل سَنَد أو وَنَس 👇 دوس على أي سؤال</p>
@@ -193,7 +214,7 @@
 	<div class="group">
 		<button class="item" onclick={() => { app.menu = false; settings = true; }}><span>⚙️ الإعدادات</span><i>‹</i></button>
 	</div>
-	<p class="ver">دُفعة · نسخة 0.5</p>
+	<p class="ver">دُفعة · نسخة 0.6</p>
 </Sheet>
 
 <style>

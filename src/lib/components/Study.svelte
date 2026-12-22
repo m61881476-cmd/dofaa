@@ -16,9 +16,10 @@
 	async function showNew() {
 		const r = await fetch(asset('data/updates.json'), { cache: 'no-store' }).catch(() => null);
 		const d = r?.ok ? await r.json() : { items: [] };
-		app.whatsNew = (d.items ?? []).slice(0, 3);
+		app.whatsNew = (d.items ?? []).filter((u: { big?: unknown }) => !u.big).slice(0, 3);
 	}
 	let view = $state<{ s: Subject; i: Item } | null>(null);
+	$effect(() => { app.viewing = !!view; return () => { app.viewing = false; }; });
 	let now = $state(Date.now());
 	$effect(() => { const t = setInterval(() => (now = Date.now()), 1000); return () => clearInterval(t); });
 

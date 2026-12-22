@@ -24,6 +24,10 @@ export const BADGES = {
 } as const;
 export type BadgeId = keyof typeof BADGES;
 
+/** الهدية: مستوى جديد أو بادج كبير، بتتفتح بمشهد سَنَد ووَنَس بيتزحلقوا */
+export type Gift = { level?: number; badge?: BadgeId };
+const BIG: BadgeId[] = ['streak3', 'streak7', 'subject'];
+
 export type Gain = { n: number; why: string; badge?: BadgeId; level?: string };
 
 const today = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -36,7 +40,7 @@ export function levelOf(xp: number) {
 	return { i, cur, next, pct: next ? (xp - cur.min) / (next.min - cur.min) : 1 };
 }
 
-class XP {
+export class XP {
 	xp = $state<number>(load('xp', 0));
 	streak = $state<number>(load('streak', 0));
 	day = $state<string>(load('day', ''));
@@ -45,6 +49,9 @@ class XP {
 	seen = $state<string[]>(load('seen', []));
 	/** آخر مكسب، عشان الإشعار الصغير اللي بيطلع فوق */
 	last = $state<Gain | null>(null);
+	/** هدية مستنية تتفتح (متخزنة عشان ماتضيعش لو التطبيق اتقفل) */
+	gift = $state<Gift | null>(load<Gift | null>('gift', null));
+	openGift() { this.gift = null; save('gift', null); }
 	#t: ReturnType<typeof setTimeout> | undefined;
 
 	#persist() {
@@ -77,6 +84,9 @@ class XP {
 		const h = new Date().getHours();
 		if (!b && h >= 0 && h < 4 && this.badge('owl')) b = 'owl';
 		const after = levelOf(this.xp).i;
+		if (after > before) this.gift = { level: after };
+		else if (b && BIG.includes(b)) this.gift = { badge: b };
+		if (this.gift) save('gift', this.gift);
 		this.#persist();
 		this.#show({ n, why, badge: b, level: after > before ? LEVELS[after].name : undefined });
 	}

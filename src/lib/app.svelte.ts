@@ -1,6 +1,7 @@
 import { load, save } from './store.ts';
 import type { Reply, Track } from './chat.ts';
 import type { Card } from './brief.ts';
+import type { Update } from './updates.ts';
 
 export type Stage = 'onboarding' | 'gate' | 'main';
 export type Tab = 'chat' | 'study' | 'lectures' | 'rank';
@@ -31,7 +32,11 @@ class AppState {
 	/** قايمة الأسئلة، والسؤال اللي اتداس عليه منها */
 	menu = $state(false);
 	/** «الجديد في دُفعة»: الشيت اللي بيطلع لما حاجة تنزل، والحاجة اللي هتتفتح في المذاكرة */
-	whatsNew = $state<{ id: string; date: string; title: string; body: string; item?: string; cap?: string; art?: string }[]>([]);
+	whatsNew = $state<Update[]>([]);
+	/** شيت الإطلاق الكبير (update فيه big) */
+	launch = $state<Update | null>(null);
+	/** امتحان أو مراجعة مفتوحين دلوقتي؟ الهدية بتستنى لحد ما تقفلهم */
+	viewing = $state(false);
 	openItem = $state('');
 	/** بيزيد لما المحادثة تبدأ من جديد (رجعت للتطبيق بعد غياب) */
 	chatKey = $state(0);
