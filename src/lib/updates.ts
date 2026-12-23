@@ -4,7 +4,7 @@
 export type Update = { id: string; date: string; title: string; body: string; item?: string; cap?: string; art?: string; big?: Big };
 
 /** إطلاق كبير: شيت كامل بلقطات سريعة بدل الكارت العادي. gift = فيه هدية، فبيفتح على الزحليقة على طول */
-export type Big = { cta?: string; gift?: boolean; points: { icon: 'mic' | 'check' | 'gift' | 'book' | 'star'; text: string }[] };
+export type Big = { /** اسم النسخة بالإنجليزي: بيفتح على غلافها */ name?: string; cta?: string; gift?: boolean; points: { icon: 'mic' | 'check' | 'gift' | 'book' | 'star'; text: string }[] };
 
 const META = 'dofaa-meta', SEEN = 'seen-updates';
 const seenUrl = () => new URL(SEEN, (self as unknown as { registration?: { scope: string } }).registration?.scope ?? location.href).href;

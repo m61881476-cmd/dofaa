@@ -35,6 +35,11 @@
 	import Thanks from './Thanks.svelte';
 	import Switch from './Switch.svelte';
 	import { seasonNow } from '#lib/season.ts';
+	import Album from './Album.svelte';
+	import Trial from './Trial.svelte';
+	import { sceneFor, MOMENTS } from '#lib/moments.ts';
+	import type { SceneId } from '#lib/px/stage.ts';
+	import { current as curSubject } from '#lib/brief.ts';
 	import VoiceOrb from './VoiceOrb.svelte';
 	import { voice } from '#lib/voice.svelte.ts';
 
@@ -70,6 +75,42 @@
 		const t = setTimeout(check, 2600), iv = setInterval(check, 30_000);
 		return () => { clearTimeout(t); clearInterval(iv); };
 	});
+	/* شاشة العرض: مشهد اللحظة دي. أول مرة بينزلوا بالباراشوت 14 ثانية وبعدين مشهد الوقت. ?scene=tea للتجربة */
+	let prep = $state(false);
+	$effect(() => {
+		const q = new URLSearchParams(location.search).get('scene') as SceneId | null;
+		if (q && q in MOMENTS) { untrack(() => app.play(q, 3600)); return; }
+		const last = load<number>('lastVisit', 0), day = (x: number) => new Date(x).setHours(0, 0, 0, 0), gap = last ? Math.round((day(nowMs()) - day(last)) / 86_400_000) : 0;
+		save('lastVisit', nowMs());
+		const p = prep, put = () => app.play(sceneFor(clock(), { gap, prep: p }));
+		untrack(() => { if (!app.seenScenes.length) app.play('sky', 14); else put(); });
+		const t = setInterval(put, 5000);
+		return () => clearInterval(t);
+	});
+	let trial = $state(false);
+	const free = $derived(!(app.viewing || app.whatsNew.length || app.launch || app.recorder || app.profile || app.menu || app.album || app.thanks || giftNow || switchId || trial || voice.phase !== 'off'));
+	/* رسايل بستيكر، واحدة بس في الفتحة: مادة نزلت (مرة لكل مادة)، أو شاي قبل مذاكرة الليل (مرة في الليلة) */
+	let landed = $state('');
+	let sent = false;
+	$effect(() => {
+		if (sent || !free || app.tab !== 'chat') return;
+		const l = landed;
+		const t = setTimeout(() => {
+			const h = clock().getHours(), s = curSubject(nowMs()), day = clock().toDateString();
+			if (app.talked || examToday(clock())) return;
+			if (l && s?.id === l && !load<string[]>('landed', []).includes(l)) {
+				sent = true; save('landed', [...load<string[]>('landed', []), l]);
+				app.queue.push({ who: 'sanad', text: `<b>${s.short} نزل كله</b> ${s.emoji}\nالمراجعة والخطة والمحاكاة مستنيينك في المذاكرة.`, actions: [{ to: 'study', label: `${s.emoji} افتح ${s.short}` }],
+					then: { who: 'wanas', sticker: 'heart', text: 'وعلى فكرة، إحنا حابين إنك بتحب دُفعة 💗', follow: [`خطة ${s.short}`, 'امتحنّي', 'مين مَرَح؟'] } });
+			} else if (h >= 19 && h < 23 && s && load<string>('teaDay', '') !== day) {
+				sent = true; save('teaDay', day);
+				app.queue.push({ who: 'wanas', sticker: 'tea', text: 'اشرب شاي ويلا نذاكر سوا 🤍', follow: [`خطة ${s.short}`, 'امتحنّي', 'فاضل كام يوم؟'] });
+			}
+		}, 7000);
+		return () => clearTimeout(t);
+	});
+	/* نهاية التجربة المجانية: مقفولة لحد ما trialEnd يتحط في focus.json. مرة في اليوم، ومش يوم امتحان */
+	$effect(() => { if (new URLSearchParams(location.search).has('trial')) trial = true; });
 	/* ?gift و ?launch بيعرضوا المشهدين للتجربة */
 	$effect(() => {
 		const q = new URLSearchParams(location.search);
@@ -140,6 +181,8 @@
 		const brief = async () => {
 			const r = await fetch(new URL(asset('data/focus.json'), location.href).href, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
 			if (r?.ready) { ready = r.ready; save('focusReady', ready); }
+			const cs = curSubject(nowMs()); if (cs) { prep = ready[cs.id] === false; if (ready[cs.id]) landed = cs.id; }
+			if (r?.trialEnd && nowMs() > Date.parse(r.trialEnd) && !examToday(clock()) && load<string>('trialDay', '') !== clock().toDateString()) { save('trialDay', clock().toDateString()); trial = true; }
 			/* ?at=2026-12-22T12:30 بيعرض الكارت كأن الوقت ده، للتجربة */
 			notify.setQuiet(r ? r.notify !== true : null);
 			const c = focusCard(firstName(app.name), ready, nowMs(), app.track);
@@ -228,6 +271,8 @@
 <Launch />
 {#if switchId}<Switch id={switchId} onclose={() => (switchId = '')} />{/if}
 {#if app.thanks}<Thanks onclose={() => { app.thanks = false; save('thanks1', true); }} />{/if}
+<Album bind:open={app.album} />
+{#if trial}<Trial onclose={() => (trial = false)} />{/if}
 {#if giftNow}<Gift gift={giftNow} onclose={() => { giftNow = null; xp.openGift(); }} />{/if}
 
 <Sheet bind:open={app.menu} title="القايمة">
@@ -244,8 +289,9 @@
 	{/each}
 	<div class="group">
 		<button class="item" onclick={() => { app.menu = false; settings = true; }}><span>⚙️ الإعدادات</span><i>‹</i></button>
+		<button class="item" onclick={() => { app.menu = false; app.album = true; }}><span>🎞️ ألبوم اللحظات</span><i>‹</i></button>
 	</div>
-	<p class="ver">دُفعة · نسخة 0.6</p>
+	<p class="ver">دُفعة · <span dir="ltr">Mawwal 0.7</span></p>
 </Sheet>
 
 <style>

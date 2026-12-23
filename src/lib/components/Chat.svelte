@@ -10,6 +10,9 @@
 	import { firstName, loadSession, saveSession, load, save } from '#lib/store.ts';
 	import { voice } from '#lib/voice.svelte.ts';
 	import BriefCard from './BriefCard.svelte';
+	import Stage from './Stage.svelte';
+	import Sticker from './Sticker.svelte';
+	import type { StickerId } from '#lib/px/stickers.ts';
 	import * as notify from '#lib/notify.ts';
 	import type { Card, Bullet } from '#lib/brief.ts';
 	import { answer, type Block } from '#lib/ask.ts';
@@ -20,7 +23,7 @@
 	const readFile = async (f: string): Promise<Block[]> => { const r = await fetch(fileUrl(f)); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
 
 	type Msg = {
-		id: number; who: 'me' | Who; text: string; words?: number;
+		id: number; who: 'me' | Who; text: string; words?: number; sticker?: StickerId;
 		reaction?: { who: Who; emoji: string };
 		actions?: Reply['actions']; follow?: string[];
 		think?: Step[]; thinkSecs?: number; thinking?: boolean;
@@ -64,6 +67,7 @@
 		const talk = voiceTurn && voice.phase !== 'off';
 		if ((talk || !app.thinkOn) && r.think) r = { ...r, think: undefined };
 		app.speaker = r.who;
+		if (r.sticker === 'cash') app.play('wallet', 40);
 		if (r.think?.length) {
 			/* 3 نقط الأول، وبعدين بيفكر (الخطوات بتبان)، وبعدين الرد بيتكتب تحتها */
 			typing = r.who;
@@ -72,7 +76,7 @@
 			typing = null;
 			const stopCycle = cycle(r.who);
 			app.mood = 'think';
-			msgs.push({ id: ++id, who: r.who, text: r.text, words: 0, think: r.think, thinking: true, actions: r.actions, follow: r.follow });
+			msgs.push({ id: ++id, who: r.who, text: r.text, words: 0, sticker: r.sticker, think: r.think, thinking: true, actions: r.actions, follow: r.follow });
 			const msg = msgs[msgs.length - 1];
 			bottom();
 			await new Promise<void>((res) => { thinkDone.set(msg.id, (s) => { msg.thinkSecs = s; msg.thinking = false; res(); }); });
@@ -88,7 +92,7 @@
 			stopCycle();
 			app.status = `${NAMES[r.who]} ${r.who === 'wanas' ? 'بتكتب' : 'بيكتب'}…`;
 			typing = null;
-			msgs.push({ id: ++id, who: r.who, text: r.text, words: 0, actions: r.actions, follow: r.follow });
+			msgs.push({ id: ++id, who: r.who, text: r.text, words: 0, sticker: r.sticker, actions: r.actions, follow: r.follow });
 			/* في المكالمة: الرد بيتكتب وبيتقري بصوت في نفس الوقت */
 			const sp = talk ? voice.speak(r.text, r.who) : null;
 			await stream(msgs[msgs.length - 1]);
@@ -113,7 +117,7 @@
 	let voiceTurn = false;
 	export async function send(text: string) {
 		while (busy) await sleep(120);
-		busy = true; talked = true;
+		busy = true; talked = true; app.talked = true;
 		voiceTurn = voice.phase !== 'off';
 		const me: Msg = { id: ++id, who: 'me', text, st: 'sending' };
 		msgs.push(me);
@@ -226,6 +230,7 @@
 </script>
 
 <div class="list" bind:this={list} aria-live="polite">
+	{#if app.scene}<button class="stage" onclick={() => (app.album = true)} aria-label="افتح ألبوم اللحظات"><Stage id={app.scene} /></button>{/if}
 	{#if app.focus && hidden !== app.focus.id}
 		<div class="cardrow pin"><BriefCard card={app.focus} fresh={freshFocus} onopen={openB} onclose={hideFocus} onnotify={() => bellFocus()} done={xp.done} /></div>
 	{/if}
@@ -241,9 +246,12 @@
 					<Think who={m.who} steps={m.think} live={m.thinking} secs={m.thinkSecs ?? 2} ondone={(s) => thinkDone.get(m.id)?.(s)} ontick={() => bottom()} />
 				{/if}
 				{#if !m.thinking}
+					<div class="say" class:side={m.sticker && plain(m.text).length < 90}>
+					{#if m.sticker}<Sticker id={m.sticker} />{/if}
 					<div class="bubble">
 						{#each shown(m) as p}{#if p.b}<b>{p.t}</b>{:else}{p.t}{/if}{/each}
 						{#if m.reaction}<span class="react" title={NAMES[m.reaction.who]}>{m.reaction.emoji}</span>{/if}
+					</div>
 					</div>
 					{#if m.who === 'me' && m.id === lastMe}{#key m.st}<span class="seen" class:on={m.st !== 'sending'}><i></i>{m.st === 'sending' ? 'Sending…' : 'Seen'}</span>{/key}{/if}
 					{#if m.actions?.length && m.words == null}
@@ -280,6 +288,10 @@
 	.row.bot { align-self: stretch; max-width: 100%; flex-direction: row; }
 	.bot .col { align-items: flex-start; flex: 1; }
 	.col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+	.say { display: contents; }
+	.say.side { display: flex; align-items: center; gap: 12px; }
+	.stage { flex: none; display: block; width: 100%; border-radius: 24px; overflow: hidden; box-shadow: 0 0 0 0.5px var(--sep), 0 14px 30px -18px rgba(0, 0, 0, 0.6); transition: transform 300ms var(--snap); }
+	.stage:active { transform: scale(0.985); }
 	.name { font-size: 13px; font-weight: 600; margin: 5px 0 2px; color: var(--fg2); }
 	.av { width: 30px; height: 30px; border-radius: 50%; background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep); display: grid; place-items: center; overflow: hidden; flex: none; padding-top: 6px; }
 	.wanas .av { background: color-mix(in srgb, #F2B694 30%, var(--bg2)); }

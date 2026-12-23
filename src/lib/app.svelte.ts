@@ -2,6 +2,7 @@ import { load, save } from './store.ts';
 import type { Reply, Track } from './chat.ts';
 import type { Card } from './brief.ts';
 import type { Update } from './updates.ts';
+import type { SceneId } from './px/stage.ts';
 
 export type Stage = 'onboarding' | 'gate' | 'main';
 export type Tab = 'chat' | 'study' | 'lectures' | 'rank';
@@ -43,6 +44,20 @@ class AppState {
 	/** بيزيد لما المحادثة تبدأ من جديد (رجعت للتطبيق بعد غياب) */
 	chatKey = $state(0);
 	ask = $state('');
+	/** شاشة العرض فوق المحادثة: المشهد دلوقتي، والمشاهد اللي اتعاشت (ألبوم اللحظات) */
+	scene = $state<SceneId | ''>('');
+	seenScenes = $state<SceneId[]>(load('scenes', []));
+	album = $state(false);
+	/** الطالب اتكلم في الفتحة دي؟ يبقى مانقاطعوش برسايل من عندنا */
+	talked = false;
+	/** مشهد جه من فعل عملته (زي سؤال الاشتراك): بيفضل شوية وبعدين يرجع مشهد الوقت */
+	private hold = 0;
+	play(id: SceneId, secs = 0) {
+		if (!secs && Date.now() < this.hold) return;
+		if (secs) this.hold = Date.now() + secs * 1000;
+		this.scene = id; this.saw(id);
+	}
+	saw(id: SceneId) { if (!this.seenScenes.includes(id)) { this.seenScenes = [...this.seenScenes, id]; save('scenes', this.seenScenes); } }
 	/** انتظام ولا انتساب */
 	track = $state<Track>(load('track', ''));
 	setTrack(t: Track) { this.track = t; save('track', t); }

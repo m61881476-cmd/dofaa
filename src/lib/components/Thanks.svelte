@@ -1,13 +1,11 @@
-<!-- شكرًا: سَنَد بلبسه الجديد (المحامي والمحاسب والمهندس والبطل) بيشكرك على الترم، وبيسألك رأيك وتقييمك وتبعته لمحمد على واتساب بنفسك.
+<!-- شكرًا: سَنَد ووَنَس ومَرَح بيشكروك على الترم، وبيسألك رأيك وتقييمك وتبعته لمحمد على واتساب بنفسك.
      الشاشة دي للآراء بس (طلب محمد 22/12): من غير أرقام ولا فيديو. -->
 <script lang="ts">
-	import Character from './Character.svelte';
+	import Duo from './Duo.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { MOHAMED_WA } from '#lib/lectures.svelte.ts';
 	import { firstName } from '#lib/store.ts';
 	let { onclose }: { onclose: () => void } = $props();
-	const WHO = ['lawyer', 'accountant', 'engineer', 'hero'] as const;
-	const NAMES = ['المحامي', 'المحاسب', 'المهندس', 'البطل'];
 	let rate = $state(0);
 	let acc = $state('');
 	let note = $state('');
@@ -23,9 +21,7 @@
 	<button class="x" onclick={onclose} aria-label="قفل"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></button>
 	<div class="in">
 		<div class="crew">
-			{#each WHO as w, i (w)}
-				<div class="m" style="--i:{i}"><Character who={w} size={64} mood="happy" /><small>{NAMES[i]}</small></div>
-			{/each}
+			<div class="m" style="--i:0"><Duo kid h={118} /></div>
 		</div>
 		<h1>شكرًا إنك معانا الترم ده{firstName(app.name) ? ` يا ${firstName(app.name)}` : ''} 🤍</h1>
 		<p class="msg">من أول نسخة في 5 نوفمبر لحد النهارده، سَنَد كبر معاك نسخة ورا نسخة. توقعات كتير طلعت قريبة جدًا من الامتحانات، وده بفضل إنك ذاكرت وجرّبت وقلتلنا رأيك. واللي جاي أحلى، فمحتاجين رأيك بصراحة.</p>
@@ -52,7 +48,6 @@
 	.crew { display: flex; justify-content: center; gap: 10px; }
 	.m { display: grid; justify-items: center; gap: 4px; animation: pop 700ms var(--bounce) both; animation-delay: calc(var(--i) * 140ms + 200ms); }
 	@keyframes pop { from { transform: translateY(30px) scale(0.6); opacity: 0; } }
-	.m small { font-size: 11.5px; color: rgba(255, 255, 255, 0.7); font-weight: 600; }
 	h1 { font-size: 27px; line-height: 1.35; margin: 18px 0 10px; }
 	.msg { color: rgba(255, 255, 255, 0.82); font-size: 16px; line-height: 1.85; margin: 0 0 18px; }
 	.box { background: rgba(255, 255, 255, 0.07); border-radius: 22px; padding: 14px; text-align: start; box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12); }

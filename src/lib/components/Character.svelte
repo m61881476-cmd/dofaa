@@ -1,22 +1,17 @@
 <!-- سَنَد ووَنَس: بيتنفسوا، بيرمشوا، وبينطوا لما يفرحوا. الرمش جفن بلون البشرة فوق العين. -->
 <script lang="ts">
 	import { asset } from '$app/paths';
-	type Who = 'sanad' | 'wanas' | 'lawyer' | 'accountant' | 'engineer' | 'hero';
+	type Who = 'sanad' | 'wanas';
 	let { who = 'sanad', size = 64, mood = 'idle', still = false }: { who?: Who; size?: number; mood?: 'idle' | 'happy' | 'think'; still?: boolean } = $props();
 
 	/* مكان العينين بالنسبة للصورة (٪): يسار، فوق، عرض، طول — ولون البشرة */
 	const C = {
 		sanad: { src: 'img/sanad.webp', ratio: 360 / 268, eyes: [[21.6, 34.2], [58.6, 34.2]], ew: 9, eh: 6.7, skin: '#ca794f', name: 'سَنَد' },
-		/* شخصيات سَنَد الجديدة: نفس الرسمة بلبس تاني، فالعينين في نفس المكان */
-		lawyer: { src: 'img/sanad-lawyer.webp', ratio: 360 / 268, eyes: [[21.6, 34.2], [58.6, 34.2]], ew: 9, eh: 6.7, skin: '#ca794f', name: 'سَنَد المحامي' },
-		accountant: { src: 'img/sanad-accountant.webp', ratio: 360 / 268, eyes: [[21.6, 34.2], [58.6, 34.2]], ew: 9, eh: 6.7, skin: '#ca794f', name: 'سَنَد المحاسب' },
-		engineer: { src: 'img/sanad-engineer.webp', ratio: 360 / 268, eyes: [[21.6, 34.2], [58.6, 34.2]], ew: 9, eh: 6.7, skin: '#ca794f', name: 'سَنَد المهندس' },
-		hero: { src: 'img/sanad-hero.webp', ratio: 360 / 268, eyes: [[21.6, 34.2], [58.6, 34.2]], ew: 9, eh: 6.7, skin: '#ca794f', name: 'سَنَد البطل' },
 		wanas: { src: 'img/wanas.webp', ratio: 1454 / 1082, eyes: [[31.9, 32], [55.5, 32]], ew: 9.2, eh: 6.9, skin: '#f4b797', name: 'وَنَس' }
 	} as const;
 	const c = $derived(C[who]);
 	/* كل شخصية بترمش في وقت مختلف عشان ميبقوش زي بعض */
-	const delay = $derived(who === 'wanas' ? '2.1s' : who === 'sanad' ? '0.4s' : (0.4 + ['lawyer', 'accountant', 'engineer', 'hero'].indexOf(who) * 0.7) + 's');
+	const delay = $derived(who === 'sanad' ? '0.4s' : '2.1s');
 	/* وَنَس دايمًا أقصر من سَنَد شوية (هو الأطول) */
 	const w = $derived(who === 'wanas' ? Math.round(size * 0.9) : size);
 </script>

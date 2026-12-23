@@ -2,6 +2,7 @@
      بيظهر لأي خبر في updates.json فيه big. «بعدين» بيرجّعه الفتحة الجاية، وأي زرار تاني بيقفله على طول. -->
 <script lang="ts">
 	import Ride from './Ride.svelte';
+	import Cover from './Cover.svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { ack } from '#lib/updates.ts';
 	import { drawCuts } from '#lib/cuts.ts';
@@ -29,6 +30,7 @@
 	}
 	/* دوسة على اللقطات بتعدّيها */
 	const skip = () => { if (!ride) ride = true; };
+	const calm = () => app.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const hide = () => { app.launch = null; ride = false; };
 	const done = () => { if (u) ack([u.id]); hide(); };
 	function go() {
@@ -42,9 +44,10 @@
 
 {#if u?.big}
 	<div class="scrim" role="presentation"></div>
-	<div class="sheet" class:full={!ride} role="dialog" aria-modal="true" aria-labelledby="launch-t">
+	<div class="sheet" class:full={!ride} class:named={!!u.big.name} role="dialog" aria-modal="true" aria-labelledby="launch-t">
 		<div class="hero">
-			{#if ride}<div class="in"><Ride from={1.4} /></div>{:else}<canvas use:cuts onclick={skip} aria-hidden="true"></canvas>{/if}
+			{#if u.big.name}<div class="in" role="presentation" onclick={skip}><Cover name={u.big.name} cuts={!calm()} onready={skip} /></div>
+			{:else if ride}<div class="in"><Ride from={1.4} /></div>{:else}<canvas use:cuts onclick={skip} aria-hidden="true"></canvas>{/if}
 			<button class="x" onclick={done} aria-label="اقفل"><svg viewBox="0 0 20 20" width="17" height="17"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" /></svg></button>
 		</div>
 		{#if ride}<div class="tx">
@@ -56,6 +59,7 @@
 					<li style="--i:{k * 2 + 4}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={ICON[p.icon]} pathLength="1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg><span>{p.text}</span></li>
 				{/each}
 			</ul>
+			{#if u.big.name}<p class="fam" style="--i:11"><b dir="ltr">Zagal</b> للتحديث الخفيف، <b dir="ltr">Mawwal</b> للكبير، و<b dir="ltr">Sira</b> مستنية دُفعة 1.0</p>{/if}
 		</div>
 		<div class="act">
 			<button class="go" onclick={go}>{u.big.cta ?? 'يلا نجرّب'}</button>
@@ -70,7 +74,8 @@
 	.sheet { position: fixed; z-index: 61; inset: calc(var(--safe-t) + 14px) 0 0; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; border-radius: 30px 30px 0 0; background: #1d1c1b; color: #f7f3ea; box-shadow: 0 -20px 70px -10px rgba(0, 0, 0, 0.7); animation: up var(--spring-d) var(--spring) both; }
 	@keyframes up { from { transform: translateY(105%); } }
 	.hero { position: relative; flex: none; height: 43%; min-height: 130px; overflow: hidden; background: #171412; transition: height 760ms var(--spring); }
-	.full .hero { height: 100%; }
+	.named .hero { height: 37%; }
+	.sheet.full .hero { height: 100%; }
 	.full .hero canvas { cursor: pointer; }
 	.hero canvas { display: block; width: 100%; height: 100%; }
 	.in { width: 100%; height: 100%; animation: in 420ms ease-out both; }
@@ -89,6 +94,7 @@
 	li svg { color: #f0a582; margin-top: 2px; }
 	li svg path { stroke-dasharray: 1; animation: ink 900ms calc(420ms + var(--i, 0) * 70ms) ease-out both; }
 	@keyframes ink { from { stroke-dashoffset: 1; } }
+	.fam { margin-top: 14px; font-size: 14px; } .fam b { color: #f0a582; font-weight: 600; }
 	.act { flex: none; animation: tx 620ms 760ms var(--spring) both; display: grid; gap: 9px; padding: 12px 20px calc(var(--safe-b) + 16px); box-shadow: 0 -18px 18px -6px #1d1c1b; position: relative; }
 	.act button { height: 52px; border-radius: 99px; font-size: 17px; font-weight: 700; transition: transform 300ms var(--snap); }
 	.act button:active { transform: scale(0.97); }

@@ -13,6 +13,7 @@
 	import { asset } from '$app/paths';
 	import { SUBJECTS, nextExam, daysLeft, whenText, dateText, findItem, forTrack, type Item, type Subject } from '#lib/finals.ts';
 	import { xp } from '#lib/xp.svelte.ts';
+	import Duo from './Duo.svelte';
 
 	const next = nextExam(clock());
 	const left = next ? daysLeft(next.exam, clock()) : 0;
@@ -79,8 +80,8 @@
 
 	{#if next?.id === 'law' && court}
 		<button class="court rise" style="--i:2" onclick={() => go(court.s, court.i)}>
-			<span class="cw"><Character who="lawyer" size={58} mood="happy" /></span>
-			<span class="ct"><small>⚖️ سَنَد المحامي في انتظارك</small><b>محكمة القانون</b><span>المراجعة النهائية الكاملة، والخطة كاملة لحد السبت، والمقالي العشرة بإجاباتها</span></span>
+			<span class="cw"><Duo fit="suit" h={52} /></span>
+			<span class="ct"><small>⚖️ سَنَد ووَنَس لبسوا البدل ومستنيينك</small><b>محكمة القانون</b><span>المراجعة النهائية الكاملة، والخطة كاملة لحد السبت، والمقالي العشرة بإجاباتها</span></span>
 			<i>‹</i>
 		</button>
 	{/if}
@@ -103,7 +104,7 @@
 	</section>
 
 	<button class="thx rise" style="--i:3" onclick={() => (app.thanks = true)}>
-		<span class="tc"><Character who="hero" size={34} still /><Character who="engineer" size={34} still /></span>
+		<span class="tc"><Duo kid h={44} /></span>
 		<span class="tt"><b>شكرًا إنك معانا 🤍</b><small>قيّم سَنَد ودُفعة وقولنا رأيك في التوقعات</small></span>
 		<i>‹</i>
 	</button>

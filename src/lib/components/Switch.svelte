@@ -44,7 +44,7 @@
 				<span class="badge"><i></i>خلّصنا الترم 🎉</span>
 				<h2 id="sw-t">6 من 6{nm ? ` يا ${nm}` : ''}!</h2>
 				<p class="desc">المحاسبة، والإنتاج، والقانون، والتسويق، والإحصاء، والاقتصاد. كله خلص.</p>
-				<div class="duo"><span class="c"><Character who="hero" size={58} mood="happy" /></span><span class="say">فخورين بيك جدًا 🤍<small>وَنَس: ارتاح بقى، إنت تستاهل.</small></span><span class="c"><Character who="wanas" size={52} mood="happy" /></span></div>
+				<div class="duo"><span class="c"><Character who="sanad" size={58} mood="happy" /></span><span class="say">فخورين بيك جدًا 🤍<small>وَنَس: ارتاح بقى، إنت تستاهل.</small></span><span class="c"><Character who="wanas" size={52} mood="happy" /></span></div>
 				<div class="btns"><button class="go" onclick={close}>شكرًا يا سَنَد ووَنَس 🤍</button></div>
 			</div>
 		{:else if s && subj}
@@ -84,7 +84,7 @@
 				<span class="badge"><i></i>المادة الجاية بدأت</span>
 				<h2 id="sw-t">{s.title}</h2>
 				<p class="desc">من دلوقتي لحد امتحان {subj.short}، دُفعة كله {subj.short} وبس.</p>
-				<div class="duo"><span class="c"><Character who={id === 'law' ? 'lawyer' : 'sanad'} size={56} mood="happy" /></span><span class="say">{s.sanad}<small>وَنَس: {s.wanas}</small></span><span class="c"><Character who="wanas" size={50} mood="happy" /></span></div>
+				<div class="duo"><span class="c"><Character who="sanad" size={56} mood="happy" /></span><span class="say">{s.sanad}<small>وَنَس: {s.wanas}</small></span><span class="c"><Character who="wanas" size={50} mood="happy" /></span></div>
 				<ul class="rows">
 					<li style="--i:0"><span>⏳</span><span>امتحان {subj.short} <b>{whenText(left)}، {dateText(subj.exam)} الساعة 10</b></span></li>
 					{#if first}<li style="--i:1"><span>🎯</span><span>أول خطوة: <b>{first.title}</b>. {first.note}.</span></li>

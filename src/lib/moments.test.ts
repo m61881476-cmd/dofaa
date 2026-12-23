@@ -1,0 +1,44 @@
+import { describe, it, expect } from 'vitest';
+import { sceneFor, MOMENTS } from './moments.ts';
+import { judge, isVital, keyOf } from './slip.ts';
+import { EXAMS } from './exams/acc-a.ts';
+
+const at = (s: string) => new Date(`${s}:00`);
+describe('كل حركة ليها لحظة', () => {
+	it('الأهم بيكسب', () => {
+		expect(sceneFor(at('2026-12-23T20:00'), { first: true })).toBe('sky');
+		expect(sceneFor(at('2026-12-24T20:00'))).toBe('tea');
+		expect(sceneFor(at('2026-12-25T20:00'))).toBe('wizard');
+		expect(sceneFor(at('2026-12-26T08:00'))).toBe('suit');
+		expect(sceneFor(at('2026-12-26T13:00'))).toBe('disco');
+		expect(sceneFor(at('2026-12-27T09:00'))).toBe('rocket');
+		expect(sceneFor(at('2026-12-27T12:00'), { prep: true })).toBe('laptop');
+		expect(sceneFor(at('2026-12-24T20:00'), { gap: 3 })).toBe('hoodie');
+		expect(sceneFor(at('2026-12-25T15:30'))).toBe('ball');
+	});
+	it('كل مشهد في الألبوم بييجي فعلًا', () => {
+		const got = new Set<string>(['clue', 'wallet']);
+		for (let d = 20; d < 32; d++) for (let h = 0; h < 24; h++) for (const c of [{}, { first: true }, { gap: 2 }, { prep: true }]) got.add(sceneFor(new Date(2026, 11, d, h, 30), c));
+		expect([...got].sort()).toEqual(Object.keys(MOMENTS).sort());
+	});
+});
+describe('رد الفعل على الغلط', () => {
+	it('القطة للاختيار اللي مش منطقي بس، ومش ورا بعض', () => {
+		expect(judge('law-reg', 21, 3, 1, 999)).toBe('cat');
+		expect(judge('law-reg', 21, 0, 1, 999)).toBeNull();
+		expect(judge('law-reg', 21, 3, 1, 30)).toBeNull();
+	});
+	it('المرة التانية نار، والمهم POW', () => {
+		expect(judge('law-reg', 7, 0, 1, 999)).toBe('pow');
+		expect(judge('law-reg', 7, 0, 2, 999)).toBe('fire');
+		expect(judge('acc-a', 3, 0, 2, 999)).toBe('fire');
+		expect(keyOf('law-ext', 26)).toBe(keyOf('law-ext', 92));
+	});
+	it('مفيش قطة على إجابة صح، وأقلية بس من الأسئلة ليها حركة من أول غلطة', () => {
+		for (const id of ['law-reg', 'law-ext']) {
+			const qs = EXAMS[id].parts.flatMap((p) => p.qs); let n = 0;
+			for (const q of qs) { expect(judge(id, q.n, q.a, 1, 999) === 'cat').toBe(false); if (isVital(id, q.n) || [0, 1, 2, 3].some((i) => judge(id, q.n, i, 1, 999) === 'cat')) n++; }
+			expect(n / qs.length).toBeLessThan(0.3);
+		}
+	});
+});

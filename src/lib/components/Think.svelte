@@ -1,6 +1,9 @@
 <!-- «بيفكر» زي Claude: كلمة بتلمع وبتتغير، وخطوات بتظهر واحدة واحدة على خط، وبعدها بيتقفل لسطر «فكّر 3 ثواني» تقدر تفتحه -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { thinker } from '#lib/px/stickers.ts';
+	import { loop } from '#lib/px/loop.ts';
+	const mini = (el: HTMLCanvasElement) => ({ destroy: loop(el, (t) => thinker(el, who, t), 10) });
 	import { THINK_LINES, type Step, type Who } from '#lib/chat.ts';
 	let { who, steps, live = false, secs = 0, ondone, ontick }: { who: Who; steps: Step[]; live?: boolean; secs?: number; ondone?: (secs: number) => void; ontick?: () => void } = $props();
 	const NAME = { sanad: 'سَنَد', wanas: 'وَنَس' } as const;
@@ -44,7 +47,7 @@
 <div class="think {who}" class:running>
 	<button class="head" onclick={() => !running && (open = !open)} aria-expanded={open} disabled={running}>
 		{#if running}
-			<span class="orb" aria-hidden="true"><i></i><i></i><i></i></span>
+			<canvas class="mini" use:mini aria-hidden="true"></canvas>
 			{#key word}<span class="shimmer w">{THINK_LINES[who][word]}</span>{/key}
 		{:else}
 			<span class="done">فكّر {took} {took === 1 ? 'ثانية' : took <= 10 ? 'ثواني' : 'ثانية'}</span>
@@ -73,10 +76,7 @@
 	@keyframes sh { from { background-position: 100% 0; } to { background-position: -150% 0; } }
 	.w { animation: sh 1.6s linear infinite, wi 400ms var(--spring) both; }
 	@keyframes wi { from { opacity: 0; transform: translateY(5px); } }
-	.orb { position: relative; width: 16px; height: 16px; }
-	.orb i { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--c); opacity: 0; animation: orb 1.8s ease-out infinite; }
-	.orb i:nth-child(2) { animation-delay: 0.6s; } .orb i:nth-child(3) { animation-delay: 1.2s; }
-	@keyframes orb { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(1.1); opacity: 0; } }
+	.mini { width: 60px; height: 60px; margin: -2px 0 -4px; image-rendering: pixelated; }
 	.done { font-weight: 500; }
 	.chev { font-style: normal; font-size: 18px; transition: transform 400ms var(--spring); transform: rotate(0); }
 	.chev.up { transform: rotate(-90deg); }

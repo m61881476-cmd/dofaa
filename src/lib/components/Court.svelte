@@ -1,6 +1,6 @@
-<!-- محكمة القانون: كل حاجة لامتحان القانون في مكان واحد، ويقدّمها سَنَد المحامي. الخطة بعلامات، والمراجعة النهائية الكاملة، والمقالي العشرة بإجاباتها، والأرقام والفخاخ، والمحاكاة. كل شعبة بتشوف اللي يخصها. -->
+<!-- محكمة القانون: كل حاجة لامتحان القانون في مكان واحد، ويقدّمها سَنَد ووَنَس ببدل متطقّمة. الخطة بعلامات، والمراجعة النهائية الكاملة، والمقالي العشرة بإجاباتها، والأرقام والفخاخ، والمحاكاة. كل شعبة بتشوف اللي يخصها. -->
 <script lang="ts">
-	import Character from './Character.svelte';
+	import Duo from './Duo.svelte';
 	import C from '#lib/court.json';
 	import { app } from '#lib/app.svelte.ts';
 	import { load, save } from '#lib/store.ts';
@@ -33,10 +33,10 @@
 	</header>
 	<article>
 		<div class="hero">
-			<div class="top"><span class="who"><Character who="lawyer" size={70} mood="happy" /></span>
+			<div class="top"><span class="who"><Duo fit="suit" h={62} /></span>
 			<div class="say">
 				<b>الجلسة بدأت يا {app.name.split(' ')[0] || 'بطل'} 👨‍⚖️</b>
-				<p>أنا سَنَد المحامي، وده ملفك كامل لامتحان القانون. امشي على الخطة، والمراجعة دي كفاية.</p>
+				<p>أنا سَنَد ومعايا وَنَس، وده ملفك كامل لامتحان القانون. امشي على الخطة، والمراجعة دي كفاية.</p>
 			</div></div>
 			<div class="clock" dir="ltr">
 				<span><b>{Math.floor(ms / 86_400_000)}</b><i>يوم</i></span>

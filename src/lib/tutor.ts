@@ -1,6 +1,7 @@
 /* سَنَد المدرّس: «اشرحلي سؤال 10» ← يقرا السؤال والاختيارات، ويقولك احسبها إنت الأول،
    وبعدين يصحّحلك: صح؟ برافو. غلط؟ يقولك ليه ويمشيها معاك خطوة خطوة. وبعدها «نكمّل؟».
    الحالة في الذاكرة بس (السؤال اللي مستني إجابته). */
+import { slip, fixed, REACT } from './slip.ts';
 import { ACC_A, PROD_A, PROD_B, PROD_C, PROD_T, LAW_REG, LAW_EXT, type Exam, type Q } from './exams/acc-a.ts';
 import { ESSAYS, hits, type Essay } from './essay.ts';
 import { nextExam } from './finals.ts';
@@ -89,9 +90,10 @@ export function grade(t: string): Reply | null {
 	const next = q.n < ALL.length ? q.n + 1 : 1;
 	const more = { follow: [`كمّل بسؤال ${next}`, 'كفاية كده'] };
 	const how = steps(q.why).map((s, k) => `${k + 1}) ${s}`).join('\n');
+	const re = i === q.a ? (fixed(EX.id, q.n), null) : i < 0 ? null : slip(EX.id, q.n, i);
 	if (i === q.a) return { who: 'sanad', text: `صح ✓ برافو! الإجابة <b>${ansText(q)}</b>.\n${q.why}`, then: { who: 'wanas', text: ['جامد 🔥 نكمّل؟', 'إيوه كده 😎 اللي بعده؟', 'شاطر 🤍 يلا التالي؟'][q.n % 3], ...more } };
 	const said = i < 0 ? '' : `إنت قلت ${q.o ? `(${L[i]}) ${q.o[i]}` : i === 0 ? 'صح' : 'خطأ'}، `;
-	return { who: 'sanad', text: `${i < 0 ? 'ولا يهمك 🤍 ' : 'قربت 😅 '}${said}والصح <b>${ansText(q)}</b>.\nتعالى نمشيها خطوة خطوة:\n${how}\n\nفهمتها؟ تحب نكمّل بسؤال ${next}؟`, ...more };
+	return { who: 'sanad', sticker: re ?? undefined, text: `${i < 0 ? 'ولا يهمك 🤍 ' : re ? `<b>${REACT[re].b}</b> ` : 'قربت 😅 '}${said}والصح <b>${ansText(q)}</b>.\nتعالى نمشيها خطوة خطوة:\n${how}\n\nفهمتها؟ تحب نكمّل بسؤال ${next}؟`, ...more };
 }
 
 /** مش فاهم الرد وإحنا مستنيين إجابة: نفكّره بشكل الإجابة */

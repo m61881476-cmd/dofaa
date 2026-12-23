@@ -7,6 +7,8 @@
 	import { xp } from '#lib/xp.svelte.ts';
 	import Character from './Character.svelte';
 	import { untrack } from 'svelte';
+	import Sticker from './Sticker.svelte';
+	import { slip, fixed, isVital, REACT, type React } from '#lib/slip.ts';
 	import { app } from '#lib/app.svelte.ts';
 	let { item, subject, onclose }: { item: Item; subject: Subject; onclose: () => void } = $props();
 
@@ -19,6 +21,8 @@
 	const ptsOf = new Map(ex.parts.flatMap((p) => p.qs.map((q) => [q.n, p.extra ? 0 : (p.pts ?? 1)] as const)));
 	const max = [...ptsOf.values()].reduce((a, b) => a + b, 0);
 	let st = $state<{ p: Record<number, number>; paid?: boolean }>(load(KEY, { p: {} }));
+	/* رد فعل العيلة على غلطة دلوقتي (بيروح لما تقفل الورقة) */
+	let react = $state<Record<number, React>>({});
 	let essay = $state(false);
 	/* «الغلطات بس»: يخبي اللي جاوبته صح عشان تراجع اللي وقعت فيه */
 	let onlyWrong = $state(false);
@@ -33,10 +37,11 @@
 	function pick(n: number, i: number) {
 		if (!live || n in st.p) return;
 		st.p[n] = i;
+		if (all.find((q) => q.n === n)!.a === i) fixed(ex.id, n); else { const r = slip(ex.id, n, i); if (r) react[n] = r; }
 		if (Object.keys(st.p).length === all.length && !st.paid) { st.paid = true; if (!xp.done.includes(item.id)) xp.toggleDone(item.id, subject.items.map((x) => x.id)); xp.add(10 + Math.round((score / max) * 20), `خلّصت ${ex.title.split(' · ')[0]}: ${score}/${max}`, 'exam'); }
 		save(KEY, st);
 	}
-	function reset() { st = { p: {}, paid: st.paid }; save(KEY, st); document.querySelector('.quiz article')?.scrollTo({ top: 0, behavior: 'smooth' }); }
+	function reset() { react = {}; st = { p: {}, paid: st.paid }; save(KEY, st); document.querySelector('.quiz article')?.scrollTo({ top: 0, behavior: 'smooth' }); }
 	const msg = (x: number) => x >= 0.9 ? 'إيه ده!! إنت جاهز للامتحان 🔥🔥' : x >= 0.7 ? 'حلو أوي 👏 راجع غلطاتك وإنت تقفلها.' : x >= 0.5 ? 'كويس كبداية 💪 سند هيشرحلك غلطاتك.' : 'ولا يهمك 🤍 ارجع للمراجعة النهائية وجرّب تاني.';
 	$effect(() => {
 		const k = (e: KeyboardEvent) => e.key === 'Escape' && onclose();
@@ -83,7 +88,7 @@
 				{@const mine = live ? st.p[q.n] : undefined}
 				{@const has = mine !== undefined}
 				<div class="q" class:ok={has && mine === q.a} class:bad={has && mine !== q.a} class:hide={onlyWrong && (!has || mine === q.a)}>
-					<p class="qt"><span class="n">{q.n}</span>{q.q}</p>
+					<p class="qt"><span class="n">{q.n}</span>{q.q}{#if live && isVital(ex.id, q.n)}<em class="vital">مهم جدًا</em>{/if}</p>
 					<div class="opts" class:tf={!q.o}>
 						{#each q.o ?? TF as o, i (i)}
 							<button disabled={!live || has} class:right={has && i === q.a} class:wrong={has && i === mine && i !== q.a} onclick={() => pick(q.n, i)}>
@@ -96,6 +101,7 @@
 							<p class="why good">✓ صح! {@render rich(q.why)}</p>
 						{:else}
 							<div class="fix">
+								{#if react[q.n]}<div class="re {react[q.n]}"><Sticker id={react[q.n]} size={112} /><span><b>{REACT[react[q.n]].b}</b>{REACT[react[q.n]].s}</span></div>{/if}
 								<p><b>✗ إجابتك:</b> {lab(q, mine)}</p>
 								<p><b>✓ الصح:</b> {lab(q, q.a)}</p>
 								<p class="how"><b>ليه؟</b> {@render rich(q.why)}</p>
@@ -110,12 +116,13 @@
 		{#if !ex.essayFirst && !ex.noEssay}{@render essayPart()}{/if}
 
 		{#if live && wrongN}
-			<button class="cta soft wrongs" onclick={() => { onlyWrong = !onlyWrong; document.querySelector('.quiz article')?.scrollTo({ top: 0, behavior: 'smooth' }); }}>{onlyWrong ? '👁️ اعرض كل الأسئلة' : `🎯 راجع غلطاتك بس (${wrongN})`}</button>
+			<button class="cta soft wrongs" onclick={() => { onlyWrong = !onlyWrong; if (onlyWrong) app.play('clue', 60); document.querySelector('.quiz article')?.scrollTo({ top: 0, behavior: 'smooth' }); }}>{onlyWrong ? '👁️ اعرض كل الأسئلة' : `🎯 راجع غلطاتك بس (${wrongN})`}</button>
 		{/if}
 
+		{#if onlyWrong}<div class="re"><Sticker id="clue" size={112} /><span><b>المحققين وصلوا</b>هنمسك كل غلطة لوحدها. اطلع فوق وابدأ بالأولى.</span></div>{/if}
 		{#if done}
 			<div class="score pop">
-				<Character who="wanas" size={64} mood="happy" />
+				{#if score / max >= 0.9}<Sticker id="apple" size={132} /><p class="ap">كسبت التفاحة الدهبي</p>{:else}<Character who="wanas" size={64} mood="happy" />{/if}
 				<b>{score}<small>/{max}</small></b>
 				<p>{msg(score / max)}</p>
 				<div class="bars">
@@ -145,6 +152,10 @@
 	.paper .h0 { color: var(--fg); font-weight: 700; font-size: 16px; }
 	.nm { display: inline-block; margin-top: 8px; padding: 2px 12px; border-radius: 99px; background: var(--fill); color: var(--fg); font-weight: 700; }
 	.rules { margin: 12px 0 0; padding: 12px 28px 12px 12px; border-radius: 16px; background: var(--bg2); font-size: 14px; color: var(--fg2); }
+	.re { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+	.re span { display: grid; gap: 2px; line-height: 1.65; } .re b { font-size: 18px; }
+	.vital { display: inline-block; margin-inline-start: 8px; padding: 0 9px; border-radius: 99px; font-style: normal; font-size: 12.5px; font-weight: 700; line-height: 1.9; color: #7a1018; background: #ffd65a; vertical-align: 1px; }
+	.ap { font-weight: 700; }
 	h2 { font-size: 20px; margin: 26px 0 6px; }
 	h2 small { font-size: 13px; color: var(--fg2); font-weight: 500; }
 	h3 { font-size: 17px; margin: 22px 0 8px; color: var(--accent); }
