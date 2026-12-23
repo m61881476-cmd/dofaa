@@ -8,7 +8,7 @@
 	import Character from './Character.svelte';
 	import { untrack } from 'svelte';
 	import Sticker from './Sticker.svelte';
-	import { slip, fixed, isVital, REACT, type React } from '#lib/slip.ts';
+	import { slip, silly, fixed, isVital, REACT, type React } from '#lib/slip.ts';
 	import { app } from '#lib/app.svelte.ts';
 	let { item, subject, onclose }: { item: Item; subject: Subject; onclose: () => void } = $props();
 
@@ -101,7 +101,7 @@
 							<p class="why good">✓ صح! {@render rich(q.why)}</p>
 						{:else}
 							<div class="fix">
-								{#if react[q.n]}<div class="re {react[q.n]}"><Sticker id={react[q.n]} size={112} /><span><b>{REACT[react[q.n]].b}</b>{REACT[react[q.n]].s}</span></div>{/if}
+								{#if react[q.n]}<div class="re {react[q.n]}"><Sticker id={react[q.n]} size={112} /><span><b>{REACT[react[q.n]].b}</b>{REACT[react[q.n]].s}{#if react[q.n] === 'cat'}{silly(ex.id, q.n, st.p[q.n])}{/if}</span></div>{/if}
 								<p><b>✗ إجابتك:</b> {lab(q, mine)}</p>
 								<p><b>✓ الصح:</b> {lab(q, q.a)}</p>
 								<p class="how"><b>ليه؟</b> {@render rich(q.why)}</p>

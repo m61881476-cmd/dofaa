@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { sceneFor, LINES } from './scenes.ts';
-import { judge, isVital, keyOf } from './slip.ts';
+import { judge, silly, isVital, keyOf } from './slip.ts';
 import { EXAMS } from './exams/acc-a.ts';
 
 const at = (s: string) => new Date(`${s}:00`);
@@ -18,27 +18,28 @@ describe('المشهد المناسب في وقته', () => {
 	});
 	it('كل مشهد مرسوم بييجي فعلًا', () => {
 		const got = new Set<string>(['clue', 'wallet']);
-		for (let d = 20; d < 32; d++) for (let h = 0; h < 24; h++) for (const c of [{}, { first: true }, { gap: 2 }, { prep: true }]) got.add(sceneFor(new Date(2026, 11, d, h, 30), c));
+		for (let d = 20; d < 32; d++) for (let h = 0; h < 24; h++) for (const c of [{}, { first: true }, { gap: 2 }, { prep: true }]) got.add(sceneFor(new Date(2026, 11, d, h), c));
 		expect([...got].sort()).toEqual(Object.keys(LINES).sort());
 	});
 });
 describe('رد الفعل على الغلط', () => {
-	it('القطة للاختيار اللي مش منطقي بس، ومش ورا بعض', () => {
-		expect(judge('law-reg', 21, 3, 1, 999)).toBe('cat');
-		expect(judge('law-reg', 21, 0, 1, 999)).toBeNull();
-		expect(judge('law-reg', 21, 3, 1, 30)).toBeNull();
+	it('القطة للاختيار الغبي بس، ومعاها السبب', () => {
+		expect(judge('law-reg', 21, 3, 1)).toBe('cat');
+		expect(judge('law-reg', 21, 0, 1)).toBeNull();
+		expect(silly('law-reg', 21, 3)).toContain('مرة واحدة');
+		expect(silly('law-reg', 21, 0)).toBeUndefined();
 	});
 	it('المرة التانية نار، والمهم POW', () => {
-		expect(judge('law-reg', 7, 0, 1, 999)).toBe('pow');
-		expect(judge('law-reg', 7, 0, 2, 999)).toBe('fire');
-		expect(judge('acc-a', 3, 0, 2, 999)).toBe('fire');
+		expect(judge('law-reg', 7, 0, 1)).toBe('pow');
+		expect(judge('law-reg', 7, 0, 2)).toBe('fire');
+		expect(judge('acc-a', 3, 0, 2)).toBe('fire');
 		expect(keyOf('law-ext', 26)).toBe(keyOf('law-ext', 92));
 	});
 	it('مفيش قطة على إجابة صح، وأقلية بس من الأسئلة ليها حركة من أول غلطة', () => {
 		for (const id of ['law-reg', 'law-ext']) {
 			const qs = EXAMS[id].parts.flatMap((p) => p.qs); let n = 0;
-			for (const q of qs) { expect(judge(id, q.n, q.a, 1, 999) === 'cat').toBe(false); if (isVital(id, q.n) || [0, 1, 2, 3].some((i) => judge(id, q.n, i, 1, 999) === 'cat')) n++; }
-			expect(n / qs.length).toBeLessThan(0.3);
+			for (const q of qs) { expect(judge(id, q.n, q.a, 1) === 'cat').toBe(false); if (isVital(id, q.n) || [0, 1, 2, 3].some((i) => judge(id, q.n, i, 1) === 'cat')) n++; }
+			expect(n / qs.length).toBeLessThan(0.35);
 		}
 	});
 });

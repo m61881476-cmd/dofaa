@@ -1,15 +1,33 @@
 /* رد الفعل على الغلط. مش كل غلطة ليها حركة:
    🔥 نار  = غلطت مرتين في نفس الحاجة.
    💥 POW = معلومة مينفعش تتنسي (أرقام المواد والقواعد اللي بتيجي على طول).
-   😹 القطة = اختيار مش منطقي خالص (مكتوب بإيدنا سؤال سؤال)، ومرة كل دقيقتين بالكتير.
+   😹 القطة = سؤال سهل واختيار غبي (مكتوب بإيدنا سؤال سؤال)، ومعاه الاختيار ده غبي ليه.
    والشرح بيظهر دايمًا مع أي واحدة فيهم. */
 import { load, save } from './store.ts';
 export type React = 'fire' | 'pow' | 'cat';
 
-/** الاختيارات اللي مش منطقية: رقم السؤال ← أرقام الاختيارات (0 = أ) */
-const SILLY: Record<string, Record<number, number[]>> = {
-	'law-reg': { 9: [3], 21: [3], 22: [0], 27: [0], 36: [2], 49: [2] },
-	'law-ext': { 14: [0], 62: [0], 71: [0], 83: [0, 2], 85: [3], 88: [1] }
+/** الاختيارات الغبية: رقم السؤال ← رقم الاختيار (0 = أ) ← غبي ليه. الكلام على الاختيار، مش على الطالب */
+const SILLY: Record<string, Record<number, Record<number, string>>> = {
+	'law-reg': {
+		9: { 3: 'السؤال بيقول «يكفيه أن…»، يعني فيه إجراء مطلوب. ومحدش يبيع مال غيره فورًا من غير ما يبلّغه.' },
+		10: { 3: 'السؤال نفسه بدأ بـ«يجوز إعذار المدين»، والاختيار بيقول «لا يجوز». يعني بيكذّب السؤال.' },
+		21: { 3: 'السؤال قال «مرة واحدة»، والاحتراف معناه تكرار. الاتنين عكس بعض.' },
+		22: { 0: 'لو بيتعاقد باسمه ولحسابه هو، يبقى بيشتغل لنفسه. فين الوكالة؟' },
+		27: { 0: 'الأهلية بالسن، مش بالفلوس. رأس المال صغير أو كبير، هو لسه 17 سنة.' },
+		29: { 3: 'السؤال بيقول «إذا سحبت المحكمة الإذن»، يعني السحب حصل خلاص. إزاي مايجوزش أصلًا؟' },
+		36: { 2: 'يبقى أي حد يهرّب مخدرات ويكتب في العقد «أدوية» وشركته تبقى سليمة! القانون بيبص على الحقيقة مش على الورق.' },
+		40: { 1: 'السؤال طالب «الجزاء المناسب»، والاختيار بيقول مفيش جزاء. وشريك مادفعش حصته مش هيتساب كده.' },
+		49: { 2: 'التضامن مافيهاش شريك موصي من الأساس. الموصي ده بتاع شركات التوصية.' }
+	},
+	'law-ext': {
+		14: { 0: 'النص اسمه «شراء المنقولات»، والعقار ثابت مابيتنقلش. الاتنين عكس بعض من اسمهم.' },
+		57: { 3: 'النائب العام بتاع القضايا الجنائية. مالوش دعوة بتنفيذ حكم بين تاجرين.' },
+		62: { 0: 'العقار أرض أو مبنى ثابت في مكانه. السهم ورقة بتتباع وتتشترى في ثانية.' },
+		71: { 0: 'الوكيل ده شغلته كده وبياكل منها عيش. مين هيشتغل ببلاش ويدفع المصاريف كمان؟' },
+		83: { 0: 'الرصاص بيتمسح بأستيكة، والدفاتر معمولة عشان محدش يلعب فيها.', 2: 'الفراغ معناه إن أي حد يزوّد رقم بعدين. والدفاتر معمولة عشان تمنع ده بالظبط.' },
+		85: { 3: 'يعني يخبّي الدليل ويكسب؟ كان كل التجار خبّوا دفاترهم.' },
+		88: { 1: 'الفلوس أول حاجة أي شريك بيدخل بيها. دي أشهر حصة في أي شركة.' }
+	}
 };
 /** المهم جدًا جدًا */
 const VITAL: Record<string, number[]> = {
@@ -24,20 +42,21 @@ const SAME: Record<string, number[][]> = {
 export const isVital = (ex: string, n: number) => !!VITAL[ex]?.includes(n);
 export const keyOf = (ex: string, n: number) => { const g = SAME[ex]?.findIndex((x) => x.includes(n)) ?? -1; return g >= 0 ? `${ex}:g${g}` : `${ex}:${n}`; };
 
-/** times: غلط في الحاجة دي كام مرة ومعاهم دي. catAgo: من كام ثانية القطة ضحكت آخر مرة */
-export function judge(ex: string, n: number, pick: number, times: number, catAgo: number): React | null {
+/** الاختيار ده غبي ليه؟ (undefined لو غلطة عادية) */
+export const silly = (ex: string, n: number, pick: number): string | undefined => SILLY[ex]?.[n]?.[pick];
+
+/** times: غلط في الحاجة دي كام مرة ومعاهم دي */
+export function judge(ex: string, n: number, pick: number, times: number): React | null {
 	if (times >= 2) return 'fire';
 	if (isVital(ex, n)) return 'pow';
-	if (SILLY[ex]?.[n]?.includes(pick) && catAgo > 120) return 'cat';
+	if (silly(ex, n, pick)) return 'cat';
 	return null;
 }
 /** بيسجّل الغلطة على الموبايل ويرجّع رد الفعل */
-export function slip(ex: string, n: number, pick: number, now = Date.now()): React | null {
+export function slip(ex: string, n: number, pick: number): React | null {
 	const all = load<Record<string, number>>('slips', {}), k = keyOf(ex, n);
 	all[k] = (all[k] ?? 0) + 1; save('slips', all);
-	const r = judge(ex, n, pick, all[k], (now - load<number>('catAt', 0)) / 1000);
-	if (r === 'cat') save('catAt', now);
-	return r;
+	return judge(ex, n, pick, all[k]);
 }
 /** جاوبها صح: اتقفلت، والعدّاد بيرجع صفر */
 export function fixed(ex: string, n: number) { const all = load<Record<string, number>>('slips', {}), k = keyOf(ex, n); if (k in all) { delete all[k]; save('slips', all); } }
@@ -45,5 +64,5 @@ export function fixed(ex: string, n: number) { const all = load<Record<string, n
 export const REACT: Record<React, { b: string; s: string }> = {
 	fire: { b: 'تاني مرة في نفس الحتة!', s: 'سَنَد ولّع 🔥 نطفّيها سوا: اقرا السبب ده براحة وقوله بصوتك.' },
 	pow: { b: 'دي مينفعش تتنسي', s: 'معلومة مهمة جدًا. احفظها قبل ما تكمّل.' },
-	cat: { b: 'القطة مش قادرة 😹', s: 'بتهزّر معاك بس. بصّ على السبب وهتضحك إنت كمان.' }
+	cat: { b: 'الاختيار ده غبي 😹', s: '' }
 };

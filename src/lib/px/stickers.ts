@@ -2,26 +2,15 @@
 import { at, bubble, lens, pen, sanad, wanas, type R } from './family.ts';
 
 export type StickerId = 'cat' | 'pow' | 'fire' | 'heart' | 'tea' | 'cash' | 'apple' | 'clue';
+/** القطة صورة جاهزة (static/img/laugh.webp)، والباقي مرسوم بالكود */
+export type Drawn = Exclude<StickerId, 'cat'>;
 export const N = 52;
 export const STICKER: Record<StickerId, string> = { cat: 'قطة بتضحك', pow: 'POW! خد بالك', fire: 'سَنَد وسط النار', heart: 'وَنَس بتعمل قلب', tea: 'كوباية شاي سخنة', cash: 'فلوس بجناحات', apple: 'التفاحة الدهبي', clue: 'سَنَد ووَنَس بالعدسة' };
 const INK = '#1b1418';
 const rnd = (n: number) => { const s = Math.sin(n * 57.3 + 9.1) * 43758.5; return s - Math.floor(s); };
 const disc = (r: R, c: string, cx: number, cy: number, a: number, b = a) => { for (let y = -b; y <= b; y++) { const w = Math.round(a * Math.sqrt(1 - (y / b) ** 2)); if (w) r(c, cx - w, cy + y, w * 2, 1); } };
 
-const ART: Record<StickerId, (r: R, t: number) => void> = {
-	/* قطة بتضحك وبتشاور عليك ودموعها نازلة */
-	cat(r0, t) {
-		const o = '#f29a3f', d = '#cf7324', w = '#fff1dc', pk = '#f0909c', j = Math.round(Math.abs(Math.sin(t * 9)) * 2), r = at(r0, 0, j);
-		disc(r, o, 25, 44, 15, 9); disc(r, w, 25, 46, 8, 7); // الجسم
-		for (const [x, s] of [[10, 1], [40, -1]] as const) for (let i = 0; i < 9; i++) { r(o, s > 0 ? x : x - i, 4 + i, i + 1); if (i > 2) r(pk, s > 0 ? x + 1 : x - i + 1, 5 + i, i - 2); }
-		disc(r, o, 25, 22, 18, 14); r(d, 24, 8, 3, 6); r(d, 18, 9, 2, 4); r(d, 31, 9, 2, 4); r(d, 7, 20, 4, 2); r(d, 40, 20, 4, 2); r(d, 8, 25, 4, 2); r(d, 39, 25, 4, 2);
-		disc(r, w, 25, 27, 12, 9);
-		for (const [x, s] of [[12, 1], [38, -1]] as const) { for (let i = 0; i < 4; i++) { r(INK, x + i * s, 15 + i, 2, 2); r(INK, x + i * s, 21 - i, 2, 2); } } // عينين مقفولة من الضحك
-		r(pk, 23, 20, 5, 2); r('#d96f7e', 24, 22, 3);
-		r(INK, 15, 24, 21, 2); r('#5a1622', 16, 25, 19, 7); r('#5a1622', 18, 32, 15, 2); r('#f3707f', 20, 30, 11, 4); r('#ff98a4', 21, 30, 6); r('#fff', 17, 25, 2, 3); r('#fff', 32, 25, 2, 3);
-		const p = (t * 1.6) % 1; for (const s of [-1, 1]) { r('#6cc6f5', 25 + s * 15 - 1, 21 + p * 7, 3, 4); r('#bfe9ff', 25 + s * 15 - 1, 21 + p * 7); r('#6cc6f5', 25 + s * 18 - 1, 18 + ((p + 0.5) % 1) * 7, 2, 2); }
-		const f = Math.round(Math.sin(t * 9) * 1.5); disc(r0, o, 9 - f, 41, 7, 5); r0(w, 0 - f + 2, 38, 6, 3); r0(d, 8 - f, 44, 6); r0(d, 12 - f, 41, 1, 3); // بتشاور
-	},
+const ART: Record<Drawn, (r: R, t: number) => void> = {
 	/* انفجار كوميكس. الحروف مرسومة بإيدينا */
 	pow(r, t) {
 		const a0 = Math.sin(t * 2.2) * 0.05, z = 1 + 0.05 * Math.max(0, Math.sin(t * 6)), pt = (k: number, i: number) => { const a = a0 + (i / 22) * Math.PI * 2, R0 = (i % 2 ? 15 + (i % 4) : 24 - ((i * 7) % 5)) * k * z; return [25.5 + Math.cos(a) * R0 * 1.02, 25.5 + Math.sin(a) * R0 * 0.94]; };
@@ -86,7 +75,7 @@ export function thinker(el: HTMLCanvasElement, who: 'sanad' | 'wanas', t: number
 export class Sticker {
 	private art = document.createElement('canvas'); private sil = document.createElement('canvas');
 	constructor(private el: HTMLCanvasElement, private k = 5) { el.width = el.height = (N + 6) * k; for (const c of [this.art, this.sil]) { c.width = N; c.height = N; } }
-	draw(id: StickerId, t: number) {
+	draw(id: Drawn, t: number) {
 		const a = this.art.getContext('2d')!, s = this.sil.getContext('2d')!, g = this.el.getContext('2d')!, k = this.k, S = N * k;
 		a.clearRect(0, 0, N, N); ART[id](pen(a), t);
 		s.globalCompositeOperation = 'copy'; s.drawImage(this.art, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#fff'; s.fillRect(0, 0, N, N);
