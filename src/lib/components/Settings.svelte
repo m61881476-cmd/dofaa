@@ -19,7 +19,7 @@
 	$effect(() => { if (open) { page = 'main'; q = ''; sure = ''; links.sync(); } });
 	const go = (p: Page) => { back = p === 'main'; page = p; };
 	const show = (...l: string[]) => !q.trim() || l.some((x) => norm(x).includes(norm(q)));
-	const VERSION = 'Mawwal 0.7 (2026.12.23)';
+	const VERSION = 'Ethos 0.7 (2026.12.23)';
 	const WA = 'https://wa.me/201206580045?text=' + encodeURIComponent('رأيي في دُفعة: ');
 	const lvl = $derived(levelOf(xp.xp).cur.name);
 	const NOTIF = $derived(links.st.notif === 'ok' ? 'شغّالة' : 'مقفولة');

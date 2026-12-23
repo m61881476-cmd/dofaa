@@ -284,7 +284,7 @@
 	<div class="group">
 		<button class="item" onclick={() => { app.menu = false; settings = true; }}><span>⚙️ الإعدادات</span><i>‹</i></button>
 	</div>
-	<p class="ver">دُفعة · <span dir="ltr">Mawwal 0.7</span></p>
+	<p class="ver">دُفعة · <span dir="ltr">Ethos 0.7</span></p>
 </Sheet>
 
 <style>
