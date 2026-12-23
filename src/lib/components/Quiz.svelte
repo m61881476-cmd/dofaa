@@ -21,7 +21,7 @@
 	const ptsOf = new Map(ex.parts.flatMap((p) => p.qs.map((q) => [q.n, p.extra ? 0 : (p.pts ?? 1)] as const)));
 	const max = [...ptsOf.values()].reduce((a, b) => a + b, 0);
 	let st = $state<{ p: Record<number, number>; paid?: boolean }>(load(KEY, { p: {} }));
-	/* رد فعل العيلة على غلطة دلوقتي (بيروح لما تقفل الورقة) */
+	/* رد الفعل على غلطة دلوقتي (بيروح لما تقفل الورقة) */
 	let react = $state<Record<number, React>>({});
 	let essay = $state(false);
 	/* «الغلطات بس»: يخبي اللي جاوبته صح عشان تراجع اللي وقعت فيه */
@@ -116,7 +116,7 @@
 		{#if !ex.essayFirst && !ex.noEssay}{@render essayPart()}{/if}
 
 		{#if live && wrongN}
-			<button class="cta soft wrongs" onclick={() => { onlyWrong = !onlyWrong; if (onlyWrong) app.play('clue', 60); document.querySelector('.quiz article')?.scrollTo({ top: 0, behavior: 'smooth' }); }}>{onlyWrong ? '👁️ اعرض كل الأسئلة' : `🎯 راجع غلطاتك بس (${wrongN})`}</button>
+			<button class="cta soft wrongs" onclick={() => { onlyWrong = !onlyWrong; if (onlyWrong) app.play('clue'); document.querySelector('.quiz article')?.scrollTo({ top: 0, behavior: 'smooth' }); }}>{onlyWrong ? '👁️ اعرض كل الأسئلة' : `🎯 راجع غلطاتك بس (${wrongN})`}</button>
 		{/if}
 
 		{#if onlyWrong}<div class="re"><Sticker id="clue" size={112} /><span><b>المحققين وصلوا</b>هنمسك كل غلطة لوحدها. اطلع فوق وابدأ بالأولى.</span></div>{/if}

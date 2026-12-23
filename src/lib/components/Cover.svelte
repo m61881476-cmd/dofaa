@@ -1,8 +1,8 @@
-<!-- غلاف النسخة: اسمها بالإنجليزي بخط كلاسيك فوق غروب، والنيل متدوّر زي كوكب، والعيلة ماشية عليه.
+<!-- غلاف النسخة: اسمها بالإنجليزي بخط كلاسيك فوق غروب، والنيل متدوّر زي كوكب، وسَنَد ووَنَس ماشيين عليه.
      قبله حيطة شاشات: كل شاشة مشهد شغال، بتتملي واحدة واحدة وبتتقلب. onready لما الغلاف يستقر. -->
 <script lang="ts">
 	import Stage from './Stage.svelte';
-	import { cat, marah, sanad, wanas, type R } from '#lib/px/family.ts';
+	import { sanad, wanas, type R } from '#lib/px/family.ts';
 	import { loop } from '#lib/px/loop.ts';
 	import type { SceneId } from '#lib/px/stage.ts';
 	import { onMount, untrack } from 'svelte';
@@ -35,10 +35,9 @@
 		const stop = loop(el, (t) => {
 			for (let x = 0; x < W; x++) { const h = Math.floor(hy(x)); if (h >= 0 && h < H) px(x, h, [226, 238, 238]); for (let y = Math.max(0, h + 1); y < H; y++) { const w = Math.sin(x * 0.16 + y * 0.9 + t * 1.3) + Math.sin(x * 0.07 - y * 1.7 - t * 0.8), v = (1 - (y - h) / (H * 0.42)) * 3.4 + w * 0.42; px(x, y, SEA[Math.max(0, Math.min(4, Math.floor(v + BAY[(y % 4) * 4 + (x % 4)] / 16)))]); } }
 			l.putImageData(img, 0, 0); g.setTransform(2, 0, 0, 2, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(low, 0, 0);
-			/* العيلة ماشية على الأفق، بنص حجمها */
+			/* ماشيين على الأفق، بنص حجمها */
 			const walk = (f: (r: R) => void, dx: number) => { const x = cx + dx; const y = hy(x); g.save(); g.translate(Math.round(x), Math.round(y) + 0.5); g.rotate(Math.asin((x - cx) / R0) ); g.scale(0.62, 0.62); g.translate(-13, -32); f((c, a, b, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(a, b, w, h); }); g.restore(); }, st = t * 1.4;
-			walk((r) => sanad(r, { step: st, eyes: 'happy' }), 24); walk((r) => wanas(r, { step: st + 0.3, eyes: 'happy' }), 6); walk((r) => marah(r, { step: st + 0.6, l: 'up', r: 'up', eyes: 'happy' }), -11);
-			walk((r) => cat((c, x, y, w = 1, h = 1) => r(c, 22 - x - w, y + 19, w, h), t, { walk: true }), -27);
+			walk((r) => sanad(r, { step: st, eyes: 'happy' }), 11); walk((r) => wanas(r, { step: st + 0.3, eyes: 'happy' }), -8);
 		}, 12);
 		return { destroy: () => { stop(); ro.disconnect(); } };
 	}

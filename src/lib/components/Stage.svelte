@@ -1,8 +1,8 @@
-<!-- شاشة العرض: المشهد المتحرك (px/stage.ts) وسطر العيلة عليه. بتفتح زي التليفزيون، وبتتقلب لوحدها لما اللحظة تتغير -->
+<!-- شاشة العرض: المشهد المتحرك (px/stage.ts) وسطر عليه. بتفتح زي التليفزيون -->
 <script lang="ts">
 	import { Stage, W, H, type SceneId } from '#lib/px/stage.ts';
 	import { loop } from '#lib/px/loop.ts';
-	import { MOMENTS } from '#lib/moments.ts';
+	import { LINES } from '#lib/scenes.ts';
 	let { id, line = true, fine = true, cover = false }: { id: SceneId; line?: boolean; /** نقط أدق للشاشة الكبيرة */ fine?: boolean; cover?: boolean } = $props();
 	function run(el: HTMLCanvasElement) {
 		const px = (el.parentElement!.clientWidth * Math.min(3, devicePixelRatio || 1)) / W;
@@ -14,8 +14,8 @@
 <div class="scr" class:cover style="aspect-ratio:{W}/{H}">
 	{#key id}
 		<!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
-		<canvas use:run role="img" aria-label="{MOMENTS[id].name}: سَنَد ووَنَس ومَرَح"></canvas>{/key}
-	{#if line}{#key id}<p>{MOMENTS[id].t}</p>{/key}{/if}
+		<canvas use:run role="img" aria-label="سَنَد ووَنَس: {LINES[id]}"></canvas>{/key}
+	{#if line}{#key id}<p>{LINES[id]}</p>{/key}{/if}
 </div>
 
 <style>

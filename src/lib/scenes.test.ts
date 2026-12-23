@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { sceneFor, MOMENTS } from './moments.ts';
+import { sceneFor, LINES } from './scenes.ts';
 import { judge, isVital, keyOf } from './slip.ts';
 import { EXAMS } from './exams/acc-a.ts';
 
 const at = (s: string) => new Date(`${s}:00`);
-describe('كل حركة ليها لحظة', () => {
+describe('المشهد المناسب في وقته', () => {
 	it('الأهم بيكسب', () => {
 		expect(sceneFor(at('2026-12-23T20:00'), { first: true })).toBe('sky');
 		expect(sceneFor(at('2026-12-24T20:00'))).toBe('tea');
@@ -16,10 +16,10 @@ describe('كل حركة ليها لحظة', () => {
 		expect(sceneFor(at('2026-12-24T20:00'), { gap: 3 })).toBe('hoodie');
 		expect(sceneFor(at('2026-12-25T15:30'))).toBe('ball');
 	});
-	it('كل مشهد في الألبوم بييجي فعلًا', () => {
+	it('كل مشهد مرسوم بييجي فعلًا', () => {
 		const got = new Set<string>(['clue', 'wallet']);
 		for (let d = 20; d < 32; d++) for (let h = 0; h < 24; h++) for (const c of [{}, { first: true }, { gap: 2 }, { prep: true }]) got.add(sceneFor(new Date(2026, 11, d, h, 30), c));
-		expect([...got].sort()).toEqual(Object.keys(MOMENTS).sort());
+		expect([...got].sort()).toEqual(Object.keys(LINES).sort());
 	});
 });
 describe('رد الفعل على الغلط', () => {

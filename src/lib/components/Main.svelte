@@ -35,9 +35,8 @@
 	import Thanks from './Thanks.svelte';
 	import Switch from './Switch.svelte';
 	import { seasonNow } from '#lib/season.ts';
-	import Album from './Album.svelte';
 	import Trial from './Trial.svelte';
-	import { sceneFor, MOMENTS } from '#lib/moments.ts';
+	import { sceneFor, LINES } from '#lib/scenes.ts';
 	import type { SceneId } from '#lib/px/stage.ts';
 	import { current as curSubject } from '#lib/brief.ts';
 	import VoiceOrb from './VoiceOrb.svelte';
@@ -75,20 +74,16 @@
 		const t = setTimeout(check, 2600), iv = setInterval(check, 30_000);
 		return () => { clearTimeout(t); clearInterval(iv); };
 	});
-	/* شاشة العرض: مشهد اللحظة دي. أول مرة بينزلوا بالباراشوت 14 ثانية وبعدين مشهد الوقت. ?scene=tea للتجربة */
+	/* مشهد واحد في الفتحة، على حسب الوقت. أول مرة بينزلوا بالباراشوت. ?scene=tea للتجربة */
 	let prep = $state(false);
+	const last = load<number>('lastVisit', 0), day0 = (x: number) => new Date(x).setHours(0, 0, 0, 0), gap = last ? Math.round((day0(nowMs()) - day0(last)) / 86_400_000) : 0;
 	$effect(() => {
-		const q = new URLSearchParams(location.search).get('scene') as SceneId | null;
-		if (q && q in MOMENTS) { untrack(() => app.play(q, 3600)); return; }
-		const last = load<number>('lastVisit', 0), day = (x: number) => new Date(x).setHours(0, 0, 0, 0), gap = last ? Math.round((day(nowMs()) - day(last)) / 86_400_000) : 0;
+		const q = new URLSearchParams(location.search).get('scene') as SceneId | null, p = prep;
+		untrack(() => { if (q && q in LINES) app.scene = q; else app.play(sceneFor(clock(), { first: !last, gap, prep: p })); });
 		save('lastVisit', nowMs());
-		const p = prep, put = () => app.play(sceneFor(clock(), { gap, prep: p }));
-		untrack(() => { if (!app.seenScenes.length) app.play('sky', 14); else put(); });
-		const t = setInterval(put, 5000);
-		return () => clearInterval(t);
 	});
 	let trial = $state(false);
-	const free = $derived(!(app.viewing || app.whatsNew.length || app.launch || app.recorder || app.profile || app.menu || app.album || app.thanks || giftNow || switchId || trial || voice.phase !== 'off'));
+	const free = $derived(!(app.viewing || app.whatsNew.length || app.launch || app.recorder || app.profile || app.menu || app.thanks || giftNow || switchId || trial || voice.phase !== 'off'));
 	/* رسايل بستيكر، واحدة بس في الفتحة: مادة نزلت (مرة لكل مادة)، أو شاي قبل مذاكرة الليل (مرة في الليلة) */
 	let landed = $state('');
 	let sent = false;
@@ -101,7 +96,7 @@
 			if (l && s?.id === l && !load<string[]>('landed', []).includes(l)) {
 				sent = true; save('landed', [...load<string[]>('landed', []), l]);
 				app.queue.push({ who: 'sanad', text: `<b>${s.short} نزل كله</b> ${s.emoji}\nالمراجعة والخطة والمحاكاة مستنيينك في المذاكرة.`, actions: [{ to: 'study', label: `${s.emoji} افتح ${s.short}` }],
-					then: { who: 'wanas', sticker: 'heart', text: 'وعلى فكرة، إحنا حابين إنك بتحب دُفعة 💗', follow: [`خطة ${s.short}`, 'امتحنّي', 'مين مَرَح؟'] } });
+					then: { who: 'wanas', sticker: 'heart', text: 'وعلى فكرة، إحنا حابين إنك بتحب دُفعة 💗', follow: [`خطة ${s.short}`, 'امتحنّي'] } });
 			} else if (h >= 19 && h < 23 && s && load<string>('teaDay', '') !== day) {
 				sent = true; save('teaDay', day);
 				app.queue.push({ who: 'wanas', sticker: 'tea', text: 'اشرب شاي ويلا نذاكر سوا 🤍', follow: [`خطة ${s.short}`, 'امتحنّي', 'فاضل كام يوم؟'] });
@@ -271,7 +266,6 @@
 <Launch />
 {#if switchId}<Switch id={switchId} onclose={() => (switchId = '')} />{/if}
 {#if app.thanks}<Thanks onclose={() => { app.thanks = false; save('thanks1', true); }} />{/if}
-<Album bind:open={app.album} />
 {#if trial}<Trial onclose={() => (trial = false)} />{/if}
 {#if giftNow}<Gift gift={giftNow} onclose={() => { giftNow = null; xp.openGift(); }} />{/if}
 
@@ -289,7 +283,6 @@
 	{/each}
 	<div class="group">
 		<button class="item" onclick={() => { app.menu = false; settings = true; }}><span>⚙️ الإعدادات</span><i>‹</i></button>
-		<button class="item" onclick={() => { app.menu = false; app.album = true; }}><span>🎞️ ألبوم اللحظات</span><i>‹</i></button>
 	</div>
 	<p class="ver">دُفعة · <span dir="ltr">Mawwal 0.7</span></p>
 </Sheet>

@@ -17,7 +17,7 @@
 	<div class="b">
 		<Sticker id="cash" size={170} />
 		<h2>التجربة المجانية طارت{nm ? ` يا ${nm}` : ''}</h2>
-		<p>كمّل مع سَنَد ووَنَس ومَرَح لآخر الترم بـ <b>99 جنيه</b>.</p>
+		<p>كمّل مع سَنَد ووَنَس لآخر الترم بـ <b>99 جنيه</b>.</p>
 		<button class="go" onclick={go}>اشترك وكمّل</button>
 		<button class="no" onclick={onclose}>بعدين</button>
 	</div>

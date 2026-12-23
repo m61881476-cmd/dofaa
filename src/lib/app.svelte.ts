@@ -1,3 +1,4 @@
+import { now } from './clock.ts';
 import { load, save } from './store.ts';
 import type { Reply, Track } from './chat.ts';
 import type { Card } from './brief.ts';
@@ -44,20 +45,15 @@ class AppState {
 	/** بيزيد لما المحادثة تبدأ من جديد (رجعت للتطبيق بعد غياب) */
 	chatKey = $state(0);
 	ask = $state('');
-	/** شاشة العرض فوق المحادثة: المشهد دلوقتي، والمشاهد اللي اتعاشت (ألبوم اللحظات) */
-	scene = $state<SceneId | ''>('');
-	seenScenes = $state<SceneId[]>(load('scenes', []));
-	album = $state(false);
 	/** الطالب اتكلم في الفتحة دي؟ يبقى مانقاطعوش برسايل من عندنا */
 	talked = false;
-	/** مشهد جه من فعل عملته (زي سؤال الاشتراك): بيفضل شوية وبعدين يرجع مشهد الوقت */
-	private hold = 0;
-	play(id: SceneId, secs = 0) {
-		if (!secs && Date.now() < this.hold) return;
-		if (secs) this.hold = Date.now() + secs * 1000;
-		this.scene = id; this.saw(id);
+	/** المشهد اللي فوق المحادثة. كل مشهد بييجي مرة واحدة في اليوم، وبعدها الشات بيفتح على المذاكرة على طول */
+	scene = $state<SceneId | ''>('');
+	play(id: SceneId) {
+		const day = now().toDateString(), s = load<{ day: string; ids: SceneId[] }>('shown', { day: '', ids: [] }), ids = s.day === day ? s.ids : [];
+		if (ids.includes(id)) return;
+		save('shown', { day, ids: [...ids, id] }); this.scene = id;
 	}
-	saw(id: SceneId) { if (!this.seenScenes.includes(id)) { this.seenScenes = [...this.seenScenes, id]; save('scenes', this.seenScenes); } }
 	/** انتظام ولا انتساب */
 	track = $state<Track>(load('track', ''));
 	setTrack(t: Track) { this.track = t; save('track', t); }

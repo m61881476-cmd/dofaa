@@ -67,7 +67,7 @@
 		const talk = voiceTurn && voice.phase !== 'off';
 		if ((talk || !app.thinkOn) && r.think) r = { ...r, think: undefined };
 		app.speaker = r.who;
-		if (r.sticker === 'cash') app.play('wallet', 40);
+		if (r.sticker === 'cash') app.play('wallet');
 		if (r.think?.length) {
 			/* 3 نقط الأول، وبعدين بيفكر (الخطوات بتبان)، وبعدين الرد بيتكتب تحتها */
 			typing = r.who;
@@ -230,7 +230,7 @@
 </script>
 
 <div class="list" bind:this={list} aria-live="polite">
-	{#if app.scene}<button class="stage" onclick={() => (app.album = true)} aria-label="افتح ألبوم اللحظات"><Stage id={app.scene} /></button>{/if}
+	{#if app.scene}<div class="stage"><Stage id={app.scene} /></div>{/if}
 	{#if app.focus && hidden !== app.focus.id}
 		<div class="cardrow pin"><BriefCard card={app.focus} fresh={freshFocus} onopen={openB} onclose={hideFocus} onnotify={() => bellFocus()} done={xp.done} /></div>
 	{/if}
@@ -290,8 +290,7 @@
 	.col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 	.say { display: contents; }
 	.say.side { display: flex; align-items: center; gap: 12px; }
-	.stage { flex: none; display: block; width: 100%; border-radius: 24px; overflow: hidden; box-shadow: 0 0 0 0.5px var(--sep), 0 14px 30px -18px rgba(0, 0, 0, 0.6); transition: transform 300ms var(--snap); }
-	.stage:active { transform: scale(0.985); }
+	.stage { flex: none; display: block; width: 100%; border-radius: 24px; overflow: hidden; box-shadow: 0 0 0 0.5px var(--sep), 0 14px 30px -18px rgba(0, 0, 0, 0.6); }
 	.name { font-size: 13px; font-weight: 600; margin: 5px 0 2px; color: var(--fg2); }
 	.av { width: 30px; height: 30px; border-radius: 50%; background: var(--bg2); box-shadow: 0 0 0 0.5px var(--sep); display: grid; place-items: center; overflow: hidden; flex: none; padding-top: 6px; }
 	.wanas .av { background: color-mix(in srgb, #F2B694 30%, var(--bg2)); }

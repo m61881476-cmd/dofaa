@@ -104,7 +104,7 @@
 	</section>
 
 	<button class="thx rise" style="--i:3" onclick={() => (app.thanks = true)}>
-		<span class="tc"><Duo kid h={44} /></span>
+		<span class="tc"><Duo h={44} /></span>
 		<span class="tt"><b>شكرًا إنك معانا 🤍</b><small>قيّم سَنَد ودُفعة وقولنا رأيك في التوقعات</small></span>
 		<i>‹</i>
 	</button>

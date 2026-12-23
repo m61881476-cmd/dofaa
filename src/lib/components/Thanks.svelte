@@ -1,4 +1,4 @@
-<!-- شكرًا: سَنَد ووَنَس ومَرَح بيشكروك على الترم، وبيسألك رأيك وتقييمك وتبعته لمحمد على واتساب بنفسك.
+<!-- شكرًا: سَنَد ووَنَس بيشكروك على الترم، وبيسألك رأيك وتقييمك وتبعته لمحمد على واتساب بنفسك.
      الشاشة دي للآراء بس (طلب محمد 22/12): من غير أرقام ولا فيديو. -->
 <script lang="ts">
 	import Duo from './Duo.svelte';
@@ -21,7 +21,7 @@
 	<button class="x" onclick={onclose} aria-label="قفل"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></button>
 	<div class="in">
 		<div class="crew">
-			<div class="m" style="--i:0"><Duo kid h={118} /></div>
+			<div class="m" style="--i:0"><Duo h={118} /></div>
 		</div>
 		<h1>شكرًا إنك معانا الترم ده{firstName(app.name) ? ` يا ${firstName(app.name)}` : ''} 🤍</h1>
 		<p class="msg">من أول نسخة في 5 نوفمبر لحد النهارده، سَنَد كبر معاك نسخة ورا نسخة. توقعات كتير طلعت قريبة جدًا من الامتحانات، وده بفضل إنك ذاكرت وجرّبت وقلتلنا رأيك. واللي جاي أحلى، فمحتاجين رأيك بصراحة.</p>

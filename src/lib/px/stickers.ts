@@ -1,15 +1,15 @@
 /* ستيكرز دُفعة: بكسل مرسوم بالكود وحواليه حد أبيض زي الستيكر الحقيقي. 52×52، وكل حاجة دالة في الوقت t. */
-import { at, bubble, lens, marah, pen, sanad, wanas, type R } from './family.ts';
+import { at, bubble, lens, pen, sanad, wanas, type R } from './family.ts';
 
 export type StickerId = 'cat' | 'pow' | 'fire' | 'heart' | 'tea' | 'cash' | 'apple' | 'clue';
 export const N = 52;
-export const STICKER: Record<StickerId, string> = { cat: 'مِشمِش القطة بتضحك', pow: 'POW! خد بالك', fire: 'مَرَح وسط النار', heart: 'مَرَح بيعمل قلب', tea: 'كوباية شاي سخنة', cash: 'فلوس بجناحات', apple: 'التفاحة الدهبي', clue: 'سَنَد ووَنَس بالعدسة' };
+export const STICKER: Record<StickerId, string> = { cat: 'قطة بتضحك', pow: 'POW! خد بالك', fire: 'سَنَد وسط النار', heart: 'وَنَس بتعمل قلب', tea: 'كوباية شاي سخنة', cash: 'فلوس بجناحات', apple: 'التفاحة الدهبي', clue: 'سَنَد ووَنَس بالعدسة' };
 const INK = '#1b1418';
 const rnd = (n: number) => { const s = Math.sin(n * 57.3 + 9.1) * 43758.5; return s - Math.floor(s); };
 const disc = (r: R, c: string, cx: number, cy: number, a: number, b = a) => { for (let y = -b; y <= b; y++) { const w = Math.round(a * Math.sqrt(1 - (y / b) ** 2)); if (w) r(c, cx - w, cy + y, w * 2, 1); } };
 
 const ART: Record<StickerId, (r: R, t: number) => void> = {
-	/* مِشمِش بتضحك وبتشاور عليك ودموعها نازلة */
+	/* قطة بتضحك وبتشاور عليك ودموعها نازلة */
 	cat(r0, t) {
 		const o = '#f29a3f', d = '#cf7324', w = '#fff1dc', pk = '#f0909c', j = Math.round(Math.abs(Math.sin(t * 9)) * 2), r = at(r0, 0, j);
 		disc(r, o, 25, 44, 15, 9); disc(r, w, 25, 46, 8, 7); // الجسم
@@ -30,22 +30,22 @@ const ART: Record<StickerId, (r: R, t: number) => void> = {
 		const L = [['#####.', '##..##', '##..##', '##..##', '#####.', '##....', '##....', '##....'], ['.####.', '##..##', '##..##', '##..##', '##..##', '##..##', '##..##', '.####.'], ['##...##', '##...##', '##...##', '##.#.##', '##.#.##', '#######', '###.###', '##...##'], ['##', '##', '##', '##', '##', '..', '##', '##']];
 		for (const [c, dx, dy, grow] of [[INK, 0, 0, 1], ['#fff', 0, 0, 0]] as const) { let X = 13; L.forEach((g, li) => { const Y = 21 + [1, 0, -1, -2][li]; g.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') r(c, X + x - grow + dx, Y + y - grow + dy, 1 + grow * 2, 1 + grow * 2 + (grow ? 1 : 0)); })); X += g[0].length + 1; }); }
 	},
-	/* مَرَح والدنيا ولعت */
+	/* سَنَد والدنيا ولعت */
 	fire(r, t) {
 		const T = Math.floor(t * 12) / 12;
 		const flame = (n: number, base: number, amp: number, cols: string[]) => { for (let x = 2; x < 50; x++) { const e = Math.sin(((x - 2) / 48) * Math.PI), h = (base + amp * Math.sin(x * 0.55 + T * 7 + n) + amp * 0.7 * Math.sin(x * 1.3 - T * 11 + n * 2)) * (0.45 + 0.55 * e); r(cols[0], x, 50 - h, 1, h); r(cols[1], x, 50 - h * 0.72, 1, h * 0.72); } };
 		flame(0, 36, 6, ['#e2381f', '#ff7a1f']);
-		const sh = Math.round(Math.sin(t * 30)); marah(at(r, 13 + sh, 14 + Math.round(Math.sin(t * 13))), { eyes: 'wide', mouth: 'none', l: 'up', r: 'up' });
-		const m = at(r, 13 + sh, 14 + Math.round(Math.sin(t * 13))); m('#5b1015', 10, 18, 7, 4); m('#e0705f', 11, 20, 5, 2); m('#fff', 11, 18, 5, 1);
+		const sh = Math.round(Math.sin(t * 30)); sanad(at(r, 13 + sh, 14 + Math.round(Math.sin(t * 13))), { eyes: 'wide', mouth: 'none', l: 'up', r: 'up' });
+		const m = at(r, 13 + sh, 14 + Math.round(Math.sin(t * 13))); m('#5b1015', 9, 15, 6, 3); m('#e0705f', 10, 17, 4); m('#fff', 10, 15, 4);
 		flame(3, 11, 4, ['#ff9a1f', '#ffe06b']);
 		for (let i = 0; i < 7; i++) { const p = (t * 0.9 + rnd(i)) % 1; r(p > 0.6 ? '#e2381f' : '#ffb03a', 5 + rnd(i + 4) * 42 + Math.sin(p * 9) * 2, 26 - p * 24, 2, 2); }
 	},
-	/* مَرَح بيعمل قلب بكمّام الهودي */
+	/* وَنَس بتعمل قلب بدراعاتها */
 	heart(r, t) {
 		const b = 1 + 0.05 * Math.sin(t * 5), hit = (x: number, y: number, k: number) => { const X = (x - 25.5) / (15.5 * k * b), Y = -(y - 16) / (13.5 * k * b); return (X * X + Y * Y - 1) ** 3 - X * X * Y ** 3 * 1.15 < 0; };
-		for (let y = 0; y < 36; y++) for (let x = 0; x < N; x++) if (hit(x, y, 1.12)) r(hit(x, y, 0.84) ? (x + y < 28 ? '#ff9db3' : '#ff5f85') : x < 25 ? '#2fa79b' : '#27958a', x, y);
-		r('#dd9264', 21, 6, 9, 4); r('#dd9264', 23, 9, 5, 2); r('#b86f45', 25, 6, 1, 5); // الإيدين بيتقابلوا
-		marah(at(r, 12, 19 + Math.round(Math.sin(t * 5) * 0.6)), { eyes: 'happy', mouth: 'smile', l: 'up', r: 'up' });
+		for (let y = 0; y < 36; y++) for (let x = 0; x < N; x++) if (hit(x, y, 1.12)) r(hit(x, y, 0.84) ? (x + y < 28 ? '#ff9db3' : '#ff5f85') : x < 25 ? '#3a3135' : '#2e272a', x, y);
+		r('#f4b797', 21, 6, 9, 4); r('#f4b797', 23, 9, 5, 2); r('#cf8f70', 25, 6, 1, 5); // الإيدين بيتقابلوا
+		wanas(at(r, 13, 19 + Math.round(Math.sin(t * 5) * 0.6)), { eyes: 'happy', mouth: 'smile', l: 'up', r: 'up' });
 		for (let i = 0; i < 4; i++) { const p = (t * 0.5 + i / 4) % 1, x = [3, 44, 7, 42][i], y = 44 - p * 30; if (p < 0.9) { r('#ff5f85', x, y, 2, 2); r('#ff5f85', x + 3, y, 2, 2); r('#ff5f85', x, y + 1, 5, 2); r('#ff5f85', x + 1, y + 3, 3); r('#ff5f85', x + 2, y + 4); } }
 	},
 	/* شاي بالنعناع في كوباية إزاز */
