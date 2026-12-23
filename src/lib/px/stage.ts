@@ -1,6 +1,7 @@
 /* شاشة العرض اللي فوق المحادثة: أوض ومشاهد مرسومة بالنقط (زي شاشة العرض)، وسَنَد ووَنَس ملوّنين بيتحركوا جواها.
    كل مشهد: خلفية ثابتة بالنقط + حاجات بتتحرك + الشخصيات، وكله دالة في الوقت t. */
 import { at, blink, chute, laptop, lens, mug, pen, sanad, wand, wanas, type Look, type R } from './family.ts';
+import { snow } from './snow.ts';
 /** مقاس الشاشة ببكسل الشخصيات. الخلفية بالضعف (نقطها أدق) */
 export const W = 128, H = 64;
 const BW = W * 2, BH = H * 2, FLOOR = 58;
@@ -8,7 +9,7 @@ const rnd = (n: number) => { const s = Math.sin(n * 91.7 + 3.1) * 43758.5; retur
 const mix = (a: number[], b: number[], k: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join()})`;
 /** قلم الخلفية: درجة من 0 (ضلمة) لـ 1 (منوّر) */
 type S = (k: number, x: number, y: number, w?: number, h?: number) => void;
-export type SceneId = 'tea' | 'read' | 'sleep' | 'kitchen' | 'adventure' | 'wave' | 'disco' | 'suit' | 'ball' | 'focus' | 'hoodie' | 'wallet' | 'sky' | 'blossom' | 'wizard' | 'nap' | 'coffee' | 'clue' | 'rocket' | 'laptop';
+export type SceneId = 'tea' | 'read' | 'sleep' | 'kitchen' | 'adventure' | 'wave' | 'disco' | 'suit' | 'ball' | 'focus' | 'hoodie' | 'wallet' | 'sky' | 'blossom' | 'wizard' | 'nap' | 'coffee' | 'clue' | 'rocket' | 'laptop' | 'snow';
 type Scene = { base: number[]; ink: number[]; bg: (s: S) => void; fx?: (s: S, t: number, r: R) => void; cast: (r: R, t: number) => void };
 const bob = (t: number, k = 1, a = 1) => Math.round(Math.sin(t * 2.4 * k) * a * 0.6);
 const shelf = (s: S, x: number, y: number, w: number, rows: number, seed: number) => {
@@ -287,6 +288,12 @@ const SCENES: Record<SceneId, Scene> = {
 			for (const [f, x, o] of [[sanad, 32, 0], [wanas, 58, 1]] as const) { f(at(r, x, 26 - (go ? Math.abs(Math.round(Math.sin(t * 9 + o) * 3)) : 0)), { l: 'up', r: 'front', eyes: go ? 'happy' : blink(t, o), mouth: go ? 'open' : 'smile' }); }
 			r('#2a2a33', 47, 50, 9, 5); r('#4a4a58', 47, 50, 9, 1); r('#e0523f', 50, go ? 49 : 48, 3, 2);
 		}
+	},
+	/* شتا: راجل التلج */
+	snow: {
+		base: [16, 24, 48], ink: [176, 200, 236],
+		bg(s) { moon(s, 220, 24, 11); for (let i = 0; i < 40; i++) s(0.2 + rnd(i) * 0.5, Math.floor(rnd(i + 50) * BW), Math.floor(rnd(i + 99) * 60)); for (const [x, h] of [[14, 60], [34, 44], [226, 54], [246, 40]]) for (let j = 0; j < h; j++) { const w = Math.round(((j % 16) + 4 + j / 5) / 1.6); s(j % 16 < 3 ? 0.5 : 0.16, x - w, 116 - h + j, w * 2); } floor(s, 116, 0.6); },
+		cast(r, t) { const k = t % 8; snow(at(r, 19, -1), k > 5.6 ? t : k, k > 5.6 && k < 6.8 ? 'joy' : 'build', 20); }
 	},
 	/* المادة لسه بتتجهز: شغالين عليها */
 	laptop: {

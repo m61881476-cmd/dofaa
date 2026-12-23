@@ -40,6 +40,7 @@
 	import { sceneFor, LINES } from '#lib/scenes.ts';
 	import type { SceneId } from '#lib/px/stage.ts';
 	import { current as curSubject } from '#lib/brief.ts';
+	import Pull from './Pull.svelte';
 	import VoiceOrb from './VoiceOrb.svelte';
 	import { voice } from '#lib/voice.svelte.ts';
 
@@ -47,6 +48,14 @@
 	const menuGroups = $derived.by(() => { void app.menu; return menu(clock()); });
 	let openG = $state(0);
 	let toast = $state('');
+	let area = $state<HTMLElement>(), reload = async () => {};
+	/** السحب لتحت: بيجيب الجديد فعلًا، ولو مفيش نت بيقول */
+	async function refresh() {
+		const ok = await fetch(asset('data/focus.json'), { cache: 'no-store' }).then((r) => r.ok).catch(() => false);
+		if (!ok) return say('مفيش نت دلوقتي، جرّب كمان شوية');
+		await reload();
+		navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => {});
+	}
 	let settings = $state(false);
 	/* الهدية بتستنى لحد ما الشاشة تفضى: مش في نص امتحان ولا مكالمة ولا شيت مفتوح */
 	let giftNow = $state<GiftT | null>(null);
@@ -195,6 +204,7 @@
 		/* شيت الجديد: أول ما التطبيق يفتح، وكل ما ترجعله، لحد ما تدوس «تمام» */
 		const sheet = async () => { if (app.whatsNew.length || app.launch) return; const day = examToday(clock()); if (day && hoursLeft(day, clock()) <= 0) return; const p = (await pending(new URL(asset('data/updates.json'), location.href).href).catch(() => [])).filter(current); const big = p.find((u) => u.big && !later.includes(u.id)), rest = p.filter((u) => !u.big); if (app.whatsNew.length || app.launch) return; if (big) { later.push(big.id); app.launch = big; } else if (rest.length && !day) app.whatsNew = rest; };
 		untrack(() => { sheet(); check(); news(); brief(); }); // من غير untrack قفل الشيت بيشغّل ده تاني فيرجع يظهر
+		reload = async () => { await Promise.all([check(), news(), brief()]); await sheet(); };
 		const v = () => { if (!document.hidden) { sheet(); check(); news(); brief(); } };
 		document.addEventListener('visibilitychange', v);
 		return () => { document.removeEventListener('visibilitychange', v); clearInterval(tick); };
@@ -241,7 +251,8 @@
 		</button>
 	</header>
 
-	<section class="content">
+	<Pull {area} onrefresh={refresh} />
+	<section class="content" bind:this={area}>
 		{#if app.tab === 'chat'}{#key app.chatKey}<Chat bind:this={chat} />{/key}
 		{:else if app.tab === 'study'}<Study />
 		{:else if app.tab === 'lectures'}<Lectures onrecord={() => (app.recorder = true)} />

@@ -22,6 +22,7 @@ export const LINES: Record<SceneId, string> = {
 	suit: 'لبسنا ونزلنا معاك. بالتوفيق',
 	disco: 'خلصت الامتحان؟ يبقى نرقص',
 	rocket: 'مادة جديدة: 3، 2، 1…',
+	snow: 'راجل تلج صغير، ونكمّل مذاكرة',
 	laptop: 'المادة بتتجهز، وبنكتب أهو',
 	hoodie: 'يومين من غيرك؟ ماشي…',
 	clue: 'هنمسك كل غلطة بالعدسة',
@@ -29,7 +30,7 @@ export const LINES: Record<SceneId, string> = {
 };
 
 /** اللي بيلفّوا عليها لما تدوس «غيّر اللبس»: الأطقم الأول */
-export const CLOSET: SceneId[] = ['kitchen', 'suit', 'wizard', 'hoodie', 'disco', 'adventure', 'read', 'blossom', 'sleep', 'focus', 'clue', 'nap', 'ball', 'wave', 'rocket', 'sky'];
+export const CLOSET: SceneId[] = ['snow', 'kitchen', 'suit', 'wizard', 'hoodie', 'disco', 'adventure', 'read', 'blossom', 'sleep', 'focus', 'clue', 'nap', 'ball', 'wave', 'rocket', 'sky'];
 export const nextLook = (id: SceneId): SceneId => CLOSET[(CLOSET.indexOf(id) + 1) % CLOSET.length];
 
 const DAY = 86_400_000;
@@ -50,5 +51,6 @@ export function sceneFor(now: Date, c: Ctx = {}): SceneId {
 	if (c.prep && h >= 10 && h < 17) return 'laptop';
 	if (done && cur && midnight(now) - midnight(new Date(done.exam)) === DAY && h >= 8 && h < 17) return 'rocket';
 	if (now.getDay() === 5 && (h === 15 || h === 16)) return 'ball';
+	if (h === 17 && [11, 0, 1].includes(now.getMonth())) return 'snow';
 	return h < 8 ? 'adventure' : h < 11 ? 'coffee' : h < 14 ? 'focus' : h < 16 ? 'kitchen' : h < 18 ? 'wave' : h < 19 ? 'blossom' : h < 22 ? 'tea' : 'read';
 }
