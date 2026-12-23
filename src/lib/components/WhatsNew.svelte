@@ -15,12 +15,12 @@
 	const art = $derived(u?.art ?? 'laptop');
 	const last = $derived(k >= list.length - 1);
 	const hide = () => { app.whatsNew = []; k = 0; paused = false; };
-	/* «تمام» في آخر صفحة بس هي اللي بتقفله على طول. من غيرها بيرجع يظهر تاني كل ما تفتح */
+	/* «تمام» أو × أو «افتحه» بيقفلوه على طول، ومابيرجعش تاني */
 	const done = () => { ack(list.map((x) => x.id)); hide(); };
 	const go = (d: number) => { k = Math.max(0, Math.min(list.length - 1, k + d)); paused = false; };
 	function open() {
 		const id = u?.item;
-		hide();
+		done();
 		if (id) { app.openItem = id; app.tab = 'study'; }
 	}
 	/* السحب: يمين = اللي بعده (عربي)، شمال = اللي قبله */
@@ -40,6 +40,7 @@
 				{#if paused}<svg viewBox="0 0 20 20" width="15" height="15"><path d="M7 4.5v11l9-5.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>
 				{:else}<svg viewBox="0 0 20 20" width="15" height="15"><path d="M7 4.5v11M13 4.5v11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>{/if}
 			</button>
+			<button class="ic x" onclick={done} aria-label="اقفل"><svg viewBox="0 0 20 20" width="15" height="15"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg></button>
 			{#key u.id}
 				<div class="art" class:paused>
 					<svg viewBox="0 0 240 150" width="230" height="144" aria-hidden="true">
@@ -91,6 +92,7 @@
 	.top { position: relative; padding: 50px 16px 18px; border-radius: 28px 28px 0 0; background: radial-gradient(70% 90% at 50% 40%, rgba(217, 119, 87, 0.16), transparent 70%), #2f2f2c; display: grid; justify-items: center; }
 	.ic { position: absolute; top: 12px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #f5f1e8; background: rgba(255, 255, 255, 0.1); }
 	.ic { inset-inline-end: 14px; }
+	.ic.x { inset-inline: 14px auto; z-index: 1; }
 	.art { display: grid; justify-items: center; gap: 12px; }
 	.d { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; animation-duration: 5s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
 	.d1 { animation-name: d1; } .d2 { animation-name: d2; } .d3 { animation-name: d3; } .d4 { animation-name: d4; } .d5 { animation-name: d5; } .d6 { animation-name: d6; }

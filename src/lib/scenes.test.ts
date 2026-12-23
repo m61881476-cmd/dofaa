@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sceneFor, LINES } from './scenes.ts';
+import { sceneFor, LINES, CLOSET, nextLook } from './scenes.ts';
 import { judge, silly, isVital, keyOf } from './slip.ts';
 import { EXAMS } from './exams/acc-a.ts';
 
@@ -21,6 +21,11 @@ describe('المشهد المناسب في وقته', () => {
 		for (let d = 20; d < 32; d++) for (let h = 0; h < 24; h++) for (const c of [{}, { first: true }, { gap: 2 }, { prep: true }]) got.add(sceneFor(new Date(2026, 11, d, h), c));
 		expect([...got].sort()).toEqual(Object.keys(LINES).sort());
 	});
+});
+it('«غيّر اللبس» بيلفّ على كل الأطقم ويرجع للأول، ومن أي مشهد', () => {
+	let x = CLOSET[0]; const got = new Set([x]);
+	for (let i = 1; i < CLOSET.length; i++) got.add((x = nextLook(x)));
+	expect(got.size).toBe(CLOSET.length); expect(nextLook(x)).toBe(CLOSET[0]); expect(nextLook('tea')).toBe(CLOSET[0]);
 });
 describe('رد الفعل على الغلط', () => {
 	it('القطة للاختيار الغبي بس، ومعاها السبب', () => {

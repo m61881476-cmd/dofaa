@@ -47,12 +47,16 @@ class AppState {
 	ask = $state('');
 	/** الطالب اتكلم في الفتحة دي؟ يبقى مانقاطعوش برسايل من عندنا */
 	talked = false;
-	/** المشهد اللي فوق المحادثة. كل مشهد بييجي مرة واحدة في اليوم، وبعدها الشات بيفتح على المذاكرة على طول */
+	/** المشهد اللي في المحادثة: بيظهر كل ما التطبيق يتفتح */
 	scene = $state<SceneId | ''>('');
+	/** المشهد بيقعد بعد أنهي رسالة: 0 = فوق خالص، -1 = المحادثة تحدد (بعد آخر كلام قديم، عشان يبان قدامك) */
+	sceneAfter = $state(-1);
+	show(id: SceneId) { this.scene = id; this.sceneAfter = -1; }
+	/** مشاهد المواقف (المحفظة، العدسة): مرة واحدة في اليوم */
 	play(id: SceneId) {
 		const day = now().toDateString(), s = load<{ day: string; ids: SceneId[] }>('shown', { day: '', ids: [] }), ids = s.day === day ? s.ids : [];
 		if (ids.includes(id)) return;
-		save('shown', { day, ids: [...ids, id] }); this.scene = id;
+		save('shown', { day, ids: [...ids, id] }); this.show(id);
 	}
 	/** انتظام ولا انتساب */
 	track = $state<Track>(load('track', ''));

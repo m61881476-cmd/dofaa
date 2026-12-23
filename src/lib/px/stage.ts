@@ -40,8 +40,8 @@ const SCENES: Record<SceneId, Scene> = {
 		cast(r, t) {
 			r('#8a5b3c', 52, 48, 24, 2); r('#6b4229', 52, 50, 24, 1); r('#6b4229', 55, 51, 2, 9); r('#6b4229', 71, 51, 2, 9); glass(r, 62, 41); glass(r, 55, 41); // الترابيزة
 			const sip = Math.sin(t * 0.9) > 0.35;
-			sanad(at(r, 26, 28 + bob(t)), { eyes: sip ? 'shut' : blink(t, 0), r: 'front' }); if (sip) glass(r, 44, 45 + bob(t)); else glass(r, 48, 48 + bob(t));
-			wanas(at(r, 78, 28 + bob(t + 1)), { eyes: blink(t, 1), l: Math.sin(t * 1.3) > 0.5 ? 'up' : 'down', mouth: 'smile' });
+			sanad(at(r, 26, 28 + bob(t)), { fit: 'hoodie', eyes: sip ? 'shut' : blink(t, 0), r: 'front' }); if (sip) glass(r, 44, 45 + bob(t)); else glass(r, 48, 48 + bob(t));
+			wanas(at(r, 78, 28 + bob(t + 1)), { fit: 'hoodie', eyes: blink(t, 1), l: Math.sin(t * 1.3) > 0.5 ? 'up' : 'down', mouth: 'smile' });
 		}
 	},
 	/* آخر الليل: نضارة وكتاب جنب المدفأة */
@@ -187,7 +187,7 @@ const SCENES: Record<SceneId, Scene> = {
 		bg(s) { shelf(s, 6, 6, 76, 6, 11); shelf(s, 90, 6, 76, 6, 47); s(0.3, 176, 10, 70, 46); s(0.12, 178, 12, 66, 42); floor(s, 116, 0.24); },
 		fx(s, t) { for (let i = 0; i < 7; i++) s(0.62, 183 + i * 8, 50 - Math.round(6 + 26 * Math.abs(Math.sin(t * (0.6 + i * 0.13) + i))), 5, Math.round(6 + 26 * Math.abs(Math.sin(t * (0.6 + i * 0.13) + i)))); },
 		cast(r, t) {
-			sanad(at(r, 30, 22 + bob(t)), { wear: ['phones'], eyes: 'shut', sit: true, l: 'front', r: 'front' }); wanas(at(r, 66, 21 + bob(t + 1)), { sit: true, wear: ['phones'], eyes: 'shut', l: 'front', r: 'front' });
+			sanad(at(r, 30, 22 + bob(t)), { fit: 'hoodie', wear: ['phones'], eyes: 'shut', sit: true, l: 'front', r: 'front' }); wanas(at(r, 66, 21 + bob(t + 1)), { fit: 'hoodie', sit: true, wear: ['phones'], eyes: 'shut', l: 'front', r: 'front' });
 			r('#8a5b3c', 20, 47, 84, 3); r('#6b4229', 20, 50, 84, 1); r('#6b4229', 24, 51, 3, 8); r('#6b4229', 97, 51, 3, 8);
 			r('#f7f3ea', 36, 44, 14, 3); r('#c9c2b2', 43, 44, 1, 3); const w = Math.floor(t * 6) % 8; r('#ffd45e', 40 + (w < 4 ? w : 8 - w), 40, 1, 4); r('#e0523f', 74, 43, 11, 4); r('#f7f3ea', 74, 44, 11, 2); r('#3f6fd0', 73, 40, 12, 3); r('#ffe9a0', 58, 36, 6, 3); r('#b9bccb', 60, 39, 1, 8); r('rgba(255,233,160,.14)', 54, 39, 14, 8);
 			 notes(r, t, 24, 22);
@@ -263,7 +263,7 @@ const SCENES: Record<SceneId, Scene> = {
 		base: [34, 26, 22], ink: [214, 186, 156],
 		bg(s) { s(0.34, 88, 8, 80, 56); s(0.16, 91, 11, 74, 50); for (let j = 0; j < 14; j++) for (let i = -j; i < j; i++) if ((i + j) % 2) s(0.7, 128 + i, 47 + j); s(0.34, 127, 8, 2, 56); s(0.3, 10, 30, 56, 3); for (let i = 0; i < 5; i++) s(0.44, 14 + i * 10, 20, 6, 10); s(0.3, 190, 30, 56, 3); s(0.44, 196, 16, 10, 14); s(0.5, 214, 22, 14, 8); s(0.36, 234, 14, 6, 16); floor(s, 116, 0.24); },
 		cast(r, t) {
-			sanad(at(r, 26, 22 + bob(t)), { eyes: 'happy', sit: true, l: 'front', r: 'front' }); wanas(at(r, 74, 21 + bob(t + 1)), { eyes: 'happy', sit: true, l: 'front', r: 'front' }); r('#8a5b3c', 12, 48, 104, 3); r('#6b4229', 12, 51, 104, 1); r('#6b4229', 16, 52, 3, 7); r('#6b4229', 109, 52, 3, 7);
+			sanad(at(r, 26, 22 + bob(t)), { fit: 'jacket', eyes: 'happy', sit: true, l: 'front', r: 'front' }); wanas(at(r, 74, 21 + bob(t + 1)), { fit: 'jacket', eyes: 'happy', sit: true, l: 'front', r: 'front' }); r('#8a5b3c', 12, 48, 104, 3); r('#6b4229', 12, 51, 104, 1); r('#6b4229', 16, 52, 3, 7); r('#6b4229', 109, 52, 3, 7);
 			laptop(r, 30, 36); laptop(r, 78, 36); mug(r, 17, 40, t); mug(r, 101, 40, t + 1.3); r('#8a5b3c', 52, 48, 24, 3); r('#6b4229', 52, 51, 24, 1);
 		}
 	},
@@ -294,7 +294,7 @@ const SCENES: Record<SceneId, Scene> = {
 		bg(s) { for (let y = 8; y < 100; y += 7) { let x = 10 + Math.floor(rnd(y) * 4) * 8; for (let k = 0; k < 5; k++) { const w = 8 + Math.floor(rnd(y * 3 + k) * 26); s(0.12 + rnd(y + k * 9) * 0.2, x, y, w, 3); x += w + 5; } } floor(s, 116, 0.24); },
 		fx(s, t) { const n = Math.floor(t * 7) % 60; for (let i = 0; i < n; i++) s(0.7, 60 + (i % 30) * 4, 20 + Math.floor(i / 30) * 7, 3, 3); if (Math.floor(t * 3) % 2) s(1, 60 + (n % 30) * 4, 20 + Math.floor(n / 30) * 7, 3, 3); },
 		cast(r, t) {
-			const a = Math.floor(t * 9) % 2; sanad(at(r, 28, 22), { sit: true, eyes: blink(t, 0), mouth: 'flat', l: 'front', r: 'front' }); wanas(at(r, 72, 21), { sit: true, eyes: blink(t, 1), l: 'front', r: 'front' }); r('#8a5b3c', 14, 48, 100, 3); r('#6b4229', 14, 51, 100, 1); r('#6b4229', 18, 52, 3, 7); r('#6b4229', 107, 52, 3, 7); laptop(r, 31, 36); laptop(r, 75, 36); r('#ca794f', 27, 45 - a, 4, 3); r('#ca794f', 52, 44 + a, 4, 3); r('#f4b797', 71, 44 + a, 4, 3); r('#f4b797', 96, 45 - a, 4, 3);
+			const a = Math.floor(t * 9) % 2; sanad(at(r, 28, 22), { fit: 'hoodie', sit: true, eyes: blink(t, 0), mouth: 'flat', l: 'front', r: 'front' }); wanas(at(r, 72, 21), { fit: 'hoodie', sit: true, eyes: blink(t, 1), l: 'front', r: 'front' }); r('#8a5b3c', 14, 48, 100, 3); r('#6b4229', 14, 51, 100, 1); r('#6b4229', 18, 52, 3, 7); r('#6b4229', 107, 52, 3, 7); laptop(r, 31, 36); laptop(r, 75, 36); r('#ca794f', 27, 45 - a, 4, 3); r('#ca794f', 52, 44 + a, 4, 3); r('#f4b797', 71, 44 + a, 4, 3); r('#f4b797', 96, 45 - a, 4, 3);
 			mug(r, 104, 40, t);
 		}
 	}

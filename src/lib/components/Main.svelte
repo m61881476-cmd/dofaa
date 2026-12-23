@@ -26,6 +26,7 @@
 	import { findItem, SUBJECTS } from '#lib/finals.ts';
 	import { examCard, focusCard, newsCard, notice, endsAt, notified, markNotified, saveName } from '#lib/brief.ts';
 	import { load, save } from '#lib/store.ts';
+	import { isClosed } from '#lib/gone.ts';
 	import { now as clock, nowMs } from '#lib/clock.ts';
 	import { examToday, hoursLeft } from '#lib/plan.ts';
 	import Settings from './Settings.svelte';
@@ -74,12 +75,12 @@
 		const t = setTimeout(check, 2600), iv = setInterval(check, 30_000);
 		return () => { clearTimeout(t); clearInterval(iv); };
 	});
-	/* مشهد واحد في الفتحة، على حسب الوقت. أول مرة بينزلوا بالباراشوت. ?scene=tea للتجربة */
+	/* مشهد كل ما التطبيق يتفتح، على حسب الوقت. أول مرة بينزلوا بالباراشوت. ?scene=tea للتجربة */
 	let prep = $state(false);
 	const last = load<number>('lastVisit', 0), day0 = (x: number) => new Date(x).setHours(0, 0, 0, 0), gap = last ? Math.round((day0(nowMs()) - day0(last)) / 86_400_000) : 0;
 	$effect(() => {
 		const q = new URLSearchParams(location.search).get('scene') as SceneId | null, p = prep;
-		untrack(() => { if (q && q in LINES) app.scene = q; else app.play(sceneFor(clock(), { first: !last, gap, prep: p })); });
+		untrack(() => { if (q && q in LINES) app.show(q); else { const s = sceneFor(clock(), { first: !last, gap, prep: p }); if (s !== app.scene) app.show(s); } });
 		save('lastVisit', nowMs());
 	});
 	let trial = $state(false);
@@ -142,7 +143,7 @@
 		let away = 0;
 		const vis = () => {
 			if (document.hidden) { away = Date.now(); return; }
-			if (away && Date.now() - away > 30 * 60_000) { try { sessionStorage.removeItem('dofaa:chat'); } catch {} app.chatKey++; }
+			if (away && Date.now() - away > 30 * 60_000) { try { sessionStorage.removeItem('dofaa:chat'); } catch {} app.chatKey++; app.show(sceneFor(clock(), { prep })); }
 			away = 0;
 		};
 		document.addEventListener('visibilitychange', vis);
@@ -167,7 +168,7 @@
 			if (examToday(clock())) return;
 			const u = (await fresh(new URL(asset('data/updates.json'), location.href).href).catch(() => [])).filter((x) => !x.big && current(x)); /* الإطلاق ليه الشيت بتاعه */
 			const c = newsCard(u);
-			if (!c) return;
+			if (!c || isClosed(c.id)) return;
 			app.cards.push(c);
 			if (document.hidden) { const h = headline(u); notify.show(h.title, h.body, u.length).catch(() => {}); }
 		};

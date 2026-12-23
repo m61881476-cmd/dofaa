@@ -1,4 +1,4 @@
-/* أنهي مشهد يظهر فوق المحادثة وإمتى، والسطر اللي عليه. مشهد واحد في الفتحة، ومرة واحدة في اليوم.
+/* أنهي مشهد يظهر فوق المحادثة وإمتى، والسطر اللي عليه. مشهد واحد في كل فتحة.
    ملف من غير DOM عشان يتجرّب لوحده. */
 import type { SceneId } from './px/stage.ts';
 import type { Subject } from './finals.ts';
@@ -27,6 +27,10 @@ export const LINES: Record<SceneId, string> = {
 	clue: 'هنمسك كل غلطة بالعدسة',
 	wallet: 'الاشتراك؟ 99 جنيه للترم'
 };
+
+/** اللي بيلفّوا عليها لما تدوس «غيّر اللبس»: الأطقم الأول */
+export const CLOSET: SceneId[] = ['kitchen', 'suit', 'wizard', 'hoodie', 'disco', 'adventure', 'read', 'blossom', 'sleep', 'focus', 'clue', 'nap', 'ball', 'wave', 'rocket', 'sky'];
+export const nextLook = (id: SceneId): SceneId => CLOSET[(CLOSET.indexOf(id) + 1) % CLOSET.length];
 
 const DAY = 86_400_000;
 const midnight = (d: Date | number) => new Date(d).setHours(0, 0, 0, 0);

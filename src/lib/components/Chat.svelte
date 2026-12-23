@@ -1,6 +1,7 @@
 <!-- المحادثة: رسالتك ورياكشن عليها، وسَنَد أو وَنَس «بيفكر» بخطوات زي Claude، والرد بيظهر كلمة كلمة،
      وتحته زراير وأسئلة مرتبطة. وكل شخصية ليها لونها وأسلوبها. -->
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import Character from './Character.svelte';
 	import Think from './Think.svelte';
 	import { welcome, typingMs, start, parts, plain, THINK_LINES, type Who, type Reply, type Action, type Step } from '#lib/chat.ts';
@@ -11,10 +12,13 @@
 	import { voice } from '#lib/voice.svelte.ts';
 	import BriefCard from './BriefCard.svelte';
 	import Stage from './Stage.svelte';
+	import type { SceneId } from '#lib/px/stage.ts';
 	import Sticker from './Sticker.svelte';
 	import type { StickerId } from '#lib/px/stickers.ts';
 	import * as notify from '#lib/notify.ts';
 	import type { Card, Bullet } from '#lib/brief.ts';
+	import { closed, close, isClosed } from '#lib/gone.ts';
+	import { nextLook } from '#lib/scenes.ts';
 	import { answer, type Block } from '#lib/ask.ts';
 	import { now } from '#lib/clock.ts';
 	import { fileUrl } from '#lib/url.ts';
@@ -37,6 +41,11 @@
 	let typing = $state<Who | null>(null);
 	let list: HTMLDivElement;
 	let id = msgs.reduce((m, x) => Math.max(m, x.id), 0);
+	/* المشهد مكانه في المحادثة: فوق خالص، أو بعد آخر كلام قديم عشان يبان أول ما تفتح */
+	let looked = $state(false);
+	$effect.pre(() => { if (app.scene && app.sceneAfter < 0) { app.sceneAfter = untrack(() => (talked ? id : 0)); looked = false; } });
+	const sceneTop = $derived(!msgs.some((m) => m.id === app.sceneAfter));
+	const change = () => { if (app.scene) { app.scene = nextLook(app.scene); looked = true; } };
 	const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 	const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const persist = () => saveSession('chat', msgs.slice(-80).map((m) => ({ ...m, words: undefined, thinking: undefined, fresh: undefined })));
@@ -163,7 +172,7 @@
 	$effect(() => {
 		if (!app.cards.length || typing || busy) return;
 		const c = app.cards.shift()!;
-		if (msgs.some((m) => m.card?.id === c.id)) return;
+		if (isClosed(c.id) || msgs.some((m) => m.card?.id === c.id)) return;
 		busy = true;
 		(async () => {
 			typing = 'sanad'; bottom();
@@ -179,13 +188,13 @@
 		else if (b.ask) send(b.ask);
 		else if (b.tab) app.tab = b.tab;
 	}
-	/* كارت المادة: × بيخبيه لحد ما حالته تتغير (مادة جديدة، أو بقت جاهزة) */
-	let hidden = $state(load<string>('focusHide', ''));
+	/* × بيقفل الكارت خالص: مابيرجعش تاني، حتى لو حالته اتغيرت (gone.ts) */
+	let hidden = $state(closed());
 	const freshFocus = $derived(!!app.focus && !load<string[]>('focusSeen', []).includes(app.focus.id));
 	$effect(() => { const f = app.focus; if (f) setTimeout(() => save('focusSeen', [...load<string[]>('focusSeen', []), f.id].slice(-30)), 1500); });
-	function hideFocus() { if (!app.focus) return; hidden = app.focus.id; save('focusHide', hidden); }
+	function hideFocus() { if (!app.focus) return; hidden = close(app.focus.id); }
 	async function bellFocus() { await notify.ask(firstName(app.name)); if (app.focus) app.focus = { ...app.focus, ask: false }; }
-	function dropCard(mid: number) { const k = msgs.findIndex((m) => m.id === mid); if (k >= 0) msgs.splice(k, 1); persist(); }
+	function dropCard(mid: number) { const k = msgs.findIndex((m) => m.id === mid); if (k < 0) return; const c = msgs[k].card; if (c) hidden = close(c.id); msgs.splice(k, 1); persist(); }
 	async function bell(m: Msg) {
 		const r = await notify.ask(firstName(app.name));
 		if (m.card) m.card = { ...m.card, ask: false };
@@ -229,9 +238,10 @@
 	const firstOf = (i: number) => i === 0 || msgs[i - 1].who !== msgs[i].who || !!msgs[i - 1].card;
 </script>
 
+{#snippet stage(s: SceneId)}<div class="stage"><Stage id={s} line={!looked} onnext={change} /></div>{/snippet}
 <div class="list" bind:this={list} aria-live="polite">
-	{#if app.scene}<div class="stage"><Stage id={app.scene} /></div>{/if}
-	{#if app.focus && hidden !== app.focus.id}
+	{#if app.scene && sceneTop}{@render stage(app.scene)}{/if}
+	{#if app.focus && !isClosed(app.focus.id, hidden)}
 		<div class="cardrow pin"><BriefCard card={app.focus} fresh={freshFocus} onopen={openB} onclose={hideFocus} onnotify={() => bellFocus()} done={xp.done} /></div>
 	{/if}
 	{#each msgs as m, i (m.id)}
@@ -261,6 +271,7 @@
 			</div>
 		</div>
 		{/if}
+		{#if app.scene && m.id === app.sceneAfter}{@render stage(app.scene)}{/if}
 	{/each}
 	{#if typing}
 		<div class="row bot {typing}">
