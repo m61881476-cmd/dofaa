@@ -3,7 +3,8 @@ import { answer } from './ask.ts';
 import { reply } from './chat.ts';
 import { norm } from './norm.ts';
 import { LAWQ, lawTopic } from './lawqa.ts';
-import { LAW10 } from './law.ts';
+import { LAW10, ESSAY_IDS, essayText, pointed } from './law.ts';
+import C from './court.json';
 import { tutorReset } from './tutor.ts';
 
 const now = new Date('2026-12-23T18:00:00+02:00');
@@ -41,7 +42,8 @@ describe('ردود سَنَد على القانون', () => {
 		for (const [q, id] of Q) for (const track of ['reg', 'ext'] as const) {
 			tutorReset();
 			const want = LAWQ.find((x) => x.id === id)!, r = await answer(q, { now, track }, load);
-			if (!r.text.startsWith(`<b>${want.t}</b>`)) bad.push(`${q} ← ${r.text.slice(0, 60)} (المفروض ${want.t})`);
+			const i = ESSAY_IDS.indexOf(id), head = i >= 0 && !pointed(norm(q)) ? essayText(i) : `<b>${want.t}</b>`;
+			if (!r.text.startsWith(head)) bad.push(`${q} ← ${r.text.slice(0, 60)} (المفروض ${want.t})`);
 		}
 		expect(bad).toEqual([]);
 	});
@@ -56,6 +58,19 @@ describe('ردود سَنَد على القانون', () => {
 	it('الأسئلة العشرة: «اشرحلي … في القانون» بترد بالموضوع نفسه', () => {
 		const want = ['buy', 'nine', 'profession', 'capacity', 'civil-company', 'plurality', 'stakes', 'personality', 'solid', 'limited'];
 		expect(LAW10.map((x) => lawTopic(norm(`اشرحلي ${x.t} في القانون`))?.id)).toEqual(want);
+	});
+	it('المقالي العشرة: نفس الإجابة بالحرف، بنص السؤال أو برقمه أو باسم الموضوع', async () => {
+		const bad: string[] = [];
+		for (const track of ['reg', 'ext', ''] as const) for (const [i, e] of C.essays.entries()) for (const q of [e.full, `سؤال ${i + 1} قانون`, `اشرحلي ${LAW10[i].t} في القانون`]) {
+			tutorReset();
+			const r = await answer(q, { now, track }, load);
+			if (r.text !== essayText(i) || !e.a.every((l) => r.text.includes(l.x))) bad.push(`${q} ← ${r.text.slice(0, 50)}`);
+		}
+		expect(bad).toEqual([]);
+	});
+	it('السؤال المحدد جوه الموضوع إجابته قصيرة ومعاها زرار المقالي', () => {
+		const r = reply('لو اشتريت عربية وبعتها ابقى تاجر؟', { now });
+		expect(r.text.length).toBeLessThan(700); expect(r.follow).toContain('سؤال 1 قانون');
 	});
 	it('الملغي بيتقال لشعبته بس', () => {
 		const f = (q: string, track: 'reg' | 'ext') => reply(q, { now, track }).text;

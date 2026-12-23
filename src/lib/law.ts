@@ -1,4 +1,7 @@
 /* أسئلة القانون العشرة (المقالي للانتظام) بعناوين الإجابة، من ملخص مذاكِر (finals/text/law-reg-summary.json) */
+import C from './court.json';
+import { norm } from './norm.ts';
+
 export const LAW10: { t: string; k: string[] }[] = [
 	{ t: 'شراء المنقولات بقصد بيعها أو تأجيرها', k: ['الشراء', 'المنقول', 'نية البيع أو التأجير وقت الشراء'] },
 	{ t: 'أهمية التفرقة بين العمل المدني والتجاري', k: ['الإثبات', 'التضامن', 'المهلة القضائية', 'الإفلاس', 'النفاذ المعجل', 'الاختصاص', 'الفوائد', 'الرهن', 'الإعذار'] },
@@ -11,3 +14,19 @@ export const LAW10: { t: string; k: string[] }[] = [
 	{ t: 'شركة التضامن', k: ['مسئولية تضامنية', 'لا تنازل عن الحصة', 'كل الشركاء تجار', 'عنوان الشركة'] },
 	{ t: 'شركة التوصية البسيطة', k: ['نوعان من الشركاء', 'لا تنازل عن الحصة', 'العنوان من المتضامنين'] }
 ];
+
+/* الإجابات النموذجية نفسها اللي في «محكمة القانون ← المقالي العشرة» (court.json): مصدر واحد للشاشة وللشات */
+const clean = (s: string) => norm(s).replace(/[:«»()]/g, '').trim();
+const FULL = C.essays.map((e) => clean(e.full));
+/** مواضيع lawqa بترتيب الأسئلة العشرة */
+export const ESSAY_IDS = ['buy', 'nine', 'profession', 'capacity', 'civil-company', 'plurality', 'stakes', 'personality', 'solid', 'limited'];
+/** الطالب كتب نص السؤال زي الامتحان؟ رقمه من 0، أو -1 */
+export const essayAsked = (t: string) => { const x = clean(t); return FULL.findIndex((f) => x.includes(f)); };
+/** سؤال محدد جوه الموضوع («لو…»، «ينفع…»، «كام») إجابته القصيرة أنفع من المقالي كله */
+export const pointed = (t: string) => /(^| )(لو|هل|ينفع|يجوز|ممكن|كام|امتي|مين|ليه)( |$)|زراعي|اجنبي|معيار/.test(t);
+/** نص الإجابة: زي المكتوب بالحرف، وبعدها اللي يتزوّد من المقرر */
+export function essayText(i: number): string {
+	const e = C.essays[i]; let n = 0;
+	const a = e.a.map((l) => `${l.n ? `${++n}) ` : ''}${l.h ? `<b>${l.h}</b> ` : ''}${l.x}`.trim());
+	return `<b>${i + 1}. ${e.full}</b>\n\n${a.join('\n')}\n\n<b>زوّد دول من المقرر:</b>\n${e.m.map((x) => '• ' + x).join('\n')}`;
+}

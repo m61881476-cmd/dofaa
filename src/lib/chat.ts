@@ -13,7 +13,7 @@ import { PROD_T, EXAMS } from './exams/acc-a.ts';
 import { ask, grade, examFor, nudge, recite, tutorPark, tutorWaiting } from './tutor.ts';
 import { topicIn } from './prod.ts';
 import { ESSAYS } from './essay.ts';
-import { LAW10 } from './law.ts';
+import { LAW10, ESSAY_IDS, essayAsked, essayText, pointed } from './law.ts';
 import { lawTopic, type LawQ } from './lawqa.ts';
 import { examToday, examDayTasks, planText, hoursLeft, LAWS } from './plan.ts';
 import { norm } from './norm.ts';
@@ -126,11 +126,7 @@ const topic = (c: Ctx, t: string) => {
 };
 /** «سؤال 3 قانون»: المادة دي أسئلتها مش مترقمة كامتحان سؤال سؤال، فمابنردش بسؤال من مادة تانية */
 function noSet(s: Subject | undefined, n: number, c: Ctx): Reply {
-	if (s?.id === 'law' && LAW10[n - 1]) {
-		const x = LAW10[n - 1];
-		return { who: 'sanad', text: `<b>السؤال ${n} من أسئلة القانون العشرة:</b>\n${x.t}\n\n<b>عناوين الإجابة:</b>\n${x.k.map((y) => '• ' + y).join('\n')}\n\nابدأ بسطرين مقدمة، وبعدين العناوين دي مترقمة، ومثال، وسطر خاتمة.`,
-			think: [{ t: 'بفتح أسئلة القانون العشرة', logs: [x.t] }], actions: [{ to: 'item:law-reg', label: '📖 افتح الملخص' }], follow: [LAW10[n] ? `سؤال ${n + 1} قانون` : 'أسئلة القانون العشرة', `اشرحلي ${x.t} في القانون`, 'امتحنّي القانون'] };
-	}
+	if (s?.id === 'law' && LAW10[n - 1]) return essay(n - 1, c);
 	if (!s) return { who: 'sanad', text: 'الامتحانات خلصت 🎉' };
 	const i = s.items.find((y) => y.kind === 'exam') ?? s.items[0];
 	return { who: 'sanad', text: i ? `أسئلة ${s.short} موجودة جوه <b>${i.title}</b>. افتحه، ولو وقفت في حاجة اكتبلي الموضوع نفسه وأنا أشرحه.` : `لسه مفيش أسئلة ${s.short} عندي 🛠️ بس اسألني عن شكل الامتحان والمقرر.`, actions: i ? [{ to: `item:${i.id}`, label: `🎯 افتح ${i.title}` }] : [], follow: relate(s, '') };
@@ -162,6 +158,8 @@ const pick = <T>(a: T[], seed: number) => a[Math.abs(seed) % a.length];
 /* ---------- القواعد: من الأدق للأعم ---------- */
 type Rule = { re: RegExp; ok?: (c: Ctx, t: string) => boolean; r: (c: Ctx, t: string) => Reply };
 const RULES: Rule[] = [
+	/* نص سؤال من المقالي العشرة زي ما بييجي في الامتحان */
+	{ re: /تحدث|اكتب|ناقش|اشرح/, ok: (_, t) => essayAsked(t) >= 0, r: (c, t) => essay(essayAsked(t), c) },
 	{ re: /(اشرح|شرح|سؤال|رقم)\s*(لي\s*)?(سؤال\s*)?(رقم\s*)?\d{1,2}\b/, r: (c, t) => {
 		const n = Number(t.match(/\d{1,2}/)?.[0]);
 		const ex = examFor(t, c.now);
@@ -191,13 +189,13 @@ const RULES: Rule[] = [
 		actions: [{ to: 'item:prod-theory', label: '✅ افتح الـ45 عبارة' }], then: ask(1, PROD_T) }) },
 	{ re: /(قوانين|كل القوانين)/, ok: (c, t) => target(c, t)?.id === 'prod', r: () => ({ who: 'sanad', text: LAWS, think: [{ t: 'بجمع قوانين الموضوعات الستة', logs: ['الموقع', 'القرارات', 'النقل', 'التخصيص', 'الإنتاجية', 'الشبكات'] }], follow: ['اشرحلي نظرية القرارات', 'اشرحلي اختيار الموقع', 'امتحنّي'] }) },
 	{ re: /(الاسئله العشره|اسئله القانون|عشر اسئله)/, r: (c) => ({
-		who: 'sanad', text: `<b>أسئلة القانون العشرة</b> ⚖️${c.track === 'ext' ? '\n(امتحان الانتساب 50 صح وغلط و50 اختيار، فدي عشان تفهم أهم الموضوعات)' : '\nالمقالي بييجي منها. احفظ العناوين واكتب تحتها بأسلوبك.'}\n\n${LAW10.map((x, i) => `${i + 1}) <b>${x.t}</b>\n${x.k.join(' · ')}`).join('\n')}`,
-		think: [{ t: 'بفتح ملخص القانون', logs: ['أسئلة المقالي العشرة', 'عناوين كل إجابة'] }], actions: [{ to: 'item:law-reg', label: '📖 افتح الملخص' }], follow: ['أرقام القانون', 'خطة القانون', 'اشرحلي أركان عقد الشركة في القانون'] }) },
+		who: 'sanad', text: `<b>أسئلة القانون العشرة</b> ⚖️${c.track === 'ext' ? '\n(امتحان الانتساب 50 صح وغلط و50 اختيار، فدي عشان تفهم أهم الموضوعات)' : '\nالمقالي بييجي منها. احفظ العناوين واكتب تحتها بأسلوبك، ودوس على رقم السؤال أجيبلك إجابته كاملة.'}\n\n${LAW10.map((x, i) => `${i + 1}) <b>${x.t}</b>\n${x.k.join(' · ')}`).join('\n')}`,
+		think: [{ t: 'بفتح ملخص القانون', logs: ['أسئلة المقالي العشرة', 'عناوين كل إجابة'] }], actions: [{ to: 'item:law-reg', label: '📖 افتح الملخص' }], follow: LAW10.map((_, i) => `سؤال ${i + 1} قانون`) }) },
 	{ re: /(ارقام|فخاخ).*القانون|القانون.*(ارقام|فخاخ)/, r: () => ({
 		who: 'sanad', text: '<b>أرقام القانون</b> 🔢\n• 505 مدني: تعريف الشركة (بالرقم والنص)\n• 17 لسنة 1999: قانون التجارة\n• 1000 جنيه: حد الإثبات المدني من غير كتابة\n• 3 شركاء: المساهمة\n• 50 شريك: ذات المسئولية المحدودة\n• 18 و21 سنة: الأهلية\n• 2008: المحاكم الاقتصادية\n• 5 و15 سنة: التقادم\n\n<b>الفخاخ</b> ⚠️\n• القانون المدني <b>آخر</b> مصادر القانون التجاري\n• العرف ملزم، والعادة لأ\n• النقل البحري والجوي منفرد، والبري احتراف\n• التوريد تجاري ولو من غير شراء\n• الكفالة مدنية، إلا كفالة الأوراق التجارية\n• المحاصة مالهاش شخصية معنوية',
 		think: [{ t: 'بفتح ملخص القانون', logs: ['أرقام يجب حفظها', 'فخاخ مشهورة'] }], follow: ['أسئلة القانون العشرة', 'خطة القانون'] }) },
 	/* --- سؤال في منهج القانون: قبل القواعد العامة، عشان «التضامن» مايتقريش «ضامن» --- */
-	{ re: /./, ok: (c, t) => target(c, t)?.id === 'law' && !!lawTopic(t), r: (c, t) => lawReply(lawTopic(t)!, c) },
+	{ re: /./, ok: (c, t) => target(c, t)?.id === 'law' && !!lawTopic(t), r: (c, t) => { const q = lawTopic(t)!, i = ESSAY_IDS.indexOf(q.id); return i >= 0 && !pointed(t) ? essay(i, c) : lawReply(q, c); } },
 	{ re: /(^|\s)(هنجح|هانجح|انجح|هسقط|اسقط|هرسب|هشيل|هعدي|اعدي|ضامن|اضمن)/, r: (c) => {
 		const s = nextExam(c.now);
 		if (s?.id !== 'prod') return { who: 'wanas', text: `${s ? `خطوة خطوة 🤍 ${s.short} ${whenText(daysLeft(s.exam, c.now))}، والخطة متقسمة على قد الأيام دي بالظبط.` : 'خلّصت كل اللي عليك 🤍'}`, reaction: { who: 'wanas', emoji: '🤍' }, follow: s ? [`خطة ${s.short}`, 'امتحنّي'] : [] };
@@ -346,12 +344,20 @@ const RULES: Rule[] = [
 	{ re: /(السلام|سلام عليكم|اهلا|ازيك|هاي|hi|hello|صباح|مساء)/, r: (c) => ({ who: 'sanad', text: `أهلًا بيك${nm(c)} 🙌 عامل إيه؟ ناوي تذاكر إيه النهارده؟`, reaction: { who: 'sanad', emoji: '👋' }, follow: start().slice(0, 3) }) }
 ];
 
+/** سؤال من المقالي العشرة: الإجابة النموذجية بالحرف زي «محكمة القانون» */
+function essay(i: number, c: Ctx): Reply {
+	const x = LAW10[i], ext = c.track === 'ext';
+	return { who: 'sanad', text: essayText(i), think: [{ t: 'بفتح المقالي العشرة', logs: [x.t] }],
+		actions: [{ to: ext ? 'item:law-ext' : 'item:law-court', label: ext ? '📖 افتح المراجعة' : '⚖️ افتح محكمة القانون' }],
+		follow: [LAW10[i + 1] ? `سؤال ${i + 2} قانون` : 'أسئلة القانون العشرة', 'أرقام القانون', 'امتحنّي القانون'] };
+}
+
 /** رد على موضوع في القانون، ومعاه تنبيه لو مش مقرر على شعبتك */
 function lawReply(q: LawQ, c: Ctx): Reply {
 	const off = q.cut && (!c.track || c.track === q.cut) ? `\n\n✂️ الجزء ده <b>مش مقرر على ${TRN[q.cut]}</b>.` : '';
 	const item = c.track === 'reg' ? 'law-reg' : c.track === 'ext' ? (q.eight ? 'law-ext-exam' : 'law-ext') : 'law-court';
 	return { who: 'sanad', text: `<b>${q.t}</b>\n${q.x}${off}\n\n📖 من: مراجعة القانون`, think: [{ t: 'بفتح مراجعة القانون', logs: [q.t] }],
-		actions: [{ to: `item:${item}`, label: '📖 افتح المراجعة' }], follow: ['أسئلة القانون العشرة', 'أرقام القانون'] };
+		actions: [{ to: `item:${item}`, label: '📖 افتح المراجعة' }], follow: [...(ESSAY_IDS.includes(q.id) ? [`سؤال ${ESSAY_IDS.indexOf(q.id) + 1} قانون`] : []), 'أسئلة القانون العشرة', 'أرقام القانون'] };
 }
 
 function RULES_FIRST(c: Ctx): Reply {

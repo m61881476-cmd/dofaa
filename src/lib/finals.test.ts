@@ -261,7 +261,7 @@ describe('اسأل المنهج', () => {
 	const q = async (x: string, now = AFTER) => { tutorReset(); return answer(x, { now, track: 'reg' }, load); };
 	it('بيجيب الجزء الصح بمصدره', async () => {
 		expect((await q('خصائص شركة المساهمة')).text).toContain('خصائص شركة المساهمة');
-		expect((await q('الفرق بين الشركة المدنية والتجارية')).text).toContain('الفرق بين الشركة المدنية والشركة التجارية');
+		expect((await q('الفرق بين الشركة المدنية والتجارية')).text).toContain('أهمية التفرقة بين الشركة المدنية والتجارية');
 		expect((await q('شروط اكتساب صفة التاجر')).text).toContain('📖 من');
 	});
 	it('اللي مش في المنهج بيقول مش لاقي', async () => {
