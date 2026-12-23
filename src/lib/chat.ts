@@ -14,6 +14,7 @@ import { ask, grade, examFor, nudge, recite, tutorPark, tutorWaiting } from './t
 import { topicIn } from './prod.ts';
 import { ESSAYS } from './essay.ts';
 import { LAW10 } from './law.ts';
+import { lawTopic, type LawQ } from './lawqa.ts';
 import { examToday, examDayTasks, planText, hoursLeft, LAWS } from './plan.ts';
 import { norm } from './norm.ts';
 export { norm };
@@ -112,7 +113,7 @@ export function menu(now = new Date()): MenuGroup[] {
 }
 
 /* ---------- أدوات ---------- */
-const SUBJ_RE: Record<string, RegExp> = { acc: /محاسب/, prod: /(انتاج|عمليات)/, law: /(قانون|تجاري)/, mkt: /(تسويق|ماركت)/, stat: /احصا/, eco: /(اقتصاد|ايكو|ماكرو)/ };
+const SUBJ_RE: Record<string, RegExp> = { acc: /محاسب/, prod: /(انتاج|عمليات(?! (ال)?(بنوك|بنك)))/, law: /(قانون|تجاري|(محكمه|محاكم) (ال)?اقتصادي)/, mkt: /(تسويق|ماركت)/, stat: /احصا/, eco: /(اقتصاد|ايكو|ماكرو)/ };
 const subjectIn = (t: string) => SUBJECTS.find((s) => SUBJ_RE[s.id].test(t));
 /** المادة اللي في الكلام، ولو مفيش: اللي عليها الدور */
 const target = (c: Ctx, t: string) => subjectIn(t) ?? nextExam(c.now);
@@ -195,7 +196,9 @@ const RULES: Rule[] = [
 	{ re: /(ارقام|فخاخ).*القانون|القانون.*(ارقام|فخاخ)/, r: () => ({
 		who: 'sanad', text: '<b>أرقام القانون</b> 🔢\n• 505 مدني: تعريف الشركة (بالرقم والنص)\n• 17 لسنة 1999: قانون التجارة\n• 1000 جنيه: حد الإثبات المدني من غير كتابة\n• 3 شركاء: المساهمة\n• 50 شريك: ذات المسئولية المحدودة\n• 18 و21 سنة: الأهلية\n• 2008: المحاكم الاقتصادية\n• 5 و15 سنة: التقادم\n\n<b>الفخاخ</b> ⚠️\n• القانون المدني <b>آخر</b> مصادر القانون التجاري\n• العرف ملزم، والعادة لأ\n• النقل البحري والجوي منفرد، والبري احتراف\n• التوريد تجاري ولو من غير شراء\n• الكفالة مدنية، إلا كفالة الأوراق التجارية\n• المحاصة مالهاش شخصية معنوية',
 		think: [{ t: 'بفتح ملخص القانون', logs: ['أرقام يجب حفظها', 'فخاخ مشهورة'] }], follow: ['أسئلة القانون العشرة', 'خطة القانون'] }) },
-	{ re: /(هنجح|هانجح|انجح|هسقط|اسقط|هرسب|هشيل|هعدي|اعدي|ضامن|اضمن)/, r: (c) => {
+	/* --- سؤال في منهج القانون: قبل القواعد العامة، عشان «التضامن» مايتقريش «ضامن» --- */
+	{ re: /./, ok: (c, t) => target(c, t)?.id === 'law' && !!lawTopic(t), r: (c, t) => lawReply(lawTopic(t)!, c) },
+	{ re: /(^|\s)(هنجح|هانجح|انجح|هسقط|اسقط|هرسب|هشيل|هعدي|اعدي|ضامن|اضمن)/, r: (c) => {
 		const s = nextExam(c.now);
 		if (s?.id !== 'prod') return { who: 'wanas', text: `${s ? `خطوة خطوة 🤍 ${s.short} ${whenText(daysLeft(s.exam, c.now))}، والخطة متقسمة على قد الأيام دي بالظبط.` : 'خلّصت كل اللي عليك 🤍'}`, reaction: { who: 'wanas', emoji: '🤍' }, follow: s ? [`خطة ${s.short}`, 'امتحنّي'] : [] };
 		return { who: 'wanas', text: 'تعالى نبص على الورقة سوا 🤍\n• <b>المقالي 10:</b> سؤاله معاك وإجابته معاك.\n• <b>النظري 10:</b> معاك 45 عبارة بتعليلها.\n• <b>المسائل 60:</b> 5 من 6 موضوعات، وكل موضوع خطواته ثابتة.\nيعني شكل الورقة كله معروف ليك من دلوقتي.', reaction: { who: 'wanas', emoji: '🤍' },
@@ -342,6 +345,14 @@ const RULES: Rule[] = [
 	} },
 	{ re: /(السلام|سلام عليكم|اهلا|ازيك|هاي|hi|hello|صباح|مساء)/, r: (c) => ({ who: 'sanad', text: `أهلًا بيك${nm(c)} 🙌 عامل إيه؟ ناوي تذاكر إيه النهارده؟`, reaction: { who: 'sanad', emoji: '👋' }, follow: start().slice(0, 3) }) }
 ];
+
+/** رد على موضوع في القانون، ومعاه تنبيه لو مش مقرر على شعبتك */
+function lawReply(q: LawQ, c: Ctx): Reply {
+	const off = q.cut && (!c.track || c.track === q.cut) ? `\n\n✂️ الجزء ده <b>مش مقرر على ${TRN[q.cut]}</b>.` : '';
+	const item = c.track === 'reg' ? 'law-reg' : c.track === 'ext' ? (q.eight ? 'law-ext-exam' : 'law-ext') : 'law-court';
+	return { who: 'sanad', text: `<b>${q.t}</b>\n${q.x}${off}\n\n📖 من: مراجعة القانون`, think: [{ t: 'بفتح مراجعة القانون', logs: [q.t] }],
+		actions: [{ to: `item:${item}`, label: '📖 افتح المراجعة' }], follow: ['أسئلة القانون العشرة', 'أرقام القانون'] };
+}
 
 function RULES_FIRST(c: Ctx): Reply {
 	const up = SUBJECTS.filter((s) => daysLeft(s.exam, c.now) >= 0);

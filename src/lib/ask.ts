@@ -89,7 +89,7 @@ export function clip(s: string, n = 620): string {
 	return (k > n * 0.5 ? c.slice(0, k + 1) : c.slice(0, c.lastIndexOf(' '))).trim() + ' …';
 }
 
-const SUBJ: Record<string, RegExp> = { acc: /محاسب/, prod: /(انتاج|عمليات)/, law: /(قانون|تجاري|تاجر|شركه|شركات)/, mkt: /(تسويق|ماركت)/, stat: /احصا/, eco: /(اقتصاد|ايكو|ماكرو)/ };
+const SUBJ: Record<string, RegExp> = { acc: /محاسب/, prod: /(انتاج|عمليات(?! (ال)?(بنوك|بنك)))/, law: /(قانون|(محكمه|محاكم) (ال)?اقتصادي|تجاري|تاجر|شركه|شركات)/, mkt: /(تسويق|ماركت)/, stat: /احصا/, eco: /(اقتصاد|ايكو|ماكرو)/ };
 /** سؤال معرفة (مش زرار ولا موعد) */
 const WH = /(اشرح|يعني ايه|عرف|تعريف|ما هو|ما هي|ماهو|ماهي|الفرق|فرق بين|قارن|اذكر|شروط|خصائص|اركان|انواع|اسباب|مزايا|عيوب|مبادئ|عناصر|نتائج|مفهوم|نظريه)/;
 
@@ -102,7 +102,9 @@ export async function answer(text: string, ctx: Ctx, load: Loader): Promise<Repl
 	if (!terms(text).length) return r;
 	const named = SUBJECTS.find((s) => SUBJ[s.id].test(t));
 	const cur = nextExam(ctx.now);
-	const list = named ? [named] : [cur, ...SUBJECTS.filter((s) => s !== cur && (!cur || s.exam > cur.exam))].filter((s): s is Subject => !!s);
+	/* القانون ليه إجابات مكتوبة في lawqa.ts، وسطور جداول الـPDF بتاعه بتطلع ملخبطة. فلو مش هناك نقول «مش لاقي» أحسن من رد قريب وغلط */
+	if ((named ?? cur)?.id === 'law') return r;
+	const list = named ? [named] : [cur, ...SUBJECTS.filter((s) => s !== cur && s.id !== 'law' && (!cur || s.exam > cur.exam))].filter((s): s is Subject => !!s);
 	let hit: ReturnType<typeof best> = null, looked = 0;
 	for (const s of list) {
 		const secs = await corpus(s, load);
