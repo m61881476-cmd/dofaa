@@ -70,13 +70,14 @@
 		{:else if tab === 'essays'}
 			<p class="tip">📝 {C.answer}</p>
 			{#each C.essays as e, i (e.q)}
+				{@const first = i === 0 || C.essays[i - 1].b !== e.b}
+				{#if first}<h3 class="bk">{e.b === 1 ? 'الكتاب الأول' : 'الكتاب الثاني'}</h3>{/if}
 				<section class="card es" class:open={openE === i}>
-					<button class="eh" onclick={() => (openE = openE === i ? null : i)}><span class="n">{i + 1}</span><b>{e.q}</b><i>‹</i></button>
+					<button class="eh" aria-expanded={openE === i} onclick={() => (openE = openE === i ? null : i)}><span class="n">{i + 1}</span><b>{openE === i ? e.full : e.q}</b><i>‹</i></button>
 					{#if openE === i}
 						<div class="eb">
-							<p><b>مقدمة:</b> {e.i}</p>
-							{#each e.p as p, j (j)}<p>{@html p}</p>{/each}
-							<p><b>خاتمة:</b> {e.e}</p>
+							{#each e.a as l, j (j)}<p class:num={l.n}>{#if l.n}<em>{e.a.slice(0, j + 1).filter((x) => x.n).length}.</em>{/if}<span>{#if l.h}<b>{l.h}</b>{' '}{/if}{l.x}</span></p>{/each}
+							<div class="more"><b>زوّد دول من المقرر</b>{#each e.m as p, j (j)}<p>{@html p}</p>{/each}</div>
 							<div class="keys">{#each e.k as k (k)}<span>{k}</span>{/each}</div>
 						</div>
 					{/if}
@@ -144,6 +145,11 @@
 	.eh i { font-style: normal; color: var(--fg3); font-size: 20px; transition: transform 300ms; }
 	.open .eh i { transform: rotate(-90deg); }
 	.eb { padding: 0 16px 10px; font-size: 15.5px; }
+	.bk { margin: 14px 4px 8px; font-size: 14px; font-weight: 700; color: var(--fg2); }
+	.eb .num { display: flex; gap: 8px; }
+	.num em { flex: none; font-style: normal; font-weight: 700; color: #af52de; }
+	.more { margin: 12px 0; padding: 10px 14px; border-radius: 16px; background: var(--fill2); font-size: 15px; }
+	.more > b { color: #8e3fb8; font-size: 14px; }
 	.keys { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
 	.keys span { font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: color-mix(in srgb, #af52de 15%, transparent); color: #8e3fb8; }
 	.mock .go { display: block; width: 100%; padding: 13px; border-radius: 14px; background: var(--btn); color: var(--btn-ink); font-weight: 700; font-size: 16px; margin: 0 0 10px; }
