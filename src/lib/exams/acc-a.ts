@@ -125,5 +125,6 @@ import { PROD_C } from './prod-c.ts';
 import { PROD_T } from './prod-t.ts';
 import { LAW_REG } from './law-reg.ts';
 import { LAW_EXT } from './law-ext.ts';
-export { PROD_A, PROD_B, PROD_C, PROD_T, LAW_REG, LAW_EXT };
-export const EXAMS: Record<string, Exam> = { 'acc-a': ACC_A, 'prod-a': PROD_A, 'prod-b': PROD_B, 'prod-c': PROD_C, 'prod-t': PROD_T, 'law-reg': LAW_REG, 'law-ext': LAW_EXT };
+import { LAW_CAN } from './law-can.ts';
+export { PROD_A, PROD_B, PROD_C, PROD_T, LAW_REG, LAW_EXT, LAW_CAN };
+export const EXAMS: Record<string, Exam> = { 'acc-a': ACC_A, 'prod-a': PROD_A, 'prod-b': PROD_B, 'prod-c': PROD_C, 'prod-t': PROD_T, 'law-reg': LAW_REG, 'law-ext': LAW_EXT, 'law-can': LAW_CAN };

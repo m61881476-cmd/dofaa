@@ -15,6 +15,7 @@ import { topicIn } from './prod.ts';
 import { ESSAYS } from './essay.ts';
 import { LAW10, ESSAY_IDS, essayAsked, essayText, pointed } from './law.ts';
 import { lawTopic, type LawQ } from './lawqa.ts';
+import { asked26, text26, LAW26 } from './law26.ts';
 import { examToday, examDayTasks, planText, hoursLeft, LAWS } from './plan.ts';
 import { norm } from './norm.ts';
 export { norm };
@@ -94,7 +95,7 @@ export function menu(now = new Date()): MenuGroup[] {
 		{ t: 'امتحان الإنتاج', e: '🏭', who: 'sanad', q: ['المقالي بالإجابة', 'سمّعلي المقالي', 'صح وخطأ س2', 'قوانين الإنتاج', 'الدكتور هيجيب إيه؟'] },
 		{ t: 'اشرحلي موضوع', e: '🧑‍🏫', who: 'sanad', q: ['اشرحلي نظرية القرارات', 'اشرحلي اختيار الموقع', 'اشرحلي التخصيص', 'اشرحلي النقل والتوزيع', 'اشرحلي شبكات الأعمال', 'اشرحلي الإنتاجية', 'يعني إيه JIT؟', 'اشرحلي ستة سيجما', 'اشرحلي الجودة الشاملة', 'اشرحلي سلاسل الإمداد'] }
 	] : [];
-	const law: MenuGroup[] = next?.id === 'law' ? [{ t: 'القانون', e: '⚖️', who: 'sanad', q: ['أسئلة القانون العشرة', 'أرقام القانون', 'اشرحلي أركان عقد الشركة في القانون', 'اشرحلي شروط اكتساب صفة التاجر في القانون'] }] : [];
+	const law: MenuGroup[] = next?.id === 'law' ? [{ t: 'القانون', e: '⚖️', who: 'sanad', q: ['أسئلة القانون العشرة', 'امتحان القانون 2026', 'أرقام القانون', 'اشرحلي أركان عقد الشركة في القانون', 'اشرحلي شروط اكتساب صفة التاجر في القانون'] }] : [];
 	const quiz = next?.items.some((i) => i.kind === 'quiz');
 	return [
 		...prod, ...law,
@@ -160,6 +161,15 @@ type Rule = { re: RegExp; ok?: (c: Ctx, t: string) => boolean; r: (c: Ctx, t: st
 const RULES: Rule[] = [
 	/* نص سؤال من المقالي العشرة زي ما بييجي في الامتحان */
 	{ re: /تحدث|اكتب|ناقش|اشرح/, ok: (_, t) => essayAsked(t) >= 0, r: (c, t) => essay(essayAsked(t), c) },
+	/* نص سؤال من امتحان القانون 2026، أو الامتحان نفسه */
+	{ re: /./, ok: (_, t) => !!asked26(t), r: (c, t) => { const q = asked26(t)!; return q.essay !== undefined ? essay(q.essay, c) : { who: 'sanad', text: text26(q), think: [{ t: 'بفتح امتحان القانون 2026', logs: ['الإجابة النموذجية'] }], actions: [{ to: 'item:law-2026', label: '📄 افتح امتحان 2026' }], follow: ['امتحان القانون 2026', 'أسئلة القانون العشرة'] }; } },
+	{ re: /(امتحان|ورقه|اسئله).*(2026(?! ?\/ ?2027)|السنه اللي فاتت|العام الماضي)/, ok: (c, t) => target(c, t)?.id === 'law', r: (c) => {
+		const w = LAW26.find((x) => x.track === (c.track || 'reg'))!; let i = 0;
+		return { who: 'sanad', text: `<b>امتحان القانون 2026 · ${w.t}</b> 📄\n${w.parts.map((s) => `\n<b>${s.t}</b>\n${s.qs.map((q) => `${++i}) ${q.full}`).join('\n')}`).join('\n')}\n\nالحل النموذجي لكل سؤال جوه. وخد بالك: <b>شكل السنة دي مختلف</b>.`,
+			think: [{ t: 'بفتح امتحان القانون 2026', logs: [w.t, w.meta] }], actions: [{ to: 'item:law-2026', label: '📄 افتح الامتحان بالحل' }, { to: 'item:law-can', label: '⚖️ يجوز ولا لا يجوز؟' }], follow: ['شكل امتحان القانون إيه؟', 'أسئلة القانون العشرة'] };
+	} },
+	/* مواقف «هل يجوز»: قبل قواعد المواد، عشان «المحاسب» مايتقريش مادة المحاسبة */
+	{ re: /./, ok: (_, t) => /^(can-|cap-)/.test(lawTopic(t)?.id ?? ''), r: (c, t) => lawReply(lawTopic(t)!, c) },
 	{ re: /(اشرح|شرح|سؤال|رقم)\s*(لي\s*)?(سؤال\s*)?(رقم\s*)?\d{1,2}\b/, r: (c, t) => {
 		const n = Number(t.match(/\d{1,2}/)?.[0]);
 		const ex = examFor(t, c.now);

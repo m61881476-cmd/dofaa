@@ -2,7 +2,7 @@
    وبعدين يصحّحلك: صح؟ برافو. غلط؟ يقولك ليه ويمشيها معاك خطوة خطوة. وبعدها «نكمّل؟».
    الحالة في الذاكرة بس (السؤال اللي مستني إجابته). */
 import { slip, silly, fixed, REACT } from './slip.ts';
-import { ACC_A, PROD_A, PROD_B, PROD_C, PROD_T, LAW_REG, LAW_EXT, type Exam, type Q } from './exams/acc-a.ts';
+import { ACC_A, PROD_A, PROD_B, PROD_C, PROD_T, LAW_REG, LAW_EXT, LAW_CAN, type Exam, type Q } from './exams/acc-a.ts';
 import { ESSAYS, hits, type Essay } from './essay.ts';
 import { nextExam } from './finals.ts';
 import type { Reply } from './chat.ts';
@@ -15,7 +15,7 @@ let chosen = false;
 const OTHER = /(قانون|تجاري|تسويق|ماركت|احصا|اقتصاد|ايكو|ماكرو)/;
 function use(ex: Exam) { if (ex !== EX) { EX = ex; ALL = ex.parts.flatMap((p) => p.qs); lastPart = -1; } return ex; }
 export function examFor(t: string, now?: Date): Exam | null {
-	const ex = /قانون/.test(t) && /انتساب/.test(t) ? LAW_EXT : /قانون/.test(t) && /انتظام/.test(t) ? LAW_REG : /2023/.test(t) ? PROD_C : /(بنك|النظري)/.test(t) ? PROD_T : /متوقع/.test(t) ? PROD_B : /(انتاج|عمليات)/.test(t) ? PROD_A : /محاسب/.test(t) ? ACC_A : null;
+	const ex = /قانون يجوز ولا لا/.test(t) ? LAW_CAN : /قانون/.test(t) && /انتساب/.test(t) ? LAW_EXT : /قانون/.test(t) && /انتظام/.test(t) ? LAW_REG : /2023/.test(t) ? PROD_C : /(بنك|النظري)/.test(t) ? PROD_T : /متوقع/.test(t) ? PROD_B : /(انتاج|عمليات)/.test(t) ? PROD_A : /محاسب/.test(t) ? ACC_A : null;
 	if (ex) { chosen = true; return use(ex); }
 	if (OTHER.test(t)) return null;
 	if (chosen) return EX;
@@ -35,7 +35,9 @@ export const tutorWaiting = () => (rec ? -1 : (wait?.n ?? 0));
 export function tutorPark() { if (wait) { last = wait.n - 1; parked = true; wait = null; } rec = null; }
 let parked = false;
 
-const ansText = (q: Q) => (q.o ? `(${L[q.a]}) ${q.o[q.a]}` : q.a === 0 ? 'صح' : 'خطأ');
+/** كلمتين الإجابة: صح/خطأ، أو يجوز/لا يجوز في تدريب القانون */
+const tf = () => (EX.tf?.[0] === 'يجوز' ? EX.tf : ['صح', 'خطأ']);
+const ansText = (q: Q) => (q.o ? `(${L[q.a]}) ${q.o[q.a]}` : tf()[q.a]);
 const steps = (why: string) => why.split(/(?<=[.؛])\s+|\.\s*$/).map((s) => s.trim()).filter(Boolean);
 const partOf = (q: Q) => EX.parts.findIndex((p) => p.qs.includes(q));
 
@@ -49,9 +51,9 @@ export function ask(n: number, ex?: Exam): Reply {
 	const pi = partOf(q), part = EX.parts[pi];
 	const stem = pi !== lastPart ? `${part.title.split(' (')[0]}:\n${part.stem.join('\n')}\n\n` : '';
 	lastPart = pi;
-	const opts = q.o ? '\n' + q.o.map((o, i) => `(${L[i]}) ${o}`).join('\n') : '\nصح ولا خطأ؟';
+	const opts = q.o ? '\n' + q.o.map((o, i) => `(${L[i]}) ${o}`).join('\n') : `\n${tf().join(' ولا ')}؟`;
 	return { who: 'sanad', text: `${stem}<b>سؤال ${n}:</b> ${q.q}${opts}\n\n${q.o || /\d/.test(q.q) ? 'احسبها إنت الأول 🧠 وقولّي اخترت إيه' : 'فكّر فيها إنت الأول 🧠 وقولّي رأيك'}. ولو مش عارف قول «مش عارف» وأنا أشرحهالك.`,
-		follow: q.o ? q.o.map((_, i) => `(${L[i]})`).concat('مش عارف') : ['صح', 'خطأ', 'مش عارف'] };
+		follow: q.o ? q.o.map((_, i) => `(${L[i]})`).concat('مش عارف') : [...tf(), 'مش عارف'] };
 }
 
 /** إجابتك: رقم الاختيار، أو -1 لو «مش عارف»، أو null لو الكلام ده مش إجابة أصلًا (سؤال أو طلب تاني) */
@@ -59,6 +61,7 @@ export function parseAnswer(t: string, q: Q): number | null {
 	const short = t.split(' ').length <= 4;
 	if (/(مش عارف|معرفش|ماعرفش|مش فاهم|قولي الحل|الحل ايه|مستسلم)/.test(t) || /^اشرح(لي|هالي|ها|هولي)?( الحل)?$/.test(t)) return -1;
 	if (!q.o) {
+		if (tf()[0] === 'يجوز' && short && !/(^| )هل /.test(t)) { if (/(لا يجوز|مايجوزش|ما يجوزش|مش جايز)/.test(t)) return 1; if (/(^| )(يجوز|جايز)( |$)/.test(t)) return 0; }
 		if (/صح.*(خطا|غلط)|شكل|امتحان/.test(t)) return null; /* «عايز صح وخطأ» ده طلب مش إجابة */
 		if (/^(خطا|غلط|خاطئ|مش صح|لا|هـ?)(\s|$)/.test(t) || (short && /(خطا|غلط|خاطئ|مش صح)/.test(t))) return 1;
 		if (/^(صح|صحيح|ايوه|اه|تمام)(\s|$)/.test(t) || (short && /صح/.test(t))) return 0;
@@ -92,7 +95,7 @@ export function grade(t: string): Reply | null {
 	const how = steps(q.why).map((s, k) => `${k + 1}) ${s}`).join('\n');
 	const re = i === q.a ? (fixed(EX.id, q.n), null) : i < 0 ? null : slip(EX.id, q.n, i);
 	if (i === q.a) return { who: 'sanad', text: `صح ✓ برافو! الإجابة <b>${ansText(q)}</b>.\n${q.why}`, then: { who: 'wanas', text: ['جامد 🔥 نكمّل؟', 'إيوه كده 😎 اللي بعده؟', 'شاطر 🤍 يلا التالي؟'][q.n % 3], ...more } };
-	const said = i < 0 ? '' : `إنت قلت ${q.o ? `(${L[i]}) ${q.o[i]}` : i === 0 ? 'صح' : 'خطأ'}، `;
+	const said = i < 0 ? '' : `إنت قلت ${q.o ? `(${L[i]}) ${q.o[i]}` : tf()[i]}، `;
 	return { who: 'sanad', sticker: re ?? undefined, text: `${i < 0 ? 'ولا يهمك 🤍 ' : re ? `<b>${REACT[re].b}</b> ` : 'قربت 😅 '}${said}${re === 'cat' ? `\n<b>غبي ليه؟</b> ${silly(EX.id, q.n, i)}\n` : ''}والصح <b>${ansText(q)}</b>.\nتعالى نمشيها خطوة خطوة:\n${how}\n\nفهمتها؟ تحب نكمّل بسؤال ${next}؟`, ...more };
 }
 
@@ -100,7 +103,7 @@ export function grade(t: string): Reply | null {
 export function nudge(): Reply | null {
 	if (!wait) return null;
 	const q = wait;
-	return { who: 'sanad', text: q.o ? 'قولّي الحرف (أ، ب، ج، د) أو الرقم اللي طلعلك 🙂 ولو مش عارف قول «مش عارف».' : 'صح ولا خطأ؟ 🙂 ولو مش عارف قول «مش عارف».', follow: q.o ? q.o.map((_, k) => `(${L[k]})`).concat('مش عارف') : ['صح', 'خطأ', 'مش عارف'] };
+	return { who: 'sanad', text: q.o ? 'قولّي الحرف (أ، ب، ج، د) أو الرقم اللي طلعلك 🙂 ولو مش عارف قول «مش عارف».' : `${tf().join(' ولا ')}؟ 🙂 ولو مش عارف قول «مش عارف».`, follow: q.o ? q.o.map((_, k) => `(${L[k]})`).concat('مش عارف') : [...tf(), 'مش عارف'] };
 }
 
 /* ---------- التسميع: المقالي جزء جزء، كتابة أو صوت ---------- */

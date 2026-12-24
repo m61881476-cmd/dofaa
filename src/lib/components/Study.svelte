@@ -148,7 +148,7 @@
 	<p class="foot">علّم ✓ على أي حاجة خلصتها عشان تاخد XP وتقفل المادة 🏅</p>
 </div>
 
-{#if view?.i.kind === 'court'}<Court onclose={() => (view = null)} onopen={(id) => { const f = findItem(id); if (f) { view = null; setTimeout(() => go(f.s, f.i), 60); } }} />
+{#if view?.i.kind === 'court'}<Court start={view.i.id === 'law-2026' ? 'y26' : 'plan'} onclose={() => (view = null)} onopen={(id) => { const f = findItem(id); if (f) { view = null; setTimeout(() => go(f.s, f.i), 60); } }} />
 {:else if view?.i.kind === 'essay'}<Essay item={view.i} subject={view.s} onclose={() => (view = null)} />
 {:else if view && (view.i.kind === 'paper' || view.i.kind === 'quiz')}<Quiz item={view.i} subject={view.s} onclose={() => (view = null)} />
 {:else if view?.i.kind === 'read'}<Reader item={view.i} subject={view.s} onclose={() => (view = null)} />

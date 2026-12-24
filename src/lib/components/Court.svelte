@@ -1,15 +1,23 @@
 <!-- محكمة القانون: كل حاجة لامتحان القانون في مكان واحد، ويقدّمها سَنَد ووَنَس ببدل متطقّمة. الخطة بعلامات، والمراجعة النهائية الكاملة، والمقالي العشرة بإجاباتها، والأرقام والفخاخ، والمحاكاة. كل شعبة بتشوف اللي يخصها. -->
+<script module lang="ts">
+	export type Tab = 'plan' | 'review' | 'essays' | 'y26' | 'nums' | 'mock';
+</script>
+
 <script lang="ts">
 	import Duo from './Duo.svelte';
 	import C from '#lib/court.json';
+	import { LAW26 } from '#lib/law26.ts';
+	import { untrack } from 'svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { load, save } from '#lib/store.ts';
 	import { now as clock, nowMs } from '#lib/clock.ts';
-	let { onclose, onopen }: { onclose: () => void; onopen: (id: string) => void } = $props();
-	type Tab = 'plan' | 'review' | 'essays' | 'nums' | 'mock';
+	let { onclose, onopen, start = 'plan' }: { onclose: () => void; onopen: (id: string) => void; start?: Tab } = $props();
 	const ext = $derived(app.track === 'ext');
-	const TABS = $derived<[Tab, string][]>([['plan', 'الخطة'], ['review', 'المراجعة'], ...(ext ? [] : [['essays', 'المقالي العشرة']] as [Tab, string][]), ['nums', 'الأرقام والفخاخ'], ['mock', 'المحاكاة']]);
-	let tab = $state<Tab>('plan');
+	const TABS = $derived<[Tab, string][]>([['plan', 'الخطة'], ['review', 'المراجعة'], ...(ext ? [] : [['essays', 'المقالي العشرة']] as [Tab, string][]), ['y26', 'امتحان 2026'], ['nums', 'الأرقام والفخاخ'], ['mock', 'المحاكاة']]);
+	let tab = $state<Tab>(untrack(() => start));
+	/* ورقة شعبتك الأول، وبعدها التانية */
+	const papers = $derived([...LAW26].sort((a, b) => Number(b.track === (ext ? 'ext' : 'reg')) - Number(a.track === (ext ? 'ext' : 'reg'))));
+	let open26 = $state('');
 	const plan = $derived(ext ? C.plan.ext : C.plan.reg);
 	const review = $derived(C.review.filter((r) => !('only' in r) || r.only === (ext ? 'ext' : 'reg')));
 	let ticks = $state<string[]>(load('courtDone', []));
@@ -83,6 +91,30 @@
 					{/if}
 				</section>
 			{/each}
+		{:else if tab === 'y26'}
+			<p class="tip">📄 ده امتحان السنة اللي فاتت، بالأسئلة زي ما جت. دوس على السؤال تظهر إجابته النموذجية. <b>شكل السنة دي مختلف:</b> {ext ? '50 صح وغلط و50 اختيار، ومفيش مقالي.' : 'اختيارات، ومقالي من العشرة بس.'}</p>
+			{#each papers as w (w.track)}
+				<h3 class="bk big">{w.t} <small>{w.meta}</small></h3>
+				{#each w.parts as s (s.t)}
+					<p class="part">{s.t}</p>
+					{#each s.qs as q, i (q.full)}
+						{@const on = open26 === q.full}
+						<section class="card es" class:open={on}>
+							<button class="eh" aria-expanded={on} onclick={() => (open26 = on ? '' : q.full)}><span class="n">{i + 1}</span><b>{q.full}</b><i>‹</i></button>
+							{#if on}
+								<div class="eb">
+									{#if q.v}<p class="v" class:no={q.v === 'لا يجوز'} class:if={q.v === 'يجوز بشرط'}>{q.v}</p>{/if}
+									{#each q.a as l, j (j)}<p class:num={l.n}>{#if l.n}<em>{q.a.slice(0, j + 1).filter((x) => x.n).length}.</em>{/if}<span>{#if l.h}<b>{l.h}</b>{' '}{/if}{l.x}</span></p>{/each}
+									{#if q.m.length}<div class="more"><b>{q.essay === undefined ? 'خد بالك' : 'زوّد دول من المقرر'}</b>{#each q.m as p, j (j)}<p>{@html p}</p>{/each}</div>{/if}
+									<div class="keys">{#each q.k as k (k)}<span>{k}</span>{/each}</div>
+									{#if q.essay !== undefined}<p class="src">⭐ ده سؤال {q.essay + 1} في المقالي العشرة.</p>{/if}
+								</div>
+							{/if}
+						</section>
+					{/each}
+				{/each}
+			{/each}
+			<section class="card mock"><h2>⚖️ يجوز ولا لا يجوز؟</h2><p>15 موقف زي بتوع الامتحان، بتصحيح فوري.</p><button class="go" onclick={() => onopen('law-can')}>ابدأ التدريب</button></section>
 		{:else if tab === 'nums'}
 			<section class="card"><h2>🔢 أرقام لازم تحفظها</h2>{#each [...C.numbers, ...(ext ? C.numbersExt : [])] as n (n)}<p class="li">{n}</p>{/each}</section>
 			<section class="card"><h2>⚠️ فخاخ مشهورة</h2>{#each [...C.traps, ...(ext ? C.trapsExt : [])] as n (n)}<p class="li">{@html n}</p>{/each}</section>
@@ -146,6 +178,13 @@
 	.open .eh i { transform: rotate(-90deg); }
 	.eb { padding: 0 16px 10px; font-size: 15.5px; }
 	.bk { margin: 14px 4px 8px; font-size: 14px; font-weight: 700; color: var(--fg2); }
+	.bk.big { font-size: 17px; color: var(--fg); margin-top: 18px; }
+	.bk small { font-weight: 500; font-size: 13px; color: var(--fg2); }
+	.part { margin: 10px 4px 8px; font-size: 14px; font-weight: 700; color: var(--fg2); }
+	.v { display: inline-block; padding: 3px 14px; border-radius: 99px; font-weight: 700; background: color-mix(in srgb, var(--green) 20%, transparent); }
+	.v.no { background: rgba(255, 59, 48, 0.18); }
+	.v.if { background: rgba(255, 159, 10, 0.24); }
+	.src { font-size: 14px; color: var(--fg2); }
 	.eb .num { display: flex; gap: 8px; }
 	.num em { flex: none; font-style: normal; font-weight: 700; color: #af52de; }
 	.more { margin: 12px 0; padding: 10px 14px; border-radius: 16px; background: var(--fill2); font-size: 15px; }
