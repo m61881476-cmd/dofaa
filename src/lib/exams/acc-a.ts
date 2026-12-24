@@ -1,5 +1,5 @@
 /* نموذج امتحان (أ) — محاسبة شركات الأشخاص، الفرقة الثانية انتظام (من ملف محمد). a: رقم الإجابة الصح (أ=0، ب=1، ج=2، د=3). صح/خطأ: أ=0 صح، هـ=1 خطأ */
-export type Q = { n: number; q: string; o?: string[]; a: number; why: string };
+export type Q = { n: number; q: string; o?: string[]; a: number; why: string; /** احتماله عالي: من العشرة، أو من امتحان 2026 */ hot?: boolean };
 /** pts: درجة كل عبارة (افتراضي 1). extra: للتدريب ومش محسوبة */
 export type Part = { title: string; stem: string[]; qs: Q[]; pts?: number; extra?: boolean };
 export type Exam = {
@@ -126,5 +126,6 @@ import { PROD_T } from './prod-t.ts';
 import { LAW_REG } from './law-reg.ts';
 import { LAW_EXT } from './law-ext.ts';
 import { LAW_CAN } from './law-can.ts';
-export { PROD_A, PROD_B, PROD_C, PROD_T, LAW_REG, LAW_EXT, LAW_CAN };
-export const EXAMS: Record<string, Exam> = { 'acc-a': ACC_A, 'prod-a': PROD_A, 'prod-b': PROD_B, 'prod-c': PROD_C, 'prod-t': PROD_T, 'law-reg': LAW_REG, 'law-ext': LAW_EXT, 'law-can': LAW_CAN };
+import { LAW_EXP_REG, LAW_EXP_EXT } from './law-exp.ts';
+export { PROD_A, PROD_B, PROD_C, PROD_T, LAW_REG, LAW_EXT, LAW_CAN, LAW_EXP_REG, LAW_EXP_EXT };
+export const EXAMS: Record<string, Exam> = { 'acc-a': ACC_A, 'prod-a': PROD_A, 'prod-b': PROD_B, 'prod-c': PROD_C, 'prod-t': PROD_T, 'law-reg': LAW_REG, 'law-ext': LAW_EXT, 'law-can': LAW_CAN, 'law-exp-reg': LAW_EXP_REG, 'law-exp-ext': LAW_EXP_EXT };

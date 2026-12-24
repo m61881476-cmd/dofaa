@@ -120,6 +120,12 @@
 			<section class="card"><h2>⚠️ فخاخ مشهورة</h2>{#each [...C.traps, ...(ext ? C.trapsExt : [])] as n (n)}<p class="li">{@html n}</p>{/each}</section>
 		{:else}
 			<section class="card mock">
+				<h2>🔮 الامتحان المتوقع 2027 · {ext ? 'انتساب' : 'انتظام'}</h2>
+				<p>{ext ? '50 صح وغلط + 50 اختيار، من المقرر عليك بس.' : '50 اختيار + 3 مقالي من العشرة، تختار 2.'} مواقف زي امتحان 2026، وكل سؤال احتماله عالي عليه علامة.</p>
+				<button class="go" onclick={() => onopen(ext ? 'law-expected-ext' : 'law-expected-reg')}>ابدأ الامتحان المتوقع</button>
+				<p class="src">ده توقّع مش ورقة مسرّبة{ext ? '.' : '، فذاكر العشرة كلهم حتى لو مش في الورقة دي.'}</p>
+			</section>
+			<section class="card mock">
 				<h2>🎯 محاكاة امتحان القانون 2027 · {ext ? 'انتساب' : 'انتظام'}</h2>
 				<p>{ext ? '50 صح وغلط + 50 اختيار، بتصحيح فوري وليه.' : '50 اختيار بتصحيح فوري + المقاليين بالإجابة النموذجية.'} حلّها مرة واحدة زي اللجنة.</p>
 				<button class="go" onclick={() => onopen(ext ? 'law-mock-ext' : 'law-mock-reg')}>ابدأ المحاكاة</button>

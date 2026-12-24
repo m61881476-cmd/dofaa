@@ -29,6 +29,8 @@ export const SUBJECTS: Subject[] = [
 		id: 'law', name: 'قانون الأعمال (التجاري)', short: 'القانون', emoji: '⚖️', color: '#af52de', exam: '2026-12-26T10:00:00+02:00',
 		items: [
 			{ id: 'law-court', kind: 'court', title: 'محكمة القانون ⚖️', note: 'المراجعة النهائية الكاملة + الخطة كاملة + المقالي العشرة، مع سَنَد ووَنَس', file: 'court' },
+			{ id: 'law-expected-reg', kind: 'quiz', title: 'الامتحان المتوقع 2027 · انتظام', note: '50 اختيار بأسلوب امتحان 2026، و3 مقالي من العشرة تختار 2', file: 'law-exp-reg', track: 'reg' },
+			{ id: 'law-expected-ext', kind: 'quiz', title: 'الامتحان المتوقع 2027 · انتساب', note: '50 صح وغلط + 50 اختيار بأسلوب امتحان 2026، من المقرر عليك بس', file: 'law-exp-ext', track: 'ext' },
 			{ id: 'law-2026', kind: 'court', title: 'امتحان 2026 والحل بتاعه', note: 'ورقة السنة اللي فاتت، انتظام وانتساب، بالإجابة النموذجية', file: 'court' },
 			{ id: 'law-can', kind: 'quiz', title: 'يجوز ولا لا يجوز؟', note: '15 موقف بتصحيح فوري، أول 5 من امتحان 2026', file: 'law-can' },
 			{ id: 'law-mock-reg', kind: 'quiz', title: 'محاكاة امتحان القانون 2027 · انتظام', note: '50 اختيار بتصحيح فوري + المقاليين بالإجابة النموذجية', file: 'law-reg', track: 'reg' },

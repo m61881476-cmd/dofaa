@@ -2,7 +2,7 @@
    وبعدين يصحّحلك: صح؟ برافو. غلط؟ يقولك ليه ويمشيها معاك خطوة خطوة. وبعدها «نكمّل؟».
    الحالة في الذاكرة بس (السؤال اللي مستني إجابته). */
 import { slip, silly, fixed, REACT } from './slip.ts';
-import { ACC_A, PROD_A, PROD_B, PROD_C, PROD_T, LAW_REG, LAW_EXT, LAW_CAN, type Exam, type Q } from './exams/acc-a.ts';
+import { ACC_A, PROD_A, PROD_B, PROD_C, PROD_T, LAW_REG, LAW_EXT, LAW_CAN, LAW_EXP_REG, LAW_EXP_EXT, type Exam, type Q } from './exams/acc-a.ts';
 import { ESSAYS, hits, type Essay } from './essay.ts';
 import { nextExam } from './finals.ts';
 import type { Reply } from './chat.ts';
@@ -15,7 +15,7 @@ let chosen = false;
 const OTHER = /(قانون|تجاري|تسويق|ماركت|احصا|اقتصاد|ايكو|ماكرو)/;
 function use(ex: Exam) { if (ex !== EX) { EX = ex; ALL = ex.parts.flatMap((p) => p.qs); lastPart = -1; } return ex; }
 export function examFor(t: string, now?: Date): Exam | null {
-	const ex = /قانون يجوز ولا لا/.test(t) ? LAW_CAN : /قانون/.test(t) && /انتساب/.test(t) ? LAW_EXT : /قانون/.test(t) && /انتظام/.test(t) ? LAW_REG : /2023/.test(t) ? PROD_C : /(بنك|النظري)/.test(t) ? PROD_T : /متوقع/.test(t) ? PROD_B : /(انتاج|عمليات)/.test(t) ? PROD_A : /محاسب/.test(t) ? ACC_A : null;
+	const ex = /قانون يجوز ولا لا/.test(t) ? LAW_CAN : /قانون/.test(t) && /متوقع/.test(t) ? (/انتساب/.test(t) ? LAW_EXP_EXT : LAW_EXP_REG) : /قانون/.test(t) && /انتساب/.test(t) ? LAW_EXT : /قانون/.test(t) && /انتظام/.test(t) ? LAW_REG : /2023/.test(t) ? PROD_C : /(بنك|النظري)/.test(t) ? PROD_T : /متوقع/.test(t) ? PROD_B : /(انتاج|عمليات)/.test(t) ? PROD_A : /محاسب/.test(t) ? ACC_A : null;
 	if (ex) { chosen = true; return use(ex); }
 	if (OTHER.test(t)) return null;
 	if (chosen) return EX;

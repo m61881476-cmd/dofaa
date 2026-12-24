@@ -88,7 +88,7 @@
 				{@const mine = live ? st.p[q.n] : undefined}
 				{@const has = mine !== undefined}
 				<div class="q" class:ok={has && mine === q.a} class:bad={has && mine !== q.a} class:hide={onlyWrong && (!has || mine === q.a)}>
-					<p class="qt"><span class="n">{q.n}</span>{q.q}{#if live && isVital(ex.id, q.n)}<em class="vital">مهم جدًا</em>{/if}</p>
+					<p class="qt"><span class="n">{q.n}</span>{q.q}{#if live && isVital(ex.id, q.n)}<em class="vital">مهم جدًا</em>{/if}{#if live && q.hot}<em class="vital">احتماله عالي</em>{/if}</p>
 					<div class="opts" class:tf={!q.o}>
 						{#each q.o ?? TF as o, i (i)}
 							<button disabled={!live || has} class:right={has && i === q.a} class:wrong={has && i === mine && i !== q.a} onclick={() => pick(q.n, i)}>
