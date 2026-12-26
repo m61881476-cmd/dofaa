@@ -44,6 +44,7 @@ export const SUBJECTS: Subject[] = [
 	{
 		id: 'mkt', name: 'إدارة التسويق', short: 'التسويق', emoji: '📣', color: '#ff2d55', exam: '2026-12-29T10:00:00+02:00',
 		items: [
+			{ id: 'mkt-mock', kind: 'quiz', title: 'محاكاة امتحان التسويق 2027', note: '50 صح وخطأ + 30 اختيار بتصحيح فوري، ورسم ومقارنة بالإجابة النموذجية', file: 'mkt-2027' },
 			{ id: 'mkt-pdf', kind: 'read', title: 'المراجعة والامتحان المتوقع', note: 'مراجعة مكتوبة', file: 'finals/text/mkt-exam.json' },
 			{ id: 'mkt-exam', kind: 'exam', title: 'الامتحان النهائي التجريبي', note: 'امتحان تفاعلي بشكل الامتحان', file: 'finals/mkt-exam.html' },
 			{ id: 'mkt-try', kind: 'exam', title: 'امتحان تسويق سريع', note: 'امتحان تفاعلي', file: 'finals/mkt.html' }

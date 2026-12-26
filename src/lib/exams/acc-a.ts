@@ -127,5 +127,6 @@ import { LAW_REG } from './law-reg.ts';
 import { LAW_EXT } from './law-ext.ts';
 import { LAW_CAN } from './law-can.ts';
 import { LAW_EXP_REG, LAW_EXP_EXT } from './law-exp.ts';
-export { PROD_A, PROD_B, PROD_C, PROD_T, LAW_REG, LAW_EXT, LAW_CAN, LAW_EXP_REG, LAW_EXP_EXT };
-export const EXAMS: Record<string, Exam> = { 'acc-a': ACC_A, 'prod-a': PROD_A, 'prod-b': PROD_B, 'prod-c': PROD_C, 'prod-t': PROD_T, 'law-reg': LAW_REG, 'law-ext': LAW_EXT, 'law-can': LAW_CAN, 'law-exp-reg': LAW_EXP_REG, 'law-exp-ext': LAW_EXP_EXT };
+import { MKT_2027 } from './mkt-exp.ts';
+export { PROD_A, PROD_B, PROD_C, PROD_T, LAW_REG, LAW_EXT, LAW_CAN, LAW_EXP_REG, LAW_EXP_EXT, MKT_2027 };
+export const EXAMS: Record<string, Exam> = { 'acc-a': ACC_A, 'prod-a': PROD_A, 'prod-b': PROD_B, 'prod-c': PROD_C, 'prod-t': PROD_T, 'law-reg': LAW_REG, 'law-ext': LAW_EXT, 'law-can': LAW_CAN, 'law-exp-reg': LAW_EXP_REG, 'law-exp-ext': LAW_EXP_EXT, 'mkt-2027': MKT_2027 };
