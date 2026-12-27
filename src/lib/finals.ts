@@ -44,11 +44,12 @@ export const SUBJECTS: Subject[] = [
 	{
 		id: 'mkt', name: 'إدارة التسويق', short: 'التسويق', emoji: '📣', color: '#ff2d55', exam: '2026-12-29T10:00:00+02:00',
 		items: [
+			{ id: 'mkt-keys', kind: 'read', title: 'الملخص: مفاتيح التسويق', note: 'لو جت الجملة كذا ← اختار كذا، وكلمات الفخ، والمقالي مرتب بالاحتمال', file: 'finals/text/mkt-keys.json' },
 			{ id: 'mkt-y2022', kind: 'quiz', title: 'امتحان يناير 2022 الحقيقي', note: '50 صح وخطأ + 50 اختيار: حلّه وهيتصحح فورًا مع سبب كل إجابة', file: 'mkt-2022' },
 			{ id: 'mkt-y2023', kind: 'quiz', title: 'امتحان يناير 2023 الحقيقي', note: 'نفس بنك أسئلة 2022 بترتيب تاني وكلمات متقلوبة', file: 'mkt-2023' },
 			{ id: 'mkt-final', kind: 'quiz', title: 'المحاكاة النهائية 2027', note: '100 سؤال بنفس شكل 2022 و2023 بالظبط، من غير مقالي', file: 'mkt-final' },
-			{ id: 'mkt-mock', kind: 'quiz', title: 'محاكاة امتحان التسويق 2027', note: '50 صح وخطأ + 30 اختيار بتصحيح فوري، ورسم ومقارنة بالإجابة النموذجية', file: 'mkt-2027' },
 			{ id: 'mkt-essay', kind: 'essay', title: 'المقالي بالإجابة النموذجية', note: 'الاتصال والبيعي والتسويقي ومراحل التطور ودورة الحياة: اقراه وبعدين سمّعه لسَنَد', file: 'mkt' },
+			{ id: 'mkt-mock', kind: 'quiz', title: 'محاكاة امتحان التسويق 2027', note: '50 صح وخطأ + 30 اختيار بتصحيح فوري، ورسم ومقارنة بالإجابة النموذجية', file: 'mkt-2027' },
 			{ id: 'mkt-pdf', kind: 'read', title: 'المراجعة والامتحان المتوقع', note: 'مراجعة مكتوبة', file: 'finals/text/mkt-exam.json' },
 			{ id: 'mkt-exam', kind: 'exam', title: 'الامتحان النهائي التجريبي', note: 'امتحان تفاعلي بشكل الامتحان', file: 'finals/mkt-exam.html' },
 			{ id: 'mkt-try', kind: 'exam', title: 'امتحان تسويق سريع', note: 'امتحان تفاعلي', file: 'finals/mkt.html' }
