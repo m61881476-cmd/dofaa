@@ -132,5 +132,5 @@ function reciteGrade(t: string): Reply | null {
 		return { who: 'sanad', text: `${head}\n\n${say(r)}`, follow: ['مش فاكر', 'كفاية كده'] };
 	}
 	rec = null;
-	return { who: 'sanad', text: `${head}\n\nكده سمّعت المقالي كله من أوله لآخره ✓`, then: { who: 'wanas', text: 'شفت؟ السؤال ده بقى في جيبك 🔥', follow: ['صح وخطأ س2', 'سمّعلي المقالي'] } };
+	return { who: 'sanad', text: `${head}\n\nكده سمّعت المقالي كله من أوله لآخره ✓`, then: { who: 'wanas', text: 'شفت؟ السؤال ده بقى في جيبك 🔥', follow: r.e.id === 'prod' ? ['صح وخطأ س2', 'سمّعلي المقالي'] : ['امتحنّي', 'سمّعلي المقالي'] } };
 }

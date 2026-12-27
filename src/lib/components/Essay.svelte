@@ -89,7 +89,7 @@
 			<div class="end pop"><Character who="wanas" size={64} mood="happy" /><b>{n} من {all}</b><p>{n / all >= 0.8 ? 'السؤال ده بقى في جيبك 🔥' : n / all >= 0.5 ? 'حلو 👏 بص على اللي ناقص وسمّعه مرة كمان.' : 'بداية كويسة 🤍 ارجع لـ«خبّي» مرة وتعالى سمّع تاني.'}</p></div>
 		{/if}
 		{#if mode !== 'say'}<button class="next" onclick={() => set(mode === 'read' ? 'hide' : 'say')}>{mode === 'read' ? 'قريته، خبّي الكلام المهم' : 'جاهز أسمّع'}</button>
-		{:else if finished}<button class="next" onclick={() => { onclose(); app.openItem = 'prod-theory'; }}>اللي بعده: السؤال التاني</button>{/if}
+		{:else if finished}<button class="next" onclick={() => { onclose(); app.openItem = e.id === 'prod' ? 'prod-theory' : `${e.id}-mock`; }}>{e.id === 'prod' ? 'اللي بعده: السؤال التاني' : 'اللي بعده: المحاكاة'}</button>{/if}
 		<button class="wa" onclick={() => shareWa('essay', app.track, now())}>💬 ابعت الإجابة على واتساب</button>
 	</article>
 </div>
