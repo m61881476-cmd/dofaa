@@ -343,7 +343,7 @@ const RULES: Rule[] = [
 		const qx = quiz && EXAMS[quiz.file], qn = qx ? qx.parts.filter((p) => !p.extra).reduce((a, p) => a + p.qs.length, 0) : 0;
 		const has = s && s.items.find((i) => i.kind === 'exam');
 		const open = quiz ?? has ?? s?.items[0];
-		return { who: 'wanas', text: quiz ? `يلا بينا 🎯 <b>${quiz.title}</b>\n${qn} ${qx?.essayFirst ? 'عبارة' : 'سؤال'} بتصحيح فوري، والمقالي إجابته بتظهر لما تدوس. حلّه وتعالى قولّي جبت كام!` : s ? (has ? `يلا بينا 🎯 فيه <b>امتحان ${s.short}</b> تفاعلي بشكل الامتحان بالظبط. حلّه وتعالى قولّي جبت كام!` : `${s.short} عليها مراجعة فيها الامتحان المتوقع 🎯 حلّه في ورقة وصحّح نفسك.`) : 'افتح المراجعات واختار أي امتحان 🎯',
+		return { who: 'wanas', text: quiz ? `يلا بينا 🎯 <b>${quiz.title}</b>\n${qn} ${qx?.essayFirst ? 'عبارة' : 'سؤال'} بتصحيح فوري${qx?.noEssay ? '' : '، والمقالي إجابته بتظهر لما تدوس'}. حلّه وتعالى قولّي جبت كام!` : s ? (has ? `يلا بينا 🎯 فيه <b>امتحان ${s.short}</b> تفاعلي بشكل الامتحان بالظبط. حلّه وتعالى قولّي جبت كام!` : `${s.short} عليها مراجعة فيها الامتحان المتوقع 🎯 حلّه في ورقة وصحّح نفسك.`) : 'افتح المراجعات واختار أي امتحان 🎯',
 			think: [{ t: 'بدوّر على امتحان حلو', logs: s ? [s.short] : [] }, { t: 'بجهّزلك', logs: [] }],
 			reaction: { who: 'wanas', emoji: '🎯' }, actions: [open ? { to: `item:${open.id}`, label: '🎯 افتح الامتحان' } : { to: 'study', label: '🎯 افتح الامتحان' }],
 			then: quiz ? { who: 'sanad', text: 'ولو غلطت في أي سؤال، قولّي رقمه وأنا أشرحهولك خطوة خطوة 🧑‍🏫', follow: [15, 24, 35].map((n) => `اشرحلي ${s!.id === 'law' ? 'حل ' : ''}سؤال ${n}${s!.id === 'law' && qx?.tag ? ' ' + qx.tag : ''}`) } : undefined };
