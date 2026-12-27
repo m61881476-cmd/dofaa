@@ -14,6 +14,10 @@ describe('chat', () => {
 		expect(reply('عايز أسجّل المحاضرة').who).toBe('sanad');
 		expect(reply('السلام عليكم', 'علي').text).toContain('علي');
 	});
+	it('opens the written marketing summary', () => {
+		expect(reply('ملخص التسويق').actions?.[0]?.to).toBe('item:mkt-keys');
+		expect(reply('عايز ملخص القانون').actions?.[0]?.to).not.toBe('item:mkt-keys');
+	});
 	it('has a fallback without reaction', () => {
 		expect(reply('xyz').reaction).toBeUndefined();
 	});
