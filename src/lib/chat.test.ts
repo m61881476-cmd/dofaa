@@ -18,6 +18,11 @@ describe('chat', () => {
 		expect(reply('ملخص التسويق').actions?.[0]?.to).toBe('item:mkt-keys');
 		expect(reply('عايز ملخص القانون').actions?.[0]?.to).not.toBe('item:mkt-keys');
 	});
+	it('opens the new marketing exams', () => {
+		expect(reply('الامتحان المتوقع في التسويق').actions?.[0]?.to).toBe('item:mkt-exp100');
+		expect(reply('بنك أسئلة التسويق').actions?.[1]?.to).toBe('item:mkt-bank100');
+		expect(reply('امتحان متوقع محاسبة').actions?.[0]?.to).not.toBe('item:mkt-exp100');
+	});
 	it('has a fallback without reaction', () => {
 		expect(reply('xyz').reaction).toBeUndefined();
 	});
