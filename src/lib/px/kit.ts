@@ -10,7 +10,12 @@ export type S = (k: number, x: number, y: number, w?: number, h?: number) => voi
 export type OLD = 'tea' | 'read' | 'sleep' | 'kitchen' | 'adventure' | 'wave' | 'disco' | 'suit' | 'ball' | 'focus' | 'hoodie' | 'wallet' | 'sky' | 'blossom' | 'wizard' | 'nap' | 'coffee' | 'clue' | 'rocket' | 'laptop' | 'snow';
 export type SceneId = OLD
 	| 'tree' | 'onsen' | 'music' | 'walk' | 'home' | 'cook' | 'gym' | 'ramen' | 'icecream' | 'cat' | 'pillow' | 'flag';
-export type Scene = { base: number[]; ink: number[]; bg: (s: S) => void; fx?: (s: S, t: number, r: R) => void; cast: (r: R, t: number) => void };
+/** cam: لقطة قريبة (زووم ×2) حوالين النقطة دي، وnull = اللقطة الواسعة. shade: سواد الانتقال بين اللقطات 0..1.
+    light: نور دافي [x, y, نص القطر، لون] بكسل الشخصيات */
+export type Shot = { x: number; y: number } | null;
+export type Scene = { base: number[]; ink: number[]; bg: (s: S) => void; fx?: (s: S, t: number, r: R) => void; cast: (r: R, t: number) => void; cam?: (t: number) => Shot; shade?: (t: number) => number; light?: [number, number, number, string] };
+/** ضلمة قصيرة حوالين كل قطع في اللقطات (cuts بالثواني جوه اللفة اللي طولها len) */
+export const dips = (t: number, len: number, cuts: number[], d = 0.28) => { const T = t % len; let k = 0; for (const c of [0, ...cuts, len]) k = Math.max(k, 1 - Math.abs(T - c) / d); return Math.max(0, k); };
 export const bob = (t: number, k = 1, a = 1) => Math.round(Math.sin(t * 2.4 * k) * a * 0.6);
 export const shelf = (s: S, x: number, y: number, w: number, rows: number, seed: number) => {
 	for (let i = 0; i <= rows; i++) s(0.3, x, y + i * 18, w, 2);

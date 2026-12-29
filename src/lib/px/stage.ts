@@ -305,10 +305,19 @@ export class Stage {
 		if (this.id !== id) { this.id = id; const b = this.bg.getContext('2d')!; b.fillStyle = col(0); b.fillRect(0, 0, BW, BH); sc.bg(s(b)); }
 		const f = this.fg.getContext('2d')!, x = this.fx.getContext('2d')!; f.clearRect(0, 0, W, H); x.drawImage(this.bg, 0, 0);
 		const r = pen(f); sc.fx?.(s(x), t, r); sc.cast(r, t);
+		const E = this.el.width, F = this.el.height, cm = this.calm ? null : sc.cam?.(t) ?? null;
+		/* لقطة قريبة: بنقص ربع الصورة ونكبّره ×2 بالظبط عشان البكسل يفضل نضيف */
+		const sx = cm ? Math.max(0, Math.min(W / 2, Math.round(cm.x - W / 4))) : 0, sy = cm ? Math.max(0, Math.min(H / 2, Math.round(cm.y - H / 4))) : 0, z = cm ? 2 : 1;
 		g.imageSmoothingEnabled = false; g.globalCompositeOperation = 'source-over';
-		g.clearRect(0, 0, this.el.width, this.el.height); g.drawImage(this.fx, 0, 0, this.el.width, this.el.height);
-		g.globalCompositeOperation = 'destination-in'; g.fillStyle = g.createPattern(this.mask, 'repeat')!; g.fillRect(0, 0, this.el.width, this.el.height);
-		g.globalCompositeOperation = 'destination-over'; g.fillStyle = mix(sc.base, [0, 0, 0], 0.35); g.fillRect(0, 0, this.el.width, this.el.height);
-		g.globalCompositeOperation = 'source-over'; g.drawImage(this.fg, 0, 0, this.el.width, this.el.height);
+		g.clearRect(0, 0, E, F); g.drawImage(this.fx, sx * 2, sy * 2, BW / z, BH / z, 0, 0, E, F);
+		g.globalCompositeOperation = 'destination-in'; g.fillStyle = g.createPattern(this.mask, 'repeat')!; g.fillRect(0, 0, E, F);
+		g.globalCompositeOperation = 'destination-over'; g.fillStyle = mix(sc.base, [0, 0, 0], 0.35); g.fillRect(0, 0, E, F);
+		g.globalCompositeOperation = 'source-over'; g.drawImage(this.fg, sx, sy, W / z, H / z, 0, 0, E, F);
+		/* نور دافي، وتعتيم حوالين الكادر زي الفيلم */
+		if (sc.light) { const [lx, ly, lr, lc] = sc.light, X = ((lx - sx) * z * E) / W, Y = ((ly - sy) * z * F) / H, L = g.createRadialGradient(X, Y, 0, X, Y, (lr * z * E) / W); L.addColorStop(0, lc); L.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'screen'; g.fillStyle = L; g.fillRect(0, 0, E, F); g.globalCompositeOperation = 'source-over'; }
+		const V = g.createRadialGradient(E / 2, F * 0.55, F * 0.45, E / 2, F * 0.55, E * 0.62); V.addColorStop(0, 'rgba(0,0,0,0)'); V.addColorStop(1, 'rgba(0,0,0,0.5)'); g.fillStyle = V; g.fillRect(0, 0, E, F);
+		const k = this.calm ? 0 : sc.shade?.(t) ?? 0; if (k > 0) { g.fillStyle = `rgba(0,0,0,${Math.min(1, k)})`; g.fillRect(0, 0, E, F); }
 	}
+	/** حركة أقل: من غير زووم ولا ضلمة */
+	calm = typeof matchMedia === 'function' && (matchMedia('(prefers-reduced-motion: reduce)').matches || !!document.documentElement.dataset.calm);
 }

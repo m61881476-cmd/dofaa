@@ -48,3 +48,7 @@ it('القهوة والصبح: ستيكر القهوة والجرنال', () => 
 	for (const t of ['صباح الخير', 'عايز قهوة', 'هعمل نسكافيه']) expect(reply(t, 'محمد').sticker).toBe('news');
 	expect(reply('السلام عليكم', 'محمد').sticker).toBeUndefined();
 });
+it('ستيكرات الشيبي بتيجي في وقتها', () => {
+	const want: [string, string][] = [['شكرا يا سند', 'hug'], ['هههه', 'five'], ['انا تعبان', 'comfort'], ['حمسني', 'wow'], ['ذاكرت الفصل', 'pat'], ['انا نعسان', 'sleepy'], ['الدنيا بتمطر', 'rain'], ['عطشان', 'boba'], ['يلا نذاكر', 'study']];
+	for (const [t, s] of want) expect(reply(t, 'محمد').sticker, t).toBe(s);
+});
