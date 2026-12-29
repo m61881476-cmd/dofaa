@@ -5,7 +5,6 @@
 	import { parts } from '#lib/chat.ts';
 	import { load, save } from '#lib/store.ts';
 	import { xp } from '#lib/xp.svelte.ts';
-	import Character from './Character.svelte';
 	import { untrack } from 'svelte';
 	import Sticker from './Sticker.svelte';
 	import { slip, silly, fixed, isVital, REACT, type React } from '#lib/slip.ts';
@@ -101,7 +100,7 @@
 							<p class="why good">✓ صح! {@render rich(q.why)}</p>
 						{:else}
 							<div class="fix">
-								{#if react[q.n]}<div class="re {react[q.n]}"><Sticker id={react[q.n]} size={112} /><span><b>{REACT[react[q.n]].b}</b>{REACT[react[q.n]].s}{#if react[q.n] === 'cat'}{silly(ex.id, q.n, st.p[q.n])}{/if}</span></div>{/if}
+								{#if react[q.n]}<div class="re {react[q.n]}"><Sticker id={react[q.n] === 'cat' ? 'banana' : react[q.n]} size={112} /><span><b>{REACT[react[q.n]].b}</b>{REACT[react[q.n]].s}{#if react[q.n] === 'cat'}{silly(ex.id, q.n, st.p[q.n])}{/if}</span></div>{/if}
 								<p><b>✗ إجابتك:</b> {lab(q, mine)}</p>
 								<p><b>✓ الصح:</b> {lab(q, q.a)}</p>
 								<p class="how"><b>ليه؟</b> {@render rich(q.why)}</p>
@@ -122,7 +121,7 @@
 		{#if onlyWrong}<div class="re"><Sticker id="clue" size={112} /><span><b>المحققين وصلوا</b>هنمسك كل غلطة لوحدها. اطلع فوق وابدأ بالأولى.</span></div>{/if}
 		{#if done}
 			<div class="score pop">
-				{#if score / max >= 0.9}<Sticker id="apple" size={132} /><p class="ap">كسبت التفاحة الدهبي</p>{:else}<Character who="wanas" size={64} mood="happy" />{/if}
+				{#if score / max >= 0.9}<Sticker id="apple" size={132} /><p class="ap">كسبت التفاحة الدهبي</p>{:else}<Sticker id="flag" size={112} /><p class="ap">وصلت لخط النهاية</p>{/if}
 				<b>{score}<small>/{max}</small></b>
 				<p>{msg(score / max)}</p>
 				<div class="bars">

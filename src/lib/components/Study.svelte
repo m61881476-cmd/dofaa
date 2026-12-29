@@ -1,6 +1,7 @@
 <!-- المذاكرة: العد التنازلي لأقرب امتحان، والمراجعات النهائية لكل مادة (منسوخة من مذاكِر زي ما هي)، وآخر الأخبار -->
 <script lang="ts">
 	import Character from './Character.svelte';
+	import Sticker from './Sticker.svelte';
 	import Viewer from './Viewer.svelte';
 	import Reader from './Reader.svelte';
 	import Quiz from './Quiz.svelte';
@@ -67,6 +68,7 @@
 					<b>{next.emoji} {next.name}</b>
 					<span class="when">{whenText(left)}</span>
 				</div>
+				<span class="pw"><Sticker id="watch" size={58} /></span>
 			</div>
 			<div class="clock" dir="ltr" aria-label="الوقت الفاضل">
 				<span><b>{dd}</b><i>يوم</i></span><em>:</em>
@@ -166,6 +168,7 @@
 	.who { width: 64px; height: 64px; border-radius: 18px; background: var(--bg); display: grid; place-items: end center; overflow: hidden; flex: none; box-shadow: 0 0 0 0.5px var(--sep); }
 	.h-top small { display: block; color: var(--fg2); font-size: 13px; }
 	.h-top b { display: block; font-size: 19px; }
+	.pw { margin-inline-start: auto; align-self: center; }
 	.when { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 99px; background: var(--c); color: #fff; font-size: 13px; font-weight: 600; }
 	.clock { display: flex; justify-content: center; align-items: flex-start; gap: 6px; margin: 16px 0 8px; }
 	.clock span { display: grid; justify-items: center; min-width: 58px; padding: 8px 4px; border-radius: 14px; background: var(--bg); box-shadow: 0 0 0 0.5px var(--sep); }

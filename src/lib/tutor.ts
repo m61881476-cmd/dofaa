@@ -96,7 +96,7 @@ export function grade(t: string): Reply | null {
 	const re = i === q.a ? (fixed(EX.id, q.n), null) : i < 0 ? null : slip(EX.id, q.n, i);
 	if (i === q.a) return { who: 'sanad', text: `صح ✓ برافو! الإجابة <b>${ansText(q)}</b>.\n${q.why}`, then: { who: 'wanas', text: ['جامد 🔥 نكمّل؟', 'إيوه كده 😎 اللي بعده؟', 'شاطر 🤍 يلا التالي؟'][q.n % 3], ...more } };
 	const said = i < 0 ? '' : `إنت قلت ${q.o ? `(${L[i]}) ${q.o[i]}` : tf()[i]}، `;
-	return { who: 'sanad', sticker: re ?? undefined, text: `${i < 0 ? 'ولا يهمك 🤍 ' : re ? `<b>${REACT[re].b}</b> ` : 'قربت 😅 '}${said}${re === 'cat' ? `\n<b>غبي ليه؟</b> ${silly(EX.id, q.n, i)}\n` : ''}والصح <b>${ansText(q)}</b>.\nتعالى نمشيها خطوة خطوة:\n${how}\n\nفهمتها؟ تحب نكمّل بسؤال ${next}؟`, ...more };
+	return { who: 'sanad', sticker: re === 'cat' ? 'banana' : re ?? undefined, text: `${i < 0 ? 'ولا يهمك 🤍 ' : re ? `<b>${REACT[re].b}</b> ` : 'قربت 😅 '}${said}${re === 'cat' ? `\n<b>غبي ليه؟</b> ${silly(EX.id, q.n, i)}\n` : ''}والصح <b>${ansText(q)}</b>.\nتعالى نمشيها خطوة خطوة:\n${how}\n\nفهمتها؟ تحب نكمّل بسؤال ${next}؟`, ...more };
 }
 
 /** مش فاهم الرد وإحنا مستنيين إجابة: نفكّره بشكل الإجابة */

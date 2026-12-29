@@ -18,7 +18,7 @@ describe('المشهد المناسب في وقته', () => {
 	});
 	it('كل مشهد مرسوم بييجي فعلًا', () => {
 		const got = new Set<string>(['clue', 'wallet']);
-		for (let d = 20; d < 32; d++) for (let h = 0; h < 24; h++) for (const c of [{}, { first: true }, { gap: 2 }, { prep: true }]) got.add(sceneFor(new Date(2026, 11, d, h), c));
+		for (const m of [11, 13, 18]) for (let d = 1; d < 32; d++) for (let h = 0; h < 24; h++) for (const c of [{}, { first: true }, { gap: 2 }, { prep: true }]) got.add(sceneFor(new Date(2026, m, d, h), c));
 		expect([...got].sort()).toEqual(Object.keys(LINES).sort());
 	});
 });

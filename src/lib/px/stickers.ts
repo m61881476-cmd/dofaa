@@ -1,11 +1,11 @@
 /* ستيكرز دُفعة: بكسل مرسوم بالكود وحواليه حد أبيض زي الستيكر الحقيقي. 52×52، وكل حاجة دالة في الوقت t. */
 import { at, bubble, lens, pen, sanad, wanas, type R } from './family.ts';
 
-export type StickerId = 'cat' | 'pow' | 'fire' | 'heart' | 'tea' | 'cash' | 'apple' | 'clue';
+export type StickerId = 'cat' | 'pow' | 'fire' | 'heart' | 'tea' | 'cash' | 'apple' | 'clue' | 'news' | 'watch' | 'flag' | 'banana';
 /** القطة صورة جاهزة (static/img/laugh.webp)، والباقي مرسوم بالكود */
 export type Drawn = Exclude<StickerId, 'cat'>;
 export const N = 52;
-export const STICKER: Record<StickerId, string> = { cat: 'قطة بتضحك', pow: 'POW! خد بالك', fire: 'سَنَد وسط النار', heart: 'وَنَس بتعمل قلب', tea: 'كوباية شاي سخنة', cash: 'فلوس بجناحات', apple: 'التفاحة الدهبي', clue: 'سَنَد ووَنَس بالعدسة' };
+export const STICKER: Record<StickerId, string> = { cat: 'قطة بتضحك', pow: 'POW! خد بالك', fire: 'سَنَد وسط النار', heart: 'وَنَس بتعمل قلب', tea: 'كوباية شاي سخنة', cash: 'فلوس بجناحات', apple: 'التفاحة الدهبي', clue: 'سَنَد ووَنَس بالعدسة', news: 'قهوة وجرنال الصبح', watch: 'ساعة جيب شغالة', flag: 'سَنَد ووَنَس ماسكين علم النهاية', banana: 'سَنَد ووَنَس لابسين موزة' };
 const INK = '#1b1418';
 const rnd = (n: number) => { const s = Math.sin(n * 57.3 + 9.1) * 43758.5; return s - Math.floor(s); };
 const disc = (r: R, c: string, cx: number, cy: number, a: number, b = a) => { for (let y = -b; y <= b; y++) { const w = Math.round(a * Math.sqrt(1 - (y / b) ** 2)); if (w) r(c, cx - w, cy + y, w * 2, 1); } };
@@ -62,6 +62,48 @@ const ART: Record<Drawn, (r: R, t: number) => void> = {
 		const p = (t * 0.6) % 1; for (let i = 0; i < 9; i++) q('#fff6cf', 8 + p * 34 + i * 0.4, 20 + i * 2, p < 0.7 ? 1 : 0, 2); for (const [i, [x, y]] of [[7, 9], [43, 12], [45, 40]].entries()) if (Math.sin(t * 4 + i * 2) > 0) { r('#ffd45e', x, y - 2, 1, 5); r('#ffd45e', x - 2, y, 5); }
 	},
 	/* مراجعة الغلطات: محققين متطقمين */
+	/* قهوة الصبح والجرنال على ترابيزة خشب */
+	news(r, t) {
+		for (let y = 36; y < 50; y++) r(y < 38 ? '#b07a4c' : y % 4 ? '#8a5b3c' : '#7a4c30', 1, y, 50, 1);
+		const f = Math.round(Math.sin(t * 1.5));
+		for (let y = 0; y < 20; y++) r(y < 2 ? '#d9d2c2' : '#f1ece0', 3 + Math.round(y * 0.15), 18 + y, 26, 1);
+		r(INK, 6, 21, 15, 3); r('#f1ece0', 7, 22, 2, 1); r('#f1ece0', 11, 22, 2, 1); r('#f1ece0', 16, 22, 2, 1);
+		for (let i = 0; i < 4; i++) r('#9a948a', 7 + Math.round(i * 0.15), 27 + i * 2, 10, 1); r('#c9c2b4', 20, 27, 7, 6); r('#7a7468', 21, 28, 5, 1);
+		for (let i = 0; i < 3; i++) r('#9a948a', 20 + Math.round(i * 0.2), 35 + i * 2 - 1, 7, 1);
+		r('#d9d2c2', 14 + f, 16, 16, 3); r('#f1ece0', 15 + f, 16, 14, 1); // طرف الجرنال بيرفرف
+		r('#e8e2d6', 30, 42, 18, 3); r('#cfc7b8', 31, 44, 16, 1);
+		r('#f4f1ea', 32, 28, 13, 14); r('#d9d2c2', 32, 40, 13, 2); r('#f4f1ea', 44, 31, 4, 2); r('#f4f1ea', 46, 33, 2, 4); r('#f4f1ea', 44, 36, 4, 2);
+		r('#6b3d22', 33, 28, 11, 2); r('#c9905f', 35, 28, 7, 1); r('#e7c995', 37, 28, 3, 1);
+		for (let i = 0; i < 3; i++) { const p = (t * 0.7 + i / 3) % 1; r(`rgba(255,255,255,${0.9 - p})`, 35 + i * 3 + Math.round(Math.sin(p * 7 + i) * 2), 24 - p * 18, 2, 3); }
+	},
+	/* ساعة جيب، العقرب بيلف والسلسلة بتتهز */
+	watch(r, t) {
+		const sw = Math.sin(t * 2.4) * 0.12, cx = 26 + Math.round(Math.sin(sw) * 6), cy = 30;
+		for (let i = 0; i < 9; i++) { const k = i / 9; r(i % 2 ? '#b8862c' : '#e8bd52', 26 + Math.round((cx - 26) * k), 3 + Math.round(9 * k), 2, 2); }
+		r('#b8862c', cx - 3, 10, 6, 4); r('#e8bd52', cx - 2, 10, 4, 1); r('#e8bd52', cx - 2, 14, 4, 3);
+		disc(r, '#8a6420', cx, cy, 16); disc(r, '#e8bd52', cx, cy, 15); disc(r, '#b8862c', cx, cy, 13); disc(r, '#fbf6ea', cx, cy, 12); disc(r, '#efe6d2', cx + 2, cy + 2, 10);
+		for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, d = i % 3 ? 10 : 9; r(INK, cx + Math.round(Math.sin(a) * d), cy - Math.round(Math.cos(a) * d), i % 3 ? 1 : 2, i % 3 ? 1 : 2); }
+		const hand = (a: number, L: number, c: string, w: number) => { for (let d = 0; d <= L; d++) r(c, cx + Math.round(Math.sin(a) * d), cy - Math.round(Math.cos(a) * d), w, w); };
+		hand(t * 0.15, 5, INK, 2); hand(t * 1.2, 8, INK, 1); hand(Math.floor(t * 2) * (Math.PI / 30) * 4, 9, '#d9252f', 1);
+		r('#d9252f', cx, cy, 2, 2); r('#fff', cx - 8, cy - 9, 3, 2); r('#fff', cx - 10, cy - 7, 2, 2);
+	},
+	/* علم النهاية: سَنَد ووَنَس ماسكينه سوا ومبسوطين */
+	flag(r, t) {
+		const h = (k: number) => Math.abs(Math.round(Math.sin(t * 4 + k) * 1.5));
+		r('#8d8a99', 25, 2, 2, 30); r('#ffd45e', 24, 1, 4, 2);
+		for (let y = 0; y < 12; y++) for (let x = 0; x < 20; x++) { const w = Math.round(Math.sin(x * 0.4 - t * 6) * 1.5 * (x / 20)); r(((x >> 2) + (y >> 2)) % 2 ? '#f4f1ea' : INK, 27 + x, 3 + y + w); }
+		sanad(at(r, 2, 20 - h(0)), { eyes: 'joy', l: 'down', r: 'up' });
+		wanas(at(r, 26, 20 - h(1.4)), { eyes: 'happy', mouth: 'open', l: 'up', r: 'up' });
+		for (let i = 0; i < 6; i++) { const p = (t * 0.5 + rnd(i)) % 1; r(['#ffd45e', '#ff8fa8', '#7fd6ff'][i % 3], 4 + rnd(i + 3) * 44, p * 24, 2, 1); }
+	},
+	/* بدلة الموزة: لما تغلط في حاجة سهلة */
+	banana(r, t) {
+		const k = Math.sin(t * 5), h = Math.round(Math.abs(k));
+		sanad(at(r, 0, 19 - h), { fit: 'banana', eyes: 'happy', l: 'down', r: k > 0 ? 'up' : 'out' });
+		wanas(at(r, 25, 19 - (1 - h)), { fit: 'banana', eyes: 'joy', mouth: 'open', l: k > 0 ? 'out' : 'up', r: 'down' });
+		const p = (t * 0.8) % 1; if (p < 0.7) { r('#f6d34a', 20 + p * 10, 48 - Math.sin(p * 4.4) * 10, 6, 2); r('#a86a24', 25 + p * 10, 47 - Math.sin(p * 4.4) * 10, 1, 1); }
+		for (const [i, x] of [[0, 3], [1, 46]]) if (Math.sin(t * 6 + i * 3) > 0.2) { r(INK, x, 8, 1, 4); r(INK, x - 1, 13, 3, 1); }
+	},
 	clue(r, t) { const x = Math.round(Math.sin(t * 2) * 1.5); wanas(at(r, 24, 17), { wear: ['deer'], eyes: 'wink' }); sanad(at(r, 2, 17), { wear: ['deer'], eyes: 'open', mouth: 'smirk', r: 'front' }); lens(r, 21 + x, 33); }
 };
 

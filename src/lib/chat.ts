@@ -364,6 +364,8 @@ const RULES: Rule[] = [
 		return { weak: !!s, who: 'sanad', text: s ? `مراجعة ${s.short} النهائية جاهزة 📚 فيها <b>${s.items.length} ${s.items.length > 2 ? 'حاجات' : 'حاجة'}</b>، امشي عليها بالترتيب وعلّم ✓ على اللي تخلصه.` : 'المراجعات النهائية لكل المواد جاهزة 📚 ابدأ بأقرب امتحان.',
 			reaction: { who: 'sanad', emoji: '📚' }, actions: [studyBtn(s)], follow: s ? relate(s, '') : start().slice(0, 3) };
 	} },
+	{ re: /(قهو|نسكافيه|كافيه|coffee)/, r: (c) => ({ who: 'sanad', sticker: 'news', text: `قهوة وجرنال وملخص${nm(c)} ☕ اشرب براحتك، وبعدها موضوع واحد بس. نبدأ بإيه؟`, follow: start().slice(0, 3) }) },
+	{ re: /(صباح)/, r: (c) => ({ who: 'sanad', sticker: 'news', text: `صباح الفل${nm(c)} ☕ القهوة جاهزة، وإنت؟ ناوي تذاكر إيه النهارده؟`, reaction: { who: 'sanad', emoji: '☀️' }, follow: start().slice(0, 3) }) },
 	{ re: /(السلام|سلام عليكم|اهلا|ازيك|هاي|hi|hello|صباح|مساء)/, r: (c) => ({ who: 'sanad', text: `أهلًا بيك${nm(c)} 🙌 عامل إيه؟ ناوي تذاكر إيه النهارده؟`, reaction: { who: 'sanad', emoji: '👋' }, follow: start().slice(0, 3) }) }
 ];
 

@@ -44,3 +44,7 @@ describe('names', () => {
 		expect(firstName(' فاطمة الزهراء ')).toBe('فاطمة');
 	});
 });
+it('القهوة والصبح: ستيكر القهوة والجرنال', () => {
+	for (const t of ['صباح الخير', 'عايز قهوة', 'هعمل نسكافيه']) expect(reply(t, 'محمد').sticker).toBe('news');
+	expect(reply('السلام عليكم', 'محمد').sticker).toBeUndefined();
+});

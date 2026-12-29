@@ -64,5 +64,5 @@ export function fixed(ex: string, n: number) { const all = load<Record<string, n
 export const REACT: Record<React, { b: string; s: string }> = {
 	fire: { b: 'تاني مرة في نفس الحتة!', s: 'سَنَد ولّع 🔥 نطفّيها سوا: اقرا السبب ده براحة وقوله بصوتك.' },
 	pow: { b: 'دي مينفعش تتنسي', s: 'معلومة مهمة جدًا. احفظها قبل ما تكمّل.' },
-	cat: { b: 'الاختيار ده غبي 😹', s: '' }
+	cat: { b: 'اتزحلقت على قشرة موز 🍌', s: 'سهلة، بس فاتت منك. ' }
 };
