@@ -1,7 +1,7 @@
 /* المراجعات النهائية من مذاكِر: كلام ملفات الـ PDF بيتعرض جوه التطبيق بخط الآيفون (scripts/pdf2text.py)، والامتحانات التفاعلية زي ما هي.
    ومواعيد الامتحانات من جدول الفاينل الرسمي (الفرقة التانية، انتظام وانتساب، من 10 لـ 12 الضهر). */
 
-export type Kind = 'read' | 'exam' | 'paper' | 'quiz' | 'essay' | 'court';
+export type Kind = 'read' | 'exam' | 'paper' | 'quiz' | 'essay' | 'court' | 'cards';
 /** track: لشعبة واحدة بس. الانتساب بيظهر للانتساب بس، والانتظام لأي حد مش انتساب */
 export type Item = { id: string; kind: Kind; title: string; note: string; file: string; track?: 'reg' | 'ext' };
 export type Subject = { id: string; name: string; short: string; emoji: string; color: string; exam: string; items: Item[] };
@@ -60,6 +60,7 @@ export const SUBJECTS: Subject[] = [
 		]
 	},
 	{ id: 'stat', name: 'مبادئ الإحصاء', short: 'الإحصاء', emoji: '📊', color: '#5ac8fa', exam: '2027-01-02T10:00:00+02:00', items: [
+			{ id: 'stat-laws', kind: 'cards', title: 'ورقة القوانين (برشام)', note: 'دوس على اسم القانون يتقلب ويوريك القانون · انتظام وانتساب', file: 'finals/text/stat-laws.json' },
 			{ id: 'stat-reg-plan', kind: 'read', title: '🗓️ خطة الإحصاء · انتظام', note: 'للانتظام بس: يوم بيوم لحد السبت + تقسيم وقت اللجنة', file: 'finals/text/stat-reg-plan.json', track: 'reg' },
 			{ id: 'stat-reg-theory', kind: 'read', title: '📖 النظري والمقالي المتوقع · انتظام', note: 'للانتظام بس: نظام الامتحان كامل + ملخص الفصل الأول + المقالي المتوقع كله بالإجابة النموذجية', file: 'finals/text/stat-reg-theory.json', track: 'reg' },
 			{ id: 'stat-reg-laws', kind: 'read', title: '📐 كل القوانين بمثال محلول · انتظام', note: 'للانتظام بس: 27 فكرة، كل واحدة بالقانون ومثال وحل خطوة بخطوة والفخ', file: 'finals/text/stat-reg-laws.json', track: 'reg' },

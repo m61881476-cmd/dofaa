@@ -9,6 +9,7 @@
 	import Essay from './Essay.svelte';
 	import Plan from './Plan.svelte';
 	import Court from './Court.svelte';
+	import Flip from './Flip.svelte';
 	import { now as clock, nowMs } from '#lib/clock.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { asset } from '$app/paths';
@@ -49,7 +50,7 @@
 	}
 	/* «افتحه» من شيت الجديد بيفتح الحاجة على طول */
 	$effect(() => { const id = app.openItem; if (!id) return; app.openItem = ''; const f = findItem(id); if (f) go(f.s, f.i); });
-	const ICON: Record<Item['kind'], string> = { read: '📖', exam: '🎯', paper: '📝', quiz: '✅', essay: '✍️', court: '⚖️' };
+	const ICON: Record<Item['kind'], string> = { read: '📖', exam: '🎯', paper: '📝', quiz: '✅', essay: '✍️', court: '⚖️', cards: '🃏' };
 	/* مشوار الفاينل: المواد اللي امتحانها خلص (بعد الساعة 12) بتتشطب */
 	const over = (s: Subject) => new Date(s.exam).getTime() + 2 * 3600_000 <= now;
 	const doneN = $derived(SUBJECTS.filter(over).length);
@@ -153,6 +154,7 @@
 {#if view?.i.kind === 'court'}<Court start={view.i.id === 'law-2026' ? 'y26' : 'plan'} onclose={() => (view = null)} onopen={(id) => { const f = findItem(id); if (f) { view = null; setTimeout(() => go(f.s, f.i), 60); } }} />
 {:else if view?.i.kind === 'essay'}<Essay item={view.i} subject={view.s} onclose={() => (view = null)} />
 {:else if view && (view.i.kind === 'paper' || view.i.kind === 'quiz')}<Quiz item={view.i} subject={view.s} onclose={() => (view = null)} />
+{:else if view?.i.kind === 'cards'}<Flip item={view.i} subject={view.s} onclose={() => (view = null)} />
 {:else if view?.i.kind === 'read'}<Reader item={view.i} subject={view.s} onclose={() => (view = null)} />
 {:else if view}<Viewer item={view.i} subject={view.s} onclose={() => (view = null)} />{/if}
 
