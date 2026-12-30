@@ -22,6 +22,8 @@ describe('chat', () => {
 		expect(reply('الامتحان المتوقع في التسويق').actions?.[0]?.to).toBe('item:mkt-exp100');
 		expect(reply('بنك أسئلة التسويق').actions?.[1]?.to).toBe('item:mkt-bank100');
 		expect(reply('امتحان متوقع محاسبة').actions?.[0]?.to).not.toBe('item:mkt-exp100');
+		expect(reply('المقالي المتوقع في الإحصاء').actions?.map(x => x.to)).toContain('item:stat-reg-theory');
+		expect(reply('قوانين الاحصاء').actions?.map(x => x.to)).toContain('item:stat-reg-laws');
 	});
 	it('has a fallback without reaction', () => {
 		expect(reply('xyz').reaction).toBeUndefined();

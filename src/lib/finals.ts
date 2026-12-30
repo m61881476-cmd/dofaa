@@ -60,6 +60,9 @@ export const SUBJECTS: Subject[] = [
 		]
 	},
 	{ id: 'stat', name: 'مبادئ الإحصاء', short: 'الإحصاء', emoji: '📊', color: '#5ac8fa', exam: '2027-01-02T10:00:00+02:00', items: [
+			{ id: 'stat-reg-plan', kind: 'read', title: '🗓️ خطة الإحصاء · انتظام', note: 'للانتظام بس: يوم بيوم لحد السبت + تقسيم وقت اللجنة', file: 'finals/text/stat-reg-plan.json', track: 'reg' },
+			{ id: 'stat-reg-theory', kind: 'read', title: '📖 النظري والمقالي المتوقع · انتظام', note: 'للانتظام بس: نظام الامتحان كامل + ملخص الفصل الأول + المقالي المتوقع كله بالإجابة النموذجية', file: 'finals/text/stat-reg-theory.json', track: 'reg' },
+			{ id: 'stat-reg-laws', kind: 'read', title: '📐 كل القوانين بمثال محلول · انتظام', note: 'للانتظام بس: 27 فكرة، كل واحدة بالقانون ومثال وحل خطوة بخطوة والفخ', file: 'finals/text/stat-reg-laws.json', track: 'reg' },
 			{ id: 'stat-reg-hacks', kind: 'read', title: '🛠️ الملخص والتهكيرات · انتظام', note: 'للانتظام بس: شكل الامتحان + طريقة الدكتورة + جدول القوانين + إجابات أسئلة المحاضرات 1–11', file: 'finals/text/stat-reg-hacks.json', track: 'reg' },
 			{ id: 'stat-reg-exam', kind: 'quiz', title: '📝 الإحصاء فائق التوقع · انتظام', note: 'للانتظام بس: مقالي الفصل الأول بإجابته + 35 اختيار على المسائل بالتصحيح والشرح', file: 'stat-reg', track: 'reg' }
 		] },
