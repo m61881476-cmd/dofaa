@@ -132,5 +132,6 @@ import { MKT_Y2022, MKT_Y2023, MKT_FINAL } from './mkt-past.ts';
 import { MKT_EXP100, MKT_BANK100 } from './mkt-more.ts';
 import { MKT_RESCUE } from './mkt-rescue.ts';
 import { STAT_REG } from './stat-reg.ts';
+import { STAT_EXT } from './stat-ext.ts';
 export { PROD_A, PROD_B, PROD_C, PROD_T, LAW_REG, LAW_EXT, LAW_CAN, LAW_EXP_REG, LAW_EXP_EXT, MKT_2027, MKT_Y2022, MKT_Y2023, MKT_FINAL };
-export const EXAMS: Record<string, Exam> = { 'acc-a': ACC_A, 'prod-a': PROD_A, 'prod-b': PROD_B, 'prod-c': PROD_C, 'prod-t': PROD_T, 'law-reg': LAW_REG, 'law-ext': LAW_EXT, 'law-can': LAW_CAN, 'law-exp-reg': LAW_EXP_REG, 'law-exp-ext': LAW_EXP_EXT, 'mkt-2027': MKT_2027, 'mkt-2022': MKT_Y2022, 'mkt-2023': MKT_Y2023, 'mkt-final': MKT_FINAL, 'mkt-exp100': MKT_EXP100, 'mkt-bank100': MKT_BANK100, 'mkt-rescue': MKT_RESCUE, 'stat-reg': STAT_REG };
+export const EXAMS: Record<string, Exam> = { 'acc-a': ACC_A, 'prod-a': PROD_A, 'prod-b': PROD_B, 'prod-c': PROD_C, 'prod-t': PROD_T, 'law-reg': LAW_REG, 'law-ext': LAW_EXT, 'law-can': LAW_CAN, 'law-exp-reg': LAW_EXP_REG, 'law-exp-ext': LAW_EXP_EXT, 'mkt-2027': MKT_2027, 'mkt-2022': MKT_Y2022, 'mkt-2023': MKT_Y2023, 'mkt-final': MKT_FINAL, 'mkt-exp100': MKT_EXP100, 'mkt-bank100': MKT_BANK100, 'mkt-rescue': MKT_RESCUE, 'stat-reg': STAT_REG, 'stat-ext': STAT_EXT };
