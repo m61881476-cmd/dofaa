@@ -27,10 +27,10 @@ describe('رسالة بعد الامتحان', () => {
 		expect(c.art).toBe('flag');
 		expect(c.bullets).toEqual([]);
 	});
-	it('مادة من غير مراجعات (الإحصاء) ليها نقطة برضه', () => {
+	it('الإحصاء ليها نقطة وبتفتح مراجعة الانتظام', () => {
 		const c = examCard('', [], at('2026-12-29T12:30:00+02:00'))!;
 		expect(c.bullets[0].t).toContain('الإحصاء');
-		expect(c.bullets[0].item).toBeUndefined();
+		expect(c.bullets[0].item).toBeDefined();
 	});
 	it('نص الإشعار', () => {
 		const n = notice(examCard('محمد', [], at('2026-12-22T12:05:00+02:00'))!);

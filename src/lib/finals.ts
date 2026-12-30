@@ -59,7 +59,10 @@ export const SUBJECTS: Subject[] = [
 			{ id: 'mkt-try', kind: 'exam', title: 'امتحان تسويق سريع', note: 'امتحان تفاعلي', file: 'finals/mkt.html' }
 		]
 	},
-	{ id: 'stat', name: 'مبادئ الإحصاء', short: 'الإحصاء', emoji: '📊', color: '#5ac8fa', exam: '2027-01-02T10:00:00+02:00', items: [] },
+	{ id: 'stat', name: 'مبادئ الإحصاء', short: 'الإحصاء', emoji: '📊', color: '#5ac8fa', exam: '2027-01-02T10:00:00+02:00', items: [
+			{ id: 'stat-reg-hacks', kind: 'read', title: '🛠️ الملخص والتهكيرات · انتظام', note: 'للانتظام بس: شكل الامتحان + طريقة الدكتورة + جدول القوانين + إجابات أسئلة المحاضرات 1–11', file: 'finals/text/stat-reg-hacks.json', track: 'reg' },
+			{ id: 'stat-reg-exam', kind: 'quiz', title: '📝 الإحصاء فائق التوقع · انتظام', note: 'للانتظام بس: مقالي الفصل الأول بإجابته + 35 اختيار على المسائل بالتصحيح والشرح', file: 'stat-reg', track: 'reg' }
+		] },
 	{
 		id: 'eco', name: 'التحليل الاقتصادي الكلي', short: 'الاقتصاد', emoji: '📈', color: '#007aff', exam: '2027-01-05T10:00:00+02:00',
 		items: [{ id: 'eco-pdf', kind: 'read', title: 'المراجعة والامتحان المتوقع', note: 'مراجعة مكتوبة', file: 'finals/text/eco-exam.json' }]
