@@ -71,7 +71,15 @@ export const SUBJECTS: Subject[] = [
 			{ id: 'stat-ext-laws', kind: 'read', title: '📐 القوانين بأمثلة الدكتورة · انتساب', note: 'للانتساب بس: 28 فكرة، كل واحدة بالقانون ومثال الدكتورة وحله خطوة بخطوة والفخ', file: 'finals/text/stat-ext-laws.json', track: 'ext' },
 			{ id: 'stat-ext-hacks', kind: 'read', title: '🛠️ التهكيرات · انتساب', note: 'للانتساب بس: إزاي تحل عبارات التصحيح + جدول الأزواج + فخاخ المسائل', file: 'finals/text/stat-ext-hacks.json', track: 'ext' },
 			{ id: 'stat-ext-corr', kind: 'read', title: '✍️ عبارات التصحيح المتوقعة · انتساب', note: 'للانتساب بس: 48 عبارة فيها كلمة غلط، والبديل الصحيح', file: 'finals/text/stat-ext-corr.json', track: 'ext' },
-			{ id: 'stat-ext-exam', kind: 'quiz', title: '📝 الإحصاء المتوقع · انتساب', note: 'للانتساب بس: 40 اختيار + 15 تصحيح عبارات بالتصحيح والشرح', file: 'stat-ext', track: 'ext' }
+			{ id: 'stat-ext-exam', kind: 'quiz', title: '📝 الإحصاء المتوقع · انتساب', note: 'للانتساب بس: 40 اختيار + 15 تصحيح عبارات بالتصحيح والشرح', file: 'stat-ext', track: 'ext' },
+			{ id: 'stat-y2026-reg', kind: 'quiz', title: '📜 امتحان يناير 2026 الحقيقي · انتظام', note: '70 سؤال + المقالي بإجابته بالتصحيح وطريقة الحل · كان موحد للانتظام والانتساب', file: 'stat-y2026-reg', track: 'reg' },
+			{ id: 'stat-y2026-ext', kind: 'quiz', title: '📜 امتحان يناير 2026 الحقيقي · انتساب', note: '70 سؤال + المقالي بإجابته بالتصحيح وطريقة الحل · كان موحد للانتظام والانتساب', file: 'stat-y2026-ext', track: 'ext' },
+			{ id: 'stat-y2025-reg', kind: 'quiz', title: '📜 امتحان يناير 2025 الحقيقي · انتظام', note: '75 سؤال بالتصحيح وطريقة الحل · الملغي من منهجك متشال (5)', file: 'stat-y2025-reg', track: 'reg' },
+			{ id: 'stat-y2025-ext', kind: 'quiz', title: '📜 امتحان يناير 2025 الحقيقي · انتساب', note: '77 سؤال بالتصحيح وطريقة الحل · الملغي من منهجك متشال (3)', file: 'stat-y2025-ext', track: 'ext' },
+			{ id: 'stat-y2023-reg', kind: 'quiz', title: '📜 امتحان يناير 2023 الحقيقي · انتظام', note: '39 سؤال بالتصحيح وطريقة الحل · الملغي من منهجك متشال (11)', file: 'stat-y2023-reg', track: 'reg' },
+			{ id: 'stat-y2023-ext', kind: 'quiz', title: '📜 امتحان يناير 2023 الحقيقي · انتساب', note: '50 سؤال بالتصحيح وطريقة الحل · مفيش ملغي', file: 'stat-y2023-ext', track: 'ext' },
+			{ id: 'stat-y2022-reg', kind: 'quiz', title: '📜 امتحان يناير 2022 الحقيقي · انتظام', note: '80 سؤال بالتصحيح وطريقة الحل · مفيش ملغي', file: 'stat-y2022-reg', track: 'reg' },
+			{ id: 'stat-y2022-ext', kind: 'quiz', title: '📜 امتحان يناير 2022 الحقيقي · انتساب', note: '80 سؤال بالتصحيح وطريقة الحل · مفيش ملغي', file: 'stat-y2022-ext', track: 'ext' }
 		] },
 	{
 		id: 'eco', name: 'التحليل الاقتصادي الكلي', short: 'الاقتصاد', emoji: '📈', color: '#007aff', exam: '2027-01-05T10:00:00+02:00',

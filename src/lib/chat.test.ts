@@ -25,6 +25,8 @@ describe('chat', () => {
 		expect(reply('المقالي المتوقع في الإحصاء').actions?.map(x => x.to)).toContain('item:stat-reg-theory');
 		expect(reply('قوانين الاحصاء').actions?.map(x => x.to)).toContain('item:stat-reg-laws');
 		expect(reply('عايز برشام الإحصاء').actions?.[0]?.to).toBe('item:stat-laws');
+		expect(reply('عايز امتحانات الإحصاء السابقة').actions?.[0]?.to).toBe('item:stat-y2026-reg');
+		expect(reply('امتحان 2025 احصاء', { track: 'ext' }).actions?.[1]?.to).toBe('item:stat-y2025-ext');
 		expect(reply('عبارات التصحيح في الإحصاء', { track: 'ext' }).actions?.map(x => x.to)).toContain('item:stat-ext-corr');
 	});
 	it('has a fallback without reaction', () => {

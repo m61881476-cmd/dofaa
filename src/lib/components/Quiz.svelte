@@ -14,7 +14,7 @@
 	const ex = untrack(() => EXAMS[item.file]);
 	const live = untrack(() => item.kind === 'quiz');
 	const KEY = 'quiz:' + ex.id;
-	const TF = ex.tf ?? ['صح (أ)', 'خطأ (هـ)'], AB = ['أ', 'ب', 'ج', 'د'];
+	const TF = ex.tf ?? ['صح (أ)', 'خطأ (هـ)'], AB = ['أ', 'ب', 'ج', 'د', 'هـ'];
 	const all = ex.parts.flatMap((p) => p.qs);
 	/* الدرجة: كل عبارة بدرجة جزئها، والمسائل الإضافية مش محسوبة */
 	const ptsOf = new Map(ex.parts.flatMap((p) => p.qs.map((q) => [q.n, p.extra ? 0 : (p.pts ?? 1)] as const)));
@@ -50,7 +50,7 @@
 </script>
 
 {#snippet essayPart()}
-	<h2>{ex.essayH ?? 'الجزء الثاني: سؤال مقالي'} <small>{ex.essayPts ?? 40} درجة</small></h2>
+	<h2>{ex.essayH ?? 'الجزء الثاني: سؤال مقالي'} <small>{ex.essayPts ?? 40} {(ex.essayPts ?? 40) <= 10 ? 'درجات' : 'درجة'}</small></h2>
 	<div class="stem">{#each ex.essay.q as l, i (i)}<p>{l}</p>{/each}</div>
 	{#if essay}
 		<div class="ans pop">{#each ex.essay.answer as l, i (i)}<p>{@render rich(l)}</p>{/each}</div>
